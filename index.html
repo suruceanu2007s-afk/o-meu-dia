@@ -382,12 +382,18 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .ini-mini2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .ini-mini { border: 1px solid var(--linha); border-radius: 14px; padding: 10px 12px; }
 .ini-mini .ok { color: #6DBB86; } .ini-mini .mal { color: #E39B8C; }
-.ini-cal-grelha { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.ini-cal-cab { margin-bottom: 8px; font-size: 12px; color: var(--suave); text-align: center; }
-.ini-dia { aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; font-size: 11px; }
-.ini-dia.n0 { background: var(--chip); } .ini-dia.n1 { background: #4A3A1E; } .ini-dia.n2 { background: #7A5E28; } .ini-dia.n3 { background: #B58A3A; } .ini-dia.n4 { background: #F0C86E; }
-.ini-dia.hoje { outline: 2px solid var(--texto); outline-offset: 1px; }
-.ini-dia.futuro { background: none; border: 1px dashed var(--linha); }
+.ini-cal-grelha { display: grid; grid-template-columns: repeat(7, 1fr); gap: 11px 9px; }
+.ini-cal { overflow: visible; }
+.ini-cal-cab { margin-bottom: 16px; font-size: 12px; color: var(--suave); text-align: center; }
+.ini-dia { aspect-ratio: 1; position: relative; }
+.ini-dia .fx { position: absolute; left: -43.5%; top: -43.5%; width: 187%; height: 187%; z-index: 0; overflow: visible; pointer-events: none; }
+.ini-dia .cara { position: absolute; inset: 0; border-radius: 8px; z-index: 1; display: grid; place-items: center; }
+.ini-dia .cara svg { width: 56%; height: 56%; }
+.ini-dia.n0 .cara { background: var(--chip); } .ini-dia.n1 .cara { background: #4A3A1E; } .ini-dia.n2 .cara { background: #7A5E28; } .ini-dia.n3 .cara { background: #B58A3A; } .ini-dia.n4 .cara { background: #F0C86E; }
+.ini-dia.vivo .cara { background-image: linear-gradient(0deg, rgba(255, 120, 40, .85), rgba(255, 180, 70, 0) 75%); animation: vivo 1.6s ease-in-out infinite; }
+@keyframes vivo { 50% { filter: brightness(1.08); } }
+.ini-dia.hoje .cara { outline: 2px solid var(--texto); outline-offset: 1px; }
+.ini-dia.futuro .cara { background: none; border: 1px dashed var(--linha); }
 .ini-cal-leg { display: flex; justify-content: space-between; margin-top: 10px; }
 .ini-nota { font-size: 12px; margin: 8px 2px 0; line-height: 1.4; }
 .ini-conq { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
@@ -544,7 +550,8 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
       <div class="ini-pontinhos" id="iniPontinhos"></div>
       <h3 class="ini-h2" id="iniSeqTit">Sequência</h3>
       <div class="cartao ini-cal" id="iniCalendario"></div>
-      <p class="ini-nota suave">Um dia conta para a sequência quando cumpres pelo menos 70% das tarefas que marcaste (as N/A não contam).</p>
+      <p class="ini-nota suave">Um dia ganha fogo (e conta para a sequência) quando cumpres pelo menos 70% das tarefas que marcaste (as N/A não contam). Semana inteira com fogo: acende-se toda.</p>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="fogoBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs></svg>
       <h3 class="ini-h2">Conquistas</h3>
       <div class="ini-conq" id="iniConquistas"></div>
     </section>
@@ -1242,15 +1249,30 @@ var INICIAL = null;
     $('iniSeqTit').textContent = 'Sequência · ' + C.seq + (C.seq === 1 ? ' dia' : ' dias') + ' 🔥';
     var cal = $('iniCalendario'); limpar(cal);
     var cab = el('div', { classe: 'ini-cal-grelha ini-cal-cab' }); DSEM.forEach(function (d) { cab.appendChild(el('span', { texto: d })); }); cal.appendChild(cab);
-    var gr = el('div', { classe: 'ini-cal-grelha' }), noSeq = {};
-    for (var q = 0, sq = C.hojeCumpre ? C.hoje : C.hoje - 1; q < C.seq; q++, sq--) noSeq[sq] = true;
-    for (var s = C.seg - 21; s <= C.seg + 6; s++) {
-      var r = C.razao(s), nivel = r === null ? 0 : r < 0.4 ? 1 : r < 0.7 ? 2 : r < 0.9 ? 3 : 4;
-      var cel = el('div', { classe: 'ini-dia n' + nivel + (s === C.hoje ? ' hoje' : '') + (s > C.hoje ? ' futuro' : ''), title: dataS(s) });
-      if (noSeq[s] && s <= C.hoje) cel.textContent = '🔥';
-      gr.appendChild(cel);
+    var gr = el('div', { classe: 'ini-cal-grelha' });
+    FOGOS = [];
+    for (var w = 0; w < 4; w++) {
+      var s0 = C.seg - 21 + 7 * w, completa = true;
+      for (var j = 0; j < 7; j++) if (s0 + j > C.hoje || !C.cumpre(s0 + j)) completa = false;
+      for (var j2 = 0; j2 < 7; j2++) {
+        var s = s0 + j2, r = C.razao(s), nivel = r === null ? 0 : r < 0.4 ? 1 : r < 0.7 ? 2 : r < 0.9 ? 3 : 4;
+        var fogo = s <= C.hoje && C.cumpre(s);
+        var cel = el('div', { classe: 'ini-dia n' + nivel + (s === C.hoje ? ' hoje' : '') + (s > C.hoje ? ' futuro' : '') + (fogo ? ' fogo' : '') + (fogo && completa ? ' vivo' : ''), title: dataS(s) });
+        var cara = el('span', { classe: 'cara' });
+        if (fogo) {
+          var fx = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          fx.setAttribute('class', 'fx'); fx.setAttribute('viewBox', '0 0 86 86'); fx.setAttribute('aria-hidden', 'true');
+          cel.appendChild(fx);
+          cara.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#221E1A" opacity=".9"/></svg>';
+          FOGOS.push({ fx: fx, k: s % 97, nivel: nivel });
+        }
+        cel.appendChild(cara);
+        gr.appendChild(cel);
+      }
     }
     cal.appendChild(gr);
+    desenharFogos(TEMPO_FOGO);
+    arrancarFogo();
     cal.appendChild(el('div', { classe: 'ini-cal-leg suave t12' }, [el('span', { texto: 'menos' }), el('span', { texto: 'mais tarefas cumpridas' })]));
     // conquistas
     var cq = $('iniConquistas'); limpar(cq);
@@ -1262,6 +1284,51 @@ var INICIAL = null;
     if (!lst.length) cq.appendChild(el('div', { classe: 'cartao ini-conq-vazio suave t14', texto: C.temRes ? 'Ainda sem conquistas esta semana. O primeiro recorde está à espera.' : 'A carregar…' }));
     lst.slice(0, 5).forEach(function (x) { cq.appendChild(el('div', { classe: 'cartao ini-conq-c' }, [el('div', { classe: 'ini-conq-e', texto: x[0] }), el('div', { classe: 'b t13', texto: x[1] }), el('div', { classe: 'suave t12', texto: x[2] })])); });
   }
+  // ---- as chamas à volta dos dias (mexem enquanto o Início está à vista) ----
+  var FOGOS = [], TEMPO_FOGO = 0.4, FOGO_RAF = 0, FOGO_ULT = 0;
+  var COR_FOGO = { 1: ['#33270F', '#6B5430'], 2: ['#5A4118', '#A0803E'], 3: ['#93672A', '#DDB262'], 4: ['#D59C3A', '#FFE6A6'] };
+  function ondaF(t, i, k, v) { return Math.sin(t * v + i * 1.7 + k * 2.3) * .5 + .5; }
+  function lingua(bx, by, ang, w, a, l) {
+    var P = [[-w / 2, 2], [-w / 2 + w * .05, -a * .45], [-w * .25 + l * .5, -a * .7], [l, -a], [w * .15 + l * .4, -a * .55], [w / 2, -a * .3], [w / 2, 2]];
+    var r = ang * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+    var p = P.map(function (q) { return (bx + q[0] * c - q[1] * sn).toFixed(1) + ',' + (by + q[0] * sn + q[1] * c).toFixed(1); });
+    return 'M' + p[0] + ' C' + p[1] + ' ' + p[2] + ' ' + p[3] + ' C' + p[4] + ' ' + p[5] + ' ' + p[6] + ' Z ';
+  }
+  // línguas à volta do quadrado arredondado (46×46 com 20 de margem): nos lados e uma na diagonal de cada canto
+  function anelFogo(t, k, esc, alt) {
+    var Q = 46, M = 20, R = 8, d = '';
+    [[0, -1, 0, 4, 1.0], [1, 0, 90, 3, .55], [0, 1, 180, 3, .35], [-1, 0, 270, 3, .55]].forEach(function (L, li) {
+      for (var i = 0; i < L[3]; i++) {
+        var u = R + (Q - 2 * R) * (i + .5) / L[3], w = (Q - 2 * R) / L[3] * 1.5;
+        var bx = L[0] === 0 ? (L[1] < 0 ? u : Q - u) : (L[0] > 0 ? Q - 1.5 : 1.5), by = L[1] === 0 ? (L[0] > 0 ? u : Q - u) : (L[1] < 0 ? 1.5 : Q - 1.5);
+        d += lingua(M + bx, M + by, L[2], w * esc, (alt[0] + alt[1] * ondaF(t, i + li * 3, k, 7 + li)) * L[4] * esc, 2 * Math.sin(t * 4 + i * 2 + k + li));
+      }
+    });
+    [[R * .3, R * .3, -45, .8], [Q - R * .3, R * .3, 45, .8], [Q - R * .3, Q - R * .3, 135, .4], [R * .3, Q - R * .3, -135, .4]].forEach(function (Cn, ci) {
+      d += lingua(M + Cn[0], M + Cn[1], Cn[2], 13 * esc, (alt[0] + alt[1] * ondaF(t, ci + 9, k, 8)) * Cn[3] * esc, 1.5 * Math.sin(t * 5 + ci + k));
+    });
+    return d;
+  }
+  function desenharFogos(t) {
+    FOGOS.forEach(function (f) {
+      var cor = COR_FOGO[f.nivel] || COR_FOGO[4];
+      f.fx.innerHTML = '<rect x="17" y="17" width="52" height="52" rx="12" fill="' + cor[1] + '" opacity="' + (.35 + .15 * Math.sin(t * 5 + f.k)).toFixed(2) + '" filter="url(#fogoBlur)"/>' +
+        '<path d="' + anelFogo(t, f.k, 1, [7, 5]) + '" fill="' + cor[0] + '"/><path d="' + anelFogo(t + .7, f.k + 5, .62, [5.5, 4]) + '" fill="' + cor[1] + '"/>';
+    });
+  }
+  function arrancarFogo() {
+    if (FOGO_RAF || !FOGOS.length) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var passo = function (agora) {
+      FOGO_RAF = 0;
+      if (ABA !== 'inicio' || document.hidden || !FOGOS.length || !document.body.contains(FOGOS[0].fx)) return;
+      if (agora - FOGO_ULT > 66) { FOGO_ULT = agora; TEMPO_FOGO = agora / 1000; desenharFogos(TEMPO_FOGO); }   // ~15 imagens por segundo chega
+      FOGO_RAF = requestAnimationFrame(passo);
+    };
+    FOGO_RAF = requestAnimationFrame(passo);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ABA === 'inicio') arrancarFogo(); });
+
   function desenharCarrossel(C) {
     var car = $('iniCarrossel'), pos = car.scrollLeft; limpar(car);
     // 1) pontos da semana
