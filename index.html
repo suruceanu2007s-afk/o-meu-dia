@@ -30,6 +30,13 @@
 .ligar textarea:focus, .ligar input:focus { outline: none; border-color: var(--verde); }
 .ligar-erro { min-height: 20px; color: var(--vermelho); font-size: 14px; line-height: 1.4; margin: 0 0 12px; }
 .ligar .bt-principal { width: 100%; }
+/* ---- aviso de versão nova ---- */
+.versao-nova { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 40; margin: 0 auto; max-width: 540px;
+  display: flex; align-items: center; gap: 10px; background: var(--forte); color: var(--forte-texto); border-radius: 14px; padding: 10px 10px 10px 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .18); font-size: 15px; line-height: 1.3; }
+.versao-nova[hidden] { display: none; }
+.versao-nova span { flex: 1; }
+.versao-nova button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 9px 14px; background: var(--verde); color: #fff; cursor: pointer; }
 </style>
 <title>O meu dia</title>
 <style>
@@ -476,6 +483,7 @@ main { flex: 1; overflow-y: auto; padding: 4px 16px calc(96px + env(safe-area-in
     <button class="bt-principal" id="ligBt" type="button">Ligar</button>
   </div>
 </div>
+<div class="versao-nova" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button" id="versaoBt">Atualizar</button></div>
 <script>
 // A app fora do Google: fala com a folha pelo doPost do App.gs, com a chave.
 // O link e a chave ficam guardados só neste telemóvel (nunca vão para o site).
@@ -575,7 +583,32 @@ main { flex: 1; overflow-y: auto; padding: 4px 16px calc(96px + env(safe-area-in
 
   // abre logo, mesmo sem internet (o ecrã fica guardado no telemóvel)
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    var jaTinha = !!navigator.serviceWorker.controller;   // na 1.ª vez não há "versão nova"
+    var registo = null;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (r) { registo = r; }).catch(function () {});
+    });
+    // chegou uma versão nova do site (já está guardada): avisa e atualiza quando tocares
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!jaTinha) { jaTinha = true; return; }
+      var aviso = $('versaoNova');
+      if (aviso) aviso.hidden = false;
+    });
+    // a app fica aberta em segundo plano: quando voltas a ela, vê se há versão nova
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && registo) registo.update().catch(function () {});
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      $('versaoBt').addEventListener('click', function () {
+        var bt = this; bt.disabled = true; bt.textContent = 'A atualizar…';
+        // não recarrega a meio de uma gravação na folha
+        var tentar = function () {
+          if (window.__app && window.__app.fila && window.__app.fila() > 0) { setTimeout(tentar, 300); return; }
+          location.reload();
+        };
+        tentar();
+      });
+    });
   }
 })();
 </script>
