@@ -1,6 +1,6 @@
 // Guarda o ecrã da app no telemóvel: abre logo, mesmo com pouca rede.
 // Os pedidos à folha (POST para o Google) nunca passam por aqui.
-var VERSAO = 'o-meu-dia-e2c8008ef0';
+var VERSAO = 'o-meu-dia-7a5f9e18ba';
 var FICHEIROS = ["./", "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-maskable-512.png", "apple-touch-icon.png", "favicon-32.png"];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSAO).then(function (c) { return c.addAll(FICHEIROS.map(function (f) { return new Request(f, { cache: 'reload' }); })); })
