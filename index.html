@@ -4,8 +4,7 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C1916" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#17140F">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ortus">
@@ -85,7 +84,7 @@ main { flex: 1; overflow-y: auto; padding: 4px 16px calc(96px + env(safe-area-in
 
 /* ---------- barra de baixo ---------- */
 .abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--cartao); border-top: 1px solid var(--linha);
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
 .abas button { border: none; background: none; height: 56px; border-radius: 14px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--suave); min-width: 0; padding: 0 2px; white-space: nowrap; }
 .abas button svg { width: 24px; height: 24px; }
@@ -336,6 +335,86 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
   display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 359px) { .gx-foto { width: 82px; height: 124px; } .abas button { font-size: 11px; } .marca-aba { padding: 3px 10px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Início (app-v7) ---------- */
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--verde); font-weight: 700; }
+.ouro { color: var(--verde); } .ouro2 { color: var(--ouro2); } .b { font-weight: 750; }
+.t12 { font-size: 12px; } .t13 { font-size: 13px; } .t14 { font-size: 14px; }
+.ini-cimo { display: flex; flex-direction: column; align-items: center; margin: 0 0 12px; }
+.ini-louros { width: 54px; height: 54px; }
+.ini-semana { display: flex; align-items: center; gap: 14px; }
+.ini-anel { position: relative; width: 112px; height: 112px; flex: none; }
+.ini-anel svg { display: block; }
+.ini-anel-txt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ini-num { font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--ouro2); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.ini-num.p { font-size: 20px; }
+.ini-anel .ini-num { font-size: 28px; color: var(--texto); }
+.ini-sem-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 650; color: var(--texto); align-self: flex-start; max-width: 100%; }
+.pill.sobe { color: #6DBB86; } .pill.desce { color: #E39B8C; }
+.bt-mini { align-self: flex-start; border: 1px solid var(--linha); background: none; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 650; }
+.ini-mis-cab { display: flex; justify-content: space-between; align-items: center; }
+.ini-mis-tit { font-size: 16px; margin: 6px 0 10px; }
+.barra-ouro { height: 12px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+.barra-ouro i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #C9973F, #F0C86E); transition: width .4s ease; }
+.ini-mis-seq { margin-top: 10px; }
+.ini-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 2px 0 4px; }
+.ini-bts .bt-principal { width: 100%; padding: 0 10px; }
+.bt-contorno { height: 52px; border-radius: 16px; background: transparent; border: 1.5px solid var(--verde); color: var(--verde); font-size: 16px; font-weight: 750; padding: 0 10px; }
+.ini-h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); font-weight: 700; margin: 18px 2px 8px; }
+.ini-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.ini-mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ini-mosaico .cartao { margin: 0; padding: 14px; }
+.ini-mos .t12 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-carrossel { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+.ini-carrossel::-webkit-scrollbar { display: none; }
+.ini-car { flex: none; width: calc(100% - 26px); scroll-snap-align: center; margin: 0; }
+.ini-car-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ini-graf { margin-top: 8px; }
+.ini-graf svg { display: block; }
+.ini-pontinhos { display: flex; justify-content: center; gap: 6px; margin: 10px 0 0; }
+.ini-pontinhos b { width: 6px; height: 6px; border-radius: 9px; background: var(--linha); transition: width .2s; }
+.ini-pontinhos b.at { width: 18px; background: var(--verde); }
+.ini-tab { margin-top: 6px; }
+.ini-tab-l { display: grid; grid-template-columns: 1.3fr 1fr 1fr .4fr; padding: 9px 0; border-top: 1px solid var(--linha); font-size: 14px; }
+.ini-tab-l.cab { border-top: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); padding-top: 2px; }
+.seta.sobe { color: #6DBB86; } .seta.desce { color: #E39B8C; } .seta.neutro { color: var(--suave); }
+.ini-mini2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ini-mini { border: 1px solid var(--linha); border-radius: 14px; padding: 10px 12px; }
+.ini-mini .ok { color: #6DBB86; } .ini-mini .mal { color: #E39B8C; }
+.ini-cal-grelha { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.ini-cal-cab { margin-bottom: 8px; font-size: 12px; color: var(--suave); text-align: center; }
+.ini-dia { aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; font-size: 11px; }
+.ini-dia.n0 { background: var(--chip); } .ini-dia.n1 { background: #4A3A1E; } .ini-dia.n2 { background: #7A5E28; } .ini-dia.n3 { background: #B58A3A; } .ini-dia.n4 { background: #F0C86E; }
+.ini-dia.hoje { outline: 2px solid var(--texto); outline-offset: 1px; }
+.ini-dia.futuro { background: none; border: 1px dashed var(--linha); }
+.ini-cal-leg { display: flex; justify-content: space-between; margin-top: 10px; }
+.ini-nota { font-size: 12px; margin: 8px 2px 0; line-height: 1.4; }
+.ini-conq { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.ini-conq::-webkit-scrollbar { display: none; }
+.ini-conq-c { flex: none; width: 150px; margin: 0; text-align: center; padding: 14px 10px; }
+.ini-conq-e { font-size: 28px; margin-bottom: 6px; }
+.ini-conq-vazio { margin: 0; flex: 1; }
+
+/* ---------- tema Ortus (escuro e dourado, sempre) ---------- */
+@font-face { font-family: 'Ortus Serif'; src: url('baskerville.woff') format('woff'); font-display: swap; }
+:root, :root[data-x] { color-scheme: dark;
+  --fundo: #17140F; --cartao: #221E1A; --linha: #3A332B; --linha2: #2B2620;
+  --texto: #F2ECE2; --suave: #A89D8E; --chip: #2B2620; --forte: #2E2619; --forte-texto: #F2ECE2;
+  --verde: #D6A84C; --verde-claro: #3A2E19; --sobre-verde: #1C1710; --vermelho: #D9705E; --vermelho-claro: #3B2522;
+  --cinza: #8A8177; --cinza-claro: #2B2620; --ambar-claro: #3A3020; --ambar: #E3C58C; --sombra: none; --ouro2: #F0C86E; }
+.topo h1 { font-family: 'Ortus Serif', Georgia, serif; font-weight: 400; font-size: 31px; letter-spacing: 0; }
+.bt-principal { background: linear-gradient(180deg, #E2B557, #C9973F); color: var(--sobre-verde); font-weight: 800; }
+.chip[aria-pressed="true"], .bm[data-v="✓"][aria-pressed="true"], .bt-feito[aria-pressed="true"] { color: var(--sobre-verde); }
+.desc.fim { color: var(--sobre-verde); } .desc.fim .anel .f { stroke: var(--sobre-verde); }
+.cartao-forte { background: linear-gradient(145deg, #3A2E19, #221E1A 62%); border: 1px solid #5A4726; }
+.sub-ex { background: transparent; padding: 0; gap: 8px; }
+.sub-ex button { background: linear-gradient(145deg, #3A2E19, #221E1A 62%); border: 1px solid #5A4726; color: var(--texto); }
+.sub-ex button[aria-pressed="true"] { background: linear-gradient(145deg, #4A3A1E, #2A241C 65%); border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); color: var(--ouro2); }
+.desc:not(.fim) { background: linear-gradient(145deg, #3A2E19, #221E1A 62%); border: 1px solid #5A4726; }
+.bm[data-v="✗"][aria-pressed="true"] { background: #7B2E35; border-color: #7B2E35; color: #F2D9D3; }
+.bm[data-v="N/A"][aria-pressed="true"] { background: #4E463E; border-color: #4E463E; color: #D9CFC2; }
+
 </style>
 </head>
 <body>
@@ -452,25 +531,22 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
     <!-- INÍCIO -->
     <section class="aba" id="aba-inicio" aria-label="Início">
       <div id="avisosInicio"></div>
-      <div class="cartao cartao-forte">
-        <div class="cab-cartao"><span class="suave" id="pontosRot">Pontos de hoje</span><span class="suave" id="semanaTxt"></span></div>
-        <div class="pontos"><span class="n" id="pontosN">–</span><span class="suave">pontos</span></div>
-        <div class="barra"><div id="barraFeitas"></div></div>
-        <div class="linha-info"><span class="suave" id="feitasTxt"></span><span class="suave" id="dinheiroTxt"></span></div>
-      </div>
-      <button class="bt-principal" id="btIrMarcar">Marcar as tarefas</button>
-      <div class="cartao">
-        <div class="cab-cartao"><h2>Treino</h2><span class="suave" id="planoTxt"></span></div>
-        <div class="chips" id="chipsTreino" role="group" aria-label="Treino de hoje"></div>
-        <button class="bt-secundario" id="btIrTreino" style="width:100%;margin-top:12px">Registar as séries</button>
-      </div>
-      <div class="cartao">
-        <div class="cab-cartao"><h2>Peso</h2><span class="suave" id="mediaTxt"></span></div>
-        <div class="peso-linha">
-          <div class="peso-valor" id="pesoTxt">–</div>
-          <button class="bt-secundario" id="btPeso">Registar peso</button>
-        </div>
-      </div>
+      <div class="ini-cimo"><svg class="ini-louros" id="iniLouros" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="eyebrow" id="iniSemanaN"></div></div>
+      <div class="cartao cartao-forte ini-semana" id="iniSemana"></div>
+      <div class="cartao cartao-forte ini-missao" id="iniMissao"></div>
+      <div class="ini-bts"><button class="bt-principal" id="btIrTreino">▶ Começar treino</button><button class="bt-contorno" id="btIrMarcar">Marcar tarefas</button></div>
+      <h3 class="ini-h2">Como foi ontem</h3>
+      <div class="ini-pills" id="iniOntem"></div>
+      <h3 class="ini-h2">Hoje</h3>
+      <div class="ini-mosaico" id="iniMosaico"></div>
+      <h3 class="ini-h2">A tua semana</h3>
+      <div class="ini-carrossel" id="iniCarrossel"></div>
+      <div class="ini-pontinhos" id="iniPontinhos"></div>
+      <h3 class="ini-h2" id="iniSeqTit">Sequência</h3>
+      <div class="cartao ini-cal" id="iniCalendario"></div>
+      <p class="ini-nota suave">Um dia conta para a sequência quando cumpres pelo menos 70% das tarefas que marcaste (as N/A não contam).</p>
+      <h3 class="ini-h2">Conquistas</h3>
+      <div class="ini-conq" id="iniConquistas"></div>
     </section>
 
     <!-- MARCAR -->
@@ -543,7 +619,6 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
   <nav class="abas" aria-label="Separadores">
     <button data-aba="inicio" aria-current="page"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Início</button>
     <button data-aba="marcar"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>Marcar</button>
-    <button data-aba="dinheiro"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></span>Dinheiro</button>
     <button data-aba="treino"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span>Treino</button>
     <button data-aba="exercicios"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span>Exercícios</button>
   </nav>
@@ -922,7 +997,7 @@ var INICIAL = null;
       $('topoTitulo').textContent = 'Exercícios';
     } else {
       $('topoDia').textContent = EST ? (ontem ? '⏪ Ontem · ' : '') + (EST.diaTexto || '') : '';
-      $('topoTitulo').textContent = { inicio: ontem ? 'Ontem' : 'Hoje', marcar: 'Marcar', dinheiro: 'Dinheiro' }[ABA];
+      $('topoTitulo').textContent = { inicio: ontem ? 'Ontem' : saudacao(), marcar: 'Marcar', dinheiro: 'Dinheiro' }[ABA];
     }
     if (EST) {
       desenharAvisos();
@@ -935,7 +1010,7 @@ var INICIAL = null;
     $('linkDinheiro').href = url + '#gid=1890602435';
     $('linkTreino').href = url + '#gid=888100';
     $('dinheiroResumo').textContent = EST && EST.dinheiro ? 'Hoje: 💶 ' + EST.dinheiro : '';
-    $('btIrTreino').textContent = EST_T && EST_T.treino ? 'Registar as séries · treino ' + EST_T.treino + ', sessão ' + EST_T.sessao : 'Registar as séries';
+    $('btIrTreino').textContent = EST_T && EST_T.treino ? '▶ Treino ' + EST_T.treino : '▶ Começar treino';
     desenharTreino();
   }
 
@@ -971,41 +1046,260 @@ var INICIAL = null;
     return { total: total, feitas: feitas };
   }
 
-  function desenharInicio() {
-    var c = contas();
-    $('pontosN').textContent = EST.pontos === null || EST.pontos === undefined ? '–' : String(EST.pontos).replace('.', ',');
-    $('barraFeitas').style.width = (c.total ? Math.round(100 * c.feitas / c.total) : 0) + '%';
-    $('feitasTxt').textContent = c.feitas + ' de ' + c.total + ' tarefas feitas';
-    $('semanaTxt').textContent = EST.semana === null || EST.semana === undefined ? '' : 'Semana ' + EST.semana + '%';
-    $('dinheiroTxt').textContent = EST.dinheiro ? '💶 ' + EST.dinheiro : '';
-    $('pontosRot').textContent = EST.modo === 'Ontem' ? 'Pontos de ontem' : 'Pontos de hoje';
-    var faltam = EST.tarefas.filter(function (t) { return t.nivel !== 'X' && !t.bloqueada && marcaDe(t) === ''; }).length;
-    $('btIrMarcar').textContent = !EST.tarefas.length ? 'Marcar as tarefas' : faltam ? 'Marcar as tarefas · faltam ' + faltam : 'Marcar as tarefas · tudo marcado ✓';
-    // treino
-    $('planoTxt').textContent = EST.plano ? 'Plano: ' + EST.plano : '';
-    var chips = $('chipsTreino'); limpar(chips);
-    var o = OTIM.treino, atual = o ? o.valor : String(EST.treino || '').replace(/^⏳\s*/, '');
-    ['A', 'B', 'C1', 'C2', 'Descanso'].forEach(function (x) {
-      var on = atual === x;
-      chips.appendChild(el('button', {
-        classe: 'chip' + (x === EST.plano && !on ? ' plano' : '') + (o && on ? ' espera' : ''),
-        'aria-pressed': on ? 'true' : 'false', texto: x, disabled: !EST.noDiario || A_MUDAR_DIA,
-        onclick: function () { tocarTreino(x, atual); }
-      }));
+  // ------------------------------------------------------------------
+  //  INÍCIO (app-v7): a semana, a missão de hoje, ontem, a sequência e as conquistas.
+  //  O histórico vem do appResumo (Diário + Treino); o dia de hoje vem do que a app já tem.
+  // ------------------------------------------------------------------
+  var RES = null, RES_T = 0, A_RES = false, RES_FALHOU = 0, RES_ERRO = '';
+  var DSEM = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+  function saudacao() { var h = new Date().getHours(); return (h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite') + ', Alexandre'; }
+  function dowS(s) { return ((s - 2) % 7 + 7) % 7; }                 // 0 = segunda
+  function dataS(s) { var d = new Date(Date.UTC(1899, 11, 30) + s * 864e5); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2); }
+  function semanaAno(s) { var d = new Date(Date.UTC(1899, 11, 30) + s * 864e5), q = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 3 - dowS(s))),
+    j = new Date(Date.UTC(q.getUTCFullYear(), 0, 4)); return 1 + Math.round(((q - j) / 864e5 - 3 + ((j.getUTCDay() + 6) % 7)) / 7); }
+  function pedirResumo(forcar) {
+    if (!EST || A_RES || typeof EST.dia !== 'number') return;
+    if (!forcar && RES && RES.hoje === EST.dia && Date.now() - RES_T < 180000) return;
+    if (!forcar && RES_FALHOU && Date.now() - RES_FALHOU < 60000) return;      // falhou há pouco: não insiste sozinho
+    A_RES = true;
+    servidor('appResumo', { hoje: EST.dia }).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.erro) || 'Resposta vazia');
+      RES = r; RES_T = Date.now(); RES_FALHOU = 0; RES_ERRO = '';
+    }).catch(function (e) { RES_FALHOU = Date.now(); RES_ERRO = textoErro(e); }).then(function () {
+      A_RES = false;
+      if (ABA === 'inicio' && EST) desenharInicio();
     });
-    // peso
-    var op = OTIM.peso, p = op ? op.valor : EST.peso;
-    var pt = $('pesoTxt'); limpar(pt);
-    if (p === '' || p === null || p === undefined || p === 'Apagar') pt.appendChild(document.createTextNode('–'));
-    else {
-      var num = typeof p === 'number' ? p : Number(String(p).replace(/^⏳\s*/, '').replace(',', '.'));
-      pt.appendChild(document.createTextNode(isFinite(num) ? fmtNum(num, 1) : String(p)));
-      pt.appendChild(el('small', { texto: ' kg' }));
-    }
-    pt.style.opacity = op ? '.6' : '';
-    $('mediaTxt').textContent = EST.media === 'sem média' ? '' : EST.media;
-    $('btPeso').disabled = !EST.noDiario || A_MUDAR_DIA;
   }
+  function maxKg(se) { var m = null; (se || []).forEach(function (x) { if (typeof x[1] === 'number' && (m === null || x[1] > m)) m = x[1]; }); return m; }
+  function volume(ses) { var v = 0; Object.keys(ses.ex).forEach(function (k) { ses.ex[k].forEach(function (x) { if (typeof x[0] === 'number' && typeof x[1] === 'number') v += x[0] * x[1]; }); }); return v; }
+  // tudo o que o Início mostra, num objeto (também usado pelos testes)
+  function contasInicio() {
+    var hoje = EST.dia, seg = hoje - dowS(hoje), D = RES && RES.diario, TR = RES && RES.treino;
+    var dias = {}, tarefas = D ? D.tarefas : [];
+    if (D) D.dias.forEach(function (d) {
+      var ok = 0, x = 0, falhas = [];
+      for (var i = 0; i < d.m.length; i++) { if (d.m[i] === 'v') ok++; else if (d.m[i] === 'x') { x++; falhas.push(tarefas[i]); } }
+      dias[d.s] = { ok: ok, x: x, p: d.p, peso: d.peso, m: d.m, falhas: falhas };
+    });
+    // hoje: o que a app tem agora (mais certo do que a folha)
+    if (EST.modo === 'Hoje') {
+      var okH = 0, xH = 0, mH = {};
+      EST.tarefas.forEach(function (t) { var m = marcaDe(t); if (m === '✓') { okH++; mH[t.nome] = 'v'; } else if (m === '✗') xH++; });
+      var dh = dias[hoje] || { m: '', falhas: [] };
+      dias[hoje] = { ok: okH, x: xH, p: typeof EST.pontos === 'number' ? EST.pontos : dh.p, peso: dh.peso, m: dh.m, falhas: [], vivos: mH };
+    }
+    var razao = function (s) { var d = dias[s]; return d && d.ok + d.x > 0 ? d.ok / (d.ok + d.x) : null; };
+    var cumpre = function (s) { var r = razao(s); return r !== null && r >= 0.7 && dias[s].ok > 0; };
+    var pct = function (a, b) { var ok = 0, t = 0; for (var s = a; s <= b; s++) if (dias[s]) { ok += dias[s].ok; t += dias[s].ok + dias[s].x; } return t ? Math.round(100 * ok / t) : null; };
+    var soma = function (a, b) { var p = 0, tem = false; for (var s = a; s <= b; s++) if (dias[s] && typeof dias[s].p === 'number') { p += dias[s].p; tem = true; } return tem ? p : null; };
+    // sequência (até ontem, mais hoje se já cumpriu) e recorde
+    var seq = 0; for (var s = hoje - 1; cumpre(s); s--) seq++;
+    var hojeCumpre = cumpre(hoje); if (hojeCumpre) seq++;
+    var rec = 0, cor = 0, ini = hoje - 125;
+    for (var s2 = ini; s2 <= hoje; s2++) { if (cumpre(s2)) { cor++; if (cor > rec) rec = cor; } else if (s2 !== hoje) cor = 0; }
+    rec = Math.max(rec, seq);
+    // treino: cargas a subir por sessão, recordes, volume por semana
+    var ses = TR ? TR.sessoes : [], nomes = TR ? TR.nomes : {}, melhor = {}, recordes = [];
+    var anterior = {};                                     // treino:exercício → kg máximo da última vez
+    ses.forEach(function (x) {
+      x.sobe = 0;
+      Object.keys(x.ex).forEach(function (e) {
+        var m = maxKg(x.ex[e]); if (m === null) return;
+        var k = x.t + ':' + e;
+        if (anterior[k] !== undefined && m > anterior[k]) x.sobe++;
+        if (melhor[e] !== undefined && m > melhor[e] && x.s >= hoje - 6) {
+          var reps = 0; x.ex[e].forEach(function (q) { if (q[1] === m && typeof q[0] === 'number' && q[0] > reps) reps = q[0]; });
+          recordes.push({ e: e, nome: nomes[e] || e, kg: m, reps: reps, s: x.s });
+        }
+        anterior[k] = m; melhor[e] = melhor[e] === undefined ? m : Math.max(melhor[e], m);
+      });
+      x.vol = volume(x);
+    });
+    var naSemana = function (a, b) { return ses.filter(function (x) { return x.s >= a && x.s <= b; }); };
+    var semS = naSemana(seg, hoje), antS = naSemana(seg - 7, hoje - 7);   // a semana passada até ao mesmo dia (comparação justa)
+    var sobeSem = semS.reduce(function (a, x) { return a + x.sobe; }, 0), sobeAnt = antS.reduce(function (a, x) { return a + x.sobe; }, 0);
+    var vols = []; for (var w = 7; w >= 0; w--) vols.push(naSemana(seg - 7 * w, seg - 7 * w + 6).reduce(function (a, x) { return a + x.vol; }, 0));
+    var ultimo = null; ses.forEach(function (x) { if (x.s < hoje && (!ultimo || x.s >= ultimo.s)) ultimo = x; });
+    if (!ultimo) ses.forEach(function (x) { if (x.s === hoje) ultimo = x; });
+    var ontemS = ses.filter(function (x) { return x.s === hoje - 1; });
+    // peso
+    var pesos = []; for (var s3 = hoje - 60; s3 <= hoje; s3++) if (dias[s3] && typeof dias[s3].peso === 'number') pesos.push([s3, dias[s3].peso]);
+    var mediaPeso = function (a, b) { var l = pesos.filter(function (q) { return q[0] >= a && q[0] <= b; }); return l.length ? l.reduce(function (t, q) { return t + q[1]; }, 0) / l.length : null; };
+    var pesoAgora = pesos.length ? pesos[pesos.length - 1] : null, pesoAntes = null;
+    if (pesoAgora) pesos.forEach(function (q) { if (q[0] <= pesoAgora[0] - 7) pesoAntes = q; });
+    // tarefas com ✓ muitas vezes esta semana
+    var contaT = {};
+    for (var s4 = seg; s4 < hoje; s4++) if (dias[s4] && dias[s4].m) for (var i = 0; i < dias[s4].m.length; i++) if (dias[s4].m[i] === 'v') contaT[tarefas[i]] = (contaT[tarefas[i]] || 0) + 1;
+    if (dias[hoje] && dias[hoje].vivos) Object.keys(dias[hoje].vivos).forEach(function (n) { contaT[n] = (contaT[n] || 0) + 1; });
+    var muitas = Object.keys(contaT).filter(function (n) { return contaT[n] >= 4; }).sort(function (a, b) { return contaT[b] - contaT[a]; }).slice(0, 2);
+    var semPct = pct(seg, hoje), antPct = pct(seg - 7, hoje - 7);
+    var volAnt = antS.reduce(function (a, x) { return a + x.vol; }, 0);
+    return { hoje: hoje, seg: seg, dias: dias, razao: razao, cumpre: cumpre, hojeCumpre: hojeCumpre, seq: seq, rec: rec,
+      semPct: semPct, antPct: antPct, pontosSem: soma(seg, hoje), pontosAnt: soma(seg - 7, hoje - 7), volAnt: volAnt,
+      treinosSem: semS.length, treinosAnt: antS.length, sobeSem: sobeSem, sobeAnt: sobeAnt, vols: vols, ultimo: ultimo, ontemS: ontemS,
+      recordes: recordes, pesoAgora: pesoAgora, pesoAntes: pesoAntes, pesoSem: mediaPeso(seg, hoje), pesoAnt: mediaPeso(seg - 7, seg - 1),
+      muitas: muitas, contaT: contaT, temRes: !!RES };
+  }
+  // ---- pequenos desenhos (SVG só com números) ----
+  function svgAnel(p, tam, esp) {
+    var r = (tam - esp) / 2, c = 2 * Math.PI * r;
+    return '<svg width="' + tam + '" height="' + tam + '" viewBox="0 0 ' + tam + ' ' + tam + '" style="transform:rotate(-90deg)"><circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r +
+      '" fill="none" stroke="var(--chip)" stroke-width="' + esp + '"/><circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" fill="none" stroke="var(--verde)" stroke-width="' + esp +
+      '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - Math.max(0, Math.min(1, p)))).toFixed(1) + '"/></svg>';
+  }
+  function svgBarras(vals, hojeI) {
+    var w = 300, h = 90, mx = Math.max.apply(null, vals.map(function (v) { return v || 0; }).concat([1])), bw = w / 7, o = '<svg viewBox="0 0 ' + w + ' ' + (h + 20) + '" width="100%">';
+    vals.forEach(function (v, i) {
+      var bh = v === null ? 0 : Math.max(4, (v || 0) / mx * h), x = i * bw + bw * .2;
+      o += '<rect x="' + x.toFixed(1) + '" y="' + (h - bh).toFixed(1) + '" width="' + (bw * .6).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="6" fill="' + (i === hojeI ? 'var(--ouro2)' : 'var(--verde)') + '" opacity="' + (i === hojeI ? 1 : .75) + '"/>';
+      if (v === null) o += '<rect x="' + x.toFixed(1) + '" y="' + (h - 4) + '" width="' + (bw * .6).toFixed(1) + '" height="4" rx="2" fill="var(--linha)"/>';
+      o += '<text x="' + (x + bw * .3).toFixed(1) + '" y="' + (h + 16) + '" fill="var(--suave)" font-size="11" text-anchor="middle">' + DSEM[i] + '</text>';
+    });
+    return o + '</svg>';
+  }
+  function svgLinha(vals) {
+    var w = 300, h = 80, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), n = vals.length;
+    var pts = vals.map(function (v, i) { return [i * w / (n - 1), h - 6 - (v - mn) / ((mx - mn) || 1) * (h - 14)]; });
+    var d = 'M' + pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' L'), u = pts[n - 1];
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%"><defs><linearGradient id="gEvo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6A84C" stop-opacity=".35"/><stop offset="1" stop-color="#D6A84C" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + d + ' L' + w + ',' + h + ' L0,' + h + ' Z" fill="url(#gEvo)"/><path d="' + d + '" fill="none" stroke="var(--verde)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="4.5" fill="var(--ouro2)"/></svg>';
+  }
+  function louros() {
+    var o = '';
+    [1, -1].forEach(function (lado) {
+      for (var k = 0; k < 6; k++) {
+        var a = (lado === 1 ? 110 + k * 22 : 70 - k * 22) * Math.PI / 180, x = 50 + Math.cos(a) * 36, y = 52 + Math.sin(a) * 36;
+        var ang = a * 180 / Math.PI + (lado === 1 ? 110 : -110);
+        o += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="9" ry="3.6" fill="var(--verde)" transform="rotate(' + ang.toFixed(0) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+      }
+    });
+    return o;
+  }
+  function pilula(txt, tipo) { return el('span', { classe: 'pill' + (tipo ? ' ' + tipo : ''), texto: txt }); }
+  function seta(a, b, inverso) { if (a === null || b === null || a === b) return { t: '=', c: '' }; var sobe = a > b; return { t: sobe ? '▲' : '▼', c: inverso ? 'neutro' : sobe ? 'sobe' : 'desce' }; }
+  function fmtP(n) { return n === null || n === undefined ? '–' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function mosaico(rot, val, sub) { return el('div', { classe: 'cartao ini-mos' }, [el('div', { classe: 'suave t12', texto: rot }), el('div', { classe: 'ini-num', texto: val }), el('div', { classe: 'suave t12', texto: sub })]); }
+
+  function desenharInicio() {
+    if (ABA === 'inicio') pedirResumo(false);
+    var C = contasInicio(), T = EST_T;
+    $('iniLouros').innerHTML = louros();
+    $('iniSemanaN').textContent = 'Semana ' + semanaAno(C.hoje) + ' · ' + (EST.diaTexto || '');
+    // a semana (anel)
+    var sem = $('iniSemana'); limpar(sem);
+    var p = C.semPct, txt, pil = null;
+    if (p === null) txt = C.temRes ? 'Ainda sem tarefas marcadas esta semana' : (RES_ERRO ? 'Não consegui ler o histórico' : 'A preparar o teu resumo…');
+    else if (C.antPct === null) txt = 'A tua semana até agora';
+    else if (p > C.antPct + 2) txt = 'Semana boa — acima da anterior';
+    else if (p < C.antPct - 2) txt = 'Abaixo da semana passada — ainda dá para recuperar';
+    else txt = 'Ao nível da semana passada';
+    if (p !== null && C.antPct !== null) { var d = p - C.antPct; pil = pilula((d >= 0 ? '▲ +' : '▼ ') + d + '% vs semana passada', d >= 0 ? 'sobe' : 'desce'); }
+    var anel = el('div', { classe: 'ini-anel' }); anel.innerHTML = svgAnel(p === null ? 0 : p / 100, 112, 11);
+    anel.appendChild(el('div', { classe: 'ini-anel-txt' }, [el('div', { classe: 'ini-num', texto: p === null ? '–' : p + '%' }), el('div', { classe: 'suave t12', texto: 'da semana' })]));
+    var lado = el('div', { classe: 'ini-sem-txt' }, [el('div', { classe: 'b', texto: txt }),
+      el('div', { classe: 'suave t13', texto: 'Tarefas cumpridas esta semana' + (C.temRes ? ' · ' + C.treinosSem + (C.treinosSem === 1 ? ' treino' : ' treinos') : '') })]);
+    if (pil) lado.appendChild(pil);
+    if (RES_ERRO && !C.temRes) lado.appendChild(el('button', { classe: 'bt-mini', texto: 'Tentar outra vez', onclick: function () { pedirResumo(true); } }));
+    sem.appendChild(anel); sem.appendChild(lado);
+    // missão de hoje
+    var lista = EST.tarefas.filter(function (t) { return t.nivel !== 'X' && !t.bloqueada; });
+    var n = lista.length, feitas = lista.filter(function (t) { return marcaDe(t) === '✓'; }).length;
+    var exT = T && T.exercicios ? T.exercicios.length : 0, exF = exT ? T.exercicios.filter(function (e) { return feitoDe(e); }).length : 0;
+    var comTreino = !!(T && T.treino && exT), alvo = n + (comTreino ? 1 : 0), feito = feitas + (comTreino && exF >= exT ? 1 : 0);
+    var prog = alvo ? (feitas + (comTreino ? exF / exT : 0)) / alvo : 0;
+    var mis = $('iniMissao'); limpar(mis);
+    var barra = el('div', { classe: 'barra-ouro' }, [el('i', {})]); barra.firstChild.style.width = Math.round(prog * 100) + '%';
+    var precisa = Math.ceil(0.7 * n), linhaSeq;
+    if (EST.modo !== 'Hoje') linhaSeq = 'Estás a marcar ontem.';
+    else if (C.hojeCumpre) linhaSeq = 'Sequência garantida hoje: ' + C.seq + (C.seq === 1 ? ' dia' : ' dias') + ' 🔥';
+    else linhaSeq = 'Cumpre pelo menos ' + precisa + ' das ' + n + ' tarefas e a sequência passa para ' + (C.seq + 1) + (C.seq + 1 === 1 ? ' dia' : ' dias') + ' 🔥';
+    mis.appendChild(el('div', { classe: 'ini-mis-cab' }, [el('span', { classe: 'eyebrow', texto: 'Missão de hoje' }), el('span', { classe: 'b ouro2', texto: feito + ' / ' + alvo })]));
+    mis.appendChild(el('div', { classe: 'b ini-mis-tit', texto: (comTreino ? 'Treino ' + T.treino + ' + ' : '') + n + (n === 1 ? ' tarefa' : ' tarefas') }));
+    mis.appendChild(barra);
+    mis.appendChild(el('div', { classe: 'suave t13 ini-mis-seq', texto: linhaSeq }));
+    // como foi ontem
+    var on = $('iniOntem'); limpar(on);
+    var dOn = C.dias[C.hoje - 1];
+    if (!C.temRes) on.appendChild(pilula(RES_ERRO ? 'Sem histórico' : 'A carregar…'));
+    else {
+      C.ontemS.forEach(function (x) { on.appendChild(pilula('✓ Treino ' + x.t, 'sobe')); if (x.sobe) on.appendChild(pilula('▲ ' + x.sobe + (x.sobe === 1 ? ' carga' : ' cargas'), 'sobe')); });
+      if (dOn && dOn.ok + dOn.x > 0) {
+        on.appendChild(pilula(dOn.ok + '/' + (dOn.ok + dOn.x) + ' tarefas'));
+        dOn.falhas.slice(0, 3).forEach(function (f) { on.appendChild(pilula('✗ ' + f, 'desce')); });
+        if (dOn.falhas.length > 3) on.appendChild(pilula('+' + (dOn.falhas.length - 3) + ' por cumprir', 'desce'));
+      }
+      if (!on.firstChild) on.appendChild(pilula('Ontem não tem registos'));
+    }
+    // hoje (mosaicos)
+    var mo = $('iniMosaico'); limpar(mo);
+    mo.appendChild(mosaico('Treino de hoje', comTreino ? T.treino : '–', comTreino ? exT + ' exercícios · sessão ' + T.sessao : 'sem treino na folha'));
+    mo.appendChild(mosaico('Tarefas', feitas + '/' + n, dOn && dOn.ok + dOn.x > 0 ? 'ontem ' + dOn.ok + '/' + (dOn.ok + dOn.x) : 'feitas hoje'));
+    mo.appendChild(mosaico('Sequência', C.temRes ? C.seq + ' 🔥' : '–', C.temRes ? 'o teu recorde: ' + C.rec : 'a carregar…'));
+    mo.appendChild(mosaico('Último treino', C.ultimo ? '+' + C.ultimo.sobe : '–', C.ultimo ? (C.ultimo.sobe === 1 ? 'carga a subir' : 'cargas a subir') + ' · ' + C.ultimo.t + ', ' + dataS(C.ultimo.s) : C.temRes ? 'ainda sem treinos' : 'a carregar…'));
+    // a tua semana (cartões a deslizar)
+    desenharCarrossel(C);
+    // sequência (calendário de 4 semanas)
+    $('iniSeqTit').textContent = 'Sequência · ' + C.seq + (C.seq === 1 ? ' dia' : ' dias') + ' 🔥';
+    var cal = $('iniCalendario'); limpar(cal);
+    var cab = el('div', { classe: 'ini-cal-grelha ini-cal-cab' }); DSEM.forEach(function (d) { cab.appendChild(el('span', { texto: d })); }); cal.appendChild(cab);
+    var gr = el('div', { classe: 'ini-cal-grelha' }), noSeq = {};
+    for (var q = 0, sq = C.hojeCumpre ? C.hoje : C.hoje - 1; q < C.seq; q++, sq--) noSeq[sq] = true;
+    for (var s = C.seg - 21; s <= C.seg + 6; s++) {
+      var r = C.razao(s), nivel = r === null ? 0 : r < 0.4 ? 1 : r < 0.7 ? 2 : r < 0.9 ? 3 : 4;
+      var cel = el('div', { classe: 'ini-dia n' + nivel + (s === C.hoje ? ' hoje' : '') + (s > C.hoje ? ' futuro' : ''), title: dataS(s) });
+      if (noSeq[s] && s <= C.hoje) cel.textContent = '🔥';
+      gr.appendChild(cel);
+    }
+    cal.appendChild(gr);
+    cal.appendChild(el('div', { classe: 'ini-cal-leg suave t12' }, [el('span', { texto: 'menos' }), el('span', { texto: 'mais tarefas cumpridas' })]));
+    // conquistas
+    var cq = $('iniConquistas'); limpar(cq);
+    var lst = [];
+    C.recordes.slice(-3).reverse().forEach(function (x) { lst.push(['🏅', 'Recorde: ' + x.nome, x.kg.toString().replace('.', ',') + ' kg' + (x.reps ? ' × ' + x.reps : '') + ' · ' + dataS(x.s)]); });
+    if (C.seq >= 3) lst.push(['🔥', C.seq + ' dias seguidos', 'o teu recorde: ' + C.rec]);
+    C.muitas.forEach(function (nm) { lst.push(['✅', nm + ' ' + C.contaT[nm] + '×', 'esta semana']); });
+    if (C.semPct !== null && C.antPct !== null && C.semPct > C.antPct + 2) lst.push(['📈', 'Semana melhor', 'que a anterior']);
+    if (!lst.length) cq.appendChild(el('div', { classe: 'cartao ini-conq-vazio suave t14', texto: C.temRes ? 'Ainda sem conquistas esta semana. O primeiro recorde está à espera.' : 'A carregar…' }));
+    lst.slice(0, 5).forEach(function (x) { cq.appendChild(el('div', { classe: 'cartao ini-conq-c' }, [el('div', { classe: 'ini-conq-e', texto: x[0] }), el('div', { classe: 'b t13', texto: x[1] }), el('div', { classe: 'suave t12', texto: x[2] })])); });
+  }
+  function desenharCarrossel(C) {
+    var car = $('iniCarrossel'), pos = car.scrollLeft; limpar(car);
+    // 1) pontos da semana
+    var vals = []; for (var i = 0; i < 7; i++) { var dd = C.dias[C.seg + i]; vals.push(C.seg + i > C.hoje ? null : dd && typeof dd.p === 'number' ? dd.p : (C.seg + i <= C.hoje ? 0 : null)); }
+    var c1 = el('div', { classe: 'cartao ini-car' }), cab1 = el('div', { classe: 'ini-car-cab' }, [el('div', {}, [el('div', { classe: 'suave t12', texto: 'Pontos da semana' }), el('div', { classe: 'ini-num', texto: fmtP(C.pontosSem) })])]);
+    if (C.pontosSem !== null && C.pontosAnt) { var dp = Math.round(100 * (C.pontosSem - C.pontosAnt) / C.pontosAnt); cab1.appendChild(pilula((dp >= 0 ? '▲ ' : '▼ ') + Math.abs(dp) + '% vs anterior', dp >= 0 ? 'sobe' : 'desce')); }
+    c1.appendChild(cab1); var b1 = el('div', { classe: 'ini-graf' }); b1.innerHTML = svgBarras(vals, dowS(C.hoje)); c1.appendChild(b1);
+    // 2) esta semana vs anterior
+    var c2 = el('div', { classe: 'cartao ini-car' }), tab = el('div', { classe: 'ini-tab' });
+    tab.appendChild(el('div', { classe: 'ini-tab-l cab' }, [el('span', {}), el('span', { classe: 'ouro', texto: 'Esta' }), el('span', { texto: 'Anterior' }), el('span', {})]));
+    var pesoF = function (v) { return v === null ? '–' : v.toFixed(1).replace('.', ','); };
+    [['Treinos', C.treinosSem, C.treinosAnt, String(C.treinosSem), String(C.treinosAnt)],
+     ['Tarefas', C.semPct, C.antPct, C.semPct === null ? '–' : C.semPct + '%', C.antPct === null ? '–' : C.antPct + '%'],
+     ['Pontos', C.pontosSem, C.pontosAnt, fmtP(C.pontosSem), fmtP(C.pontosAnt)],
+     ['Cargas a subir', C.sobeSem, C.sobeAnt, String(C.sobeSem), String(C.sobeAnt)],
+     ['Peso', C.pesoSem, C.pesoAnt, pesoF(C.pesoSem), pesoF(C.pesoAnt), true]].forEach(function (l) {
+      var st = seta(l[1], l[2], l[5]);
+      tab.appendChild(el('div', { classe: 'ini-tab-l' }, [el('span', { classe: 'suave', texto: l[0] }), el('span', { classe: 'b', texto: l[3] }), el('span', { classe: 'suave', texto: l[4] }), el('span', { classe: 'seta ' + st.c, texto: st.t })]));
+    });
+    c2.appendChild(el('div', { classe: 'suave t12', texto: 'Esta semana vs a anterior, até ' + DSEM[dowS(C.hoje)] })); c2.appendChild(tab);
+    // 3) evolução
+    var c3 = el('div', { classe: 'cartao ini-car' }), vAgora = C.vols[7], vAnt = C.volAnt;
+    var cab3 = el('div', { classe: 'ini-car-cab' }, [el('div', {}, [el('div', { classe: 'suave t12', texto: 'Força · kg levantados por semana' }), el('div', { classe: 'ini-num', texto: fmtP(vAgora) + ' kg' })])]);
+    if (vAnt) { var dv = Math.round(100 * (vAgora - vAnt) / vAnt); cab3.appendChild(pilula((dv >= 0 ? '▲ ' : '▼ ') + Math.abs(dv) + '%', dv >= 0 ? 'sobe' : 'desce')); }
+    c3.appendChild(cab3); var g3 = el('div', { classe: 'ini-graf' }); g3.innerHTML = svgLinha(C.vols); c3.appendChild(g3);
+    var pA = C.pesoAgora, pB = C.pesoAntes, dP = pA && pB ? pA[1] - pB[1] : null;
+    c3.appendChild(el('div', { classe: 'ini-mini2' }, [
+      el('div', { classe: 'ini-mini' }, [el('div', { classe: 'suave t12', texto: 'Peso' }), el('div', { classe: 'ini-num p', texto: pA ? pesoF(pA[1]) + ' kg' : '–' }), el('div', { classe: 'suave t12', texto: dP === null ? (pA ? 'em ' + dataS(pA[0]) : 'sem registos') : (dP > 0 ? '+ ' : dP < 0 ? '− ' : '') + Math.abs(dP).toFixed(1).replace('.', ',') + ' numa semana' })]),
+      el('div', { classe: 'ini-mini' }, [el('div', { classe: 'suave t12', texto: 'Tarefas' }), el('div', { classe: 'ini-num p', texto: C.semPct === null ? '–' : C.semPct + '%' }), el('div', { classe: 't12 ' + (C.semPct !== null && C.antPct !== null ? (C.semPct >= C.antPct ? 'ok' : 'mal') : 'suave'), texto: C.semPct !== null && C.antPct !== null ? (C.semPct >= C.antPct ? '▲ ' : '▼ ') + Math.abs(C.semPct - C.antPct) + '% vs anterior' : 'esta semana' })])]));
+    [c1, c2, c3].forEach(function (c) { car.appendChild(c); });
+    car.scrollLeft = pos;
+    pontinhos();
+  }
+  function pontinhos() {
+    var car = $('iniCarrossel'), n = car.children.length, w = car.firstChild ? car.firstChild.offsetWidth + 10 : 1, at = Math.round(car.scrollLeft / w), p = $('iniPontinhos');
+    limpar(p); for (var i = 0; i < n; i++) p.appendChild(el('b', { classe: i === at ? 'at' : '' }));
+  }
+  $('iniCarrossel').addEventListener('scroll', function () { pontinhos(); }, { passive: true });
 
   function desenharMarcar() {
     $('btHoje').setAttribute('aria-pressed', EST.modo === 'Hoje' ? 'true' : 'false');
@@ -1985,7 +2279,6 @@ var INICIAL = null;
   $('btAtualizar').addEventListener('click', function () { atualizar(); });
   $('btHoje').addEventListener('click', function () { mudarDia('Hoje'); });
   $('btOntem').addEventListener('click', function () { mudarDia('Ontem'); });
-  $('btPeso').addEventListener('click', abrirPeso);
   $('tOpcoesBt').addEventListener('click', alternarOpcoesT);
   $('tBtSessao').addEventListener('click', abrirSessaoT);
   $('tLeveNao').addEventListener('click', function () { leveT(false); });
@@ -2026,7 +2319,7 @@ var INICIAL = null;
   if (INICIAL && INICIAL.folha) FOLHA_ID = INICIAL.folha;
   desenhar();
   if (!EST) atualizar(true);
-  window.__app = { estado: function () { return EST; }, treino: function () { return EST_T; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
+  window.__app = { estado: function () { return EST; }, treino: function () { return EST_T; }, resumo: function () { var c = contasInicio(); delete c.razao; delete c.cumpre; return c; }, temResumo: function () { return !!RES; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
     exercicios: function () { return { sub: SUB, ex: EX, zoom: ZOOM ? ZOOM.i : -1 }; } };   // para os testes
 })();
 </script>
