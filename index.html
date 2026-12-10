@@ -314,6 +314,103 @@ main { flex: 1; overflow-y: auto; padding: 4px 16px calc(96px + env(safe-area-in
 </style>
 </head>
 <body>
+<script>
+// ABERTURA da Ortus: o ícone abre-se. Os louros crescem por igual (folhas e espaços)
+// e saem pelos lados, a coluna cresce e desce, e a estrela roda, escurece e enche o
+// ecrã; depois a cor passa para a da app e a app aparece.
+(function () {
+  'use strict';
+  var CASTANHO = '#221E1A', OURO = '#D6A84C';
+  var ESTRELA = '#CB9A3E';             // estrela: um dourado mais escuro
+  var BRONZE = '#8A672B';              // depois de rodar escurece até este bronze
+  var D = {"folhas": {"esq": [[359.9, 868.3, 180.0], [261.9, 801.0, 199.0], [191.2, 705.4, 218.0], [155.5, 592.1, 237.0], [158.6, 473.3, 256.0], [200.2, 362.0, 275.0], [275.8, 270.3, 294.0]], "dir": [[664.1, 868.3, 0.0], [762.1, 801.0, -19.0], [832.8, 705.4, -38.0], [868.5, 592.1, -57.0], [865.4, 473.3, -76.0], [823.8, 362.0, -95.0], [748.2, 270.3, -114.0]]}, "coluna": [[414.5, 471.5, 195.0, 23.0], [432.9, 494.5, 158.2, 13.8], [449.0, 512.9, 22.1, 161.0], [484.9, 512.9, 22.1, 161.0], [520.7, 512.9, 22.1, 161.0], [556.6, 512.9, 22.1, 161.0], [432.9, 678.5, 158.2, 13.8], [414.5, 692.3, 195.0, 23.0]], "estrela": [[0.0, -105.0], [18.38, -18.38], [105.0, 0.0], [18.38, 18.38], [0.0, 105.0], [-18.38, 18.38], [-105.0, 0.0], [-18.38, -18.38]]};
+  var NS = 'http://www.w3.org/2000/svg';
+  var DUR = 2.25;                      // segundos
+  function n(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function lim(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function fase(t, a, b) { return lim((t - a) / (b - a)); }
+  function entra(p) { return p * p * p; }
+  function suave(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function explode(p) { return p === 0 ? 0 : Math.pow(2, 10 * p - 10); }
+  function rgb(h) { h = String(h).trim(); if (h.charAt(0) === '#') h = h.slice(1); if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function mistura(a, b, p) { var x = rgb(a), y = rgb(b);
+    return 'rgb(' + Math.round(x[0] + (y[0] - x[0]) * p) + ',' + Math.round(x[1] + (y[1] - x[1]) * p) + ',' + Math.round(x[2] + (y[2] - x[2]) * p) + ')'; }
+
+  var caixa, cena, esq, dir, col, est, estPoly, W = 0, H = 0, K = 1, FUNDO = '#1C1916';
+  function criar() {
+    caixa = document.createElement('div');
+    caixa.id = 'abertura';
+    caixa.setAttribute('aria-hidden', 'true');
+    caixa.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:' + CASTANHO + ';overflow:hidden;pointer-events:none';
+    var svg = n('svg', { width: '100%', height: '100%' });
+    svg.style.display = 'block';
+    cena = n('g', {}); esq = n('g', {}); dir = n('g', {}); col = n('g', {}); est = n('g', {});
+    [['esq', esq], ['dir', dir]].forEach(function (l) {
+      D.folhas[l[0]].forEach(function (f) {
+        var g = n('g', { transform: 'translate(' + f[0] + ' ' + f[1] + ') rotate(' + f[2] + ')' });
+        g.appendChild(n('ellipse', { cx: 0, cy: 0, rx: 60, ry: 24, fill: OURO }));
+        l[1].appendChild(g);
+      });
+    });
+    D.coluna.forEach(function (r) { col.appendChild(n('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: OURO })); });
+    estPoly = n('polygon', { points: D.estrela.map(function (p) { return p[0] + ',' + p[1]; }).join(' '), fill: ESTRELA });
+    est.appendChild(estPoly);
+    cena.appendChild(esq); cena.appendChild(dir); cena.appendChild(col); cena.appendChild(est);
+    svg.appendChild(cena); caixa.appendChild(svg);
+    return caixa;
+  }
+  function medir() {
+    W = caixa.clientWidth || window.innerWidth; H = caixa.clientHeight || window.innerHeight;
+    K = Math.min(W, H) * 0.43 / 1024;      // o mesmo tamanho do ícone no ecrã de arranque do Android
+    try { var f = getComputedStyle(document.documentElement).getPropertyValue('--fundo'); if (f && /#[0-9a-f]{3,6}/i.test(f)) FUNDO = f.trim(); } catch (e) {}
+  }
+  // desenha o momento t (segundos)
+  function desenhar(t) {
+    var meiaL = W / 2 / K, meiaA = H / 2 / K;            // meio ecrã, em unidades do ícone
+    cena.setAttribute('transform', 'translate(' + W / 2 + ' ' + H / 2 + ') scale(' + K + ') translate(-512 -512)');
+    // tudo ao mesmo tempo, sem paragens: um só relógio (p) para os louros e a coluna,
+    // sempre a acelerar, do primeiro ao último instante
+    var p = fase(t, 0.1, 1.1);
+    // louros: tudo cresce por igual (folhas e espaços entre elas) enquanto cada lado sai pelo seu lado
+    var sl = 1 + 2.4 * Math.pow(p, 1.5), dx = (meiaL + 900) * p * p * p;
+    esq.setAttribute('transform', 'translate(' + (-dx) + ' 0) translate(512 542) scale(' + sl + ') translate(-512 -542)');
+    dir.setAttribute('transform', 'translate(' + dx + ' 0) translate(512 542) scale(' + sl + ') translate(-512 -542)');
+    // coluna: cresce (a partir do topo) enquanto desce até sair por baixo
+    var sc = 1 + 3.8 * Math.pow(p, 1.3), dy = (meiaA + 300) * p * p * p;
+    col.setAttribute('transform', 'translate(0 ' + dy + ') translate(512 471.5) scale(' + sc + ') translate(-512 -471.5)');
+    // estrela: vem para o centro a rodar e nunca para de crescer; no fim enche o ecrã
+    var q = suave(fase(t, 0.1, 1.05));
+    var y = 330 + (512 - 330) * q;
+    var s = (1 + 3.0 * Math.pow(fase(t, 0.1, 1.25), 1.2)) * (1 + 90 * explode(fase(t, 0.95, 1.6)));
+    est.setAttribute('transform', 'translate(512 ' + y + ') rotate(' + (90 * q) + ') scale(' + s + ')');
+    var cor = mistura(ESTRELA, BRONZE, suave(fase(t, 0.95, 1.5)));
+    estPoly.setAttribute('fill', cor);
+    // o ecrã cheio de bronze passa para a cor da app e a app aparece
+    if (t > 1.55) caixa.style.background = mistura(BRONZE, FUNDO, suave(fase(t, 1.55, 1.95)));
+    else caixa.style.background = CASTANHO;
+    caixa.style.opacity = String(1 - suave(fase(t, 1.85, DUR)));
+  }
+  window.ORTUS_ABERTURA = { criar: criar, medir: medir, desenhar: desenhar, DUR: DUR };
+
+  // na app: corre logo ao abrir (no teste, o relógio é controlado por fora)
+  if (window.__ABERTURA_MANUAL) return;
+  var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function arrancar() {
+    document.body.appendChild(criar()); medir(); desenhar(0);
+    if (calmo) { caixa.style.transition = 'opacity .3s'; requestAnimationFrame(function () { caixa.style.opacity = '0'; }); setTimeout(function () { caixa.remove(); }, 400); return; }
+    var t0 = null;
+    function passo(agora) {
+      if (t0 === null) t0 = agora;
+      var t = (agora - t0) / 1000;
+      medir(); desenhar(Math.min(t, DUR));
+      if (t < DUR) requestAnimationFrame(passo); else caixa.remove();
+    }
+    requestAnimationFrame(passo);
+  }
+  if (document.body) arrancar(); else document.addEventListener('DOMContentLoaded', arrancar);
+})();
+</script>
 <div class="app">
   <header class="topo">
     <div class="topo-txt">
