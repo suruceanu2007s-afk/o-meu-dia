@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1916" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="O meu dia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* ---- ligar a app à folha (só na 1.ª vez) ---- */
+.ligar { position: fixed; inset: 0; z-index: 50; background: var(--fundo); overflow-y: auto;
+  padding: calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
+.ligar[hidden] { display: none; }
+.ligar-caixa { max-width: 440px; margin: 0 auto; }
+.ligar-icone img { width: 64px; height: 64px; border-radius: 16px; display: block; }
+.ligar h1 { font-size: 24px; line-height: 1.2; margin: 18px 0 6px; color: var(--texto); }
+.ligar-txt { color: var(--suave); font-size: 15px; line-height: 1.45; margin: 0 0 18px; }
+.ligar label { display: block; font-size: 13px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; margin: 0 0 14px; }
+.ligar textarea, .ligar input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font-size: 16px; line-height: 1.35; font-family: inherit;
+  color: var(--texto); background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 12px; padding: 12px; resize: none; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ligar textarea:focus, .ligar input:focus { outline: none; border-color: var(--verde); }
+.ligar-erro { min-height: 20px; color: var(--vermelho); font-size: 14px; line-height: 1.4; margin: 0 0 12px; }
+.ligar .bt-principal { width: 100%; }
+</style>
+<title>O meu dia</title>
+<style>
+/* ---------- cores (tema Areia; à noite fica escuro sozinho) ---------- */
+:root {
+  --fundo: #F4EFE6; --cartao: #FFFDF8; --linha: #E6DDCC; --linha2: #EFE8DC;
+  --texto: #2B2620; --suave: #6B6257; --chip: #E9E1D2; --forte: #2B2620; --forte-texto: #F4EFE6;
+  --verde: #3F7A55; --verde-claro: #E2EEE5; --vermelho: #B4493A; --vermelho-claro: #F6E2DD;
+  --cinza: #786F65; --cinza-claro: #ECE6DD; --ambar-claro: #F3E7CF; --ambar: #7A5A1E;
+  --sombra: 0 1px 2px rgba(43, 38, 32, .06), 0 4px 14px rgba(43, 38, 32, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #1C1916; --cartao: #27231F; --linha: #3A342D; --linha2: #322D27;
+    --texto: #F2ECE2; --suave: #B9AE9F; --chip: #3A342D; --forte: #F2ECE2; --forte-texto: #1C1916;
+    --verde: #4C8F64; --verde-claro: #23342A; --vermelho: #C0584A; --vermelho-claro: #3B2522;
+    --cinza: #8A8177; --cinza-claro: #34302B; --ambar-claro: #3A3020; --ambar: #E3C58C;
+    --sombra: none;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--texto); }
+body { font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overscroll-behavior-y: contain; }
+button { font: inherit; color: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+a { color: var(--verde); }
+[hidden] { display: none !important; }
+
+/* ---------- moldura ---------- */
+.app { display: flex; flex-direction: column; height: 100%; }
+.topo { position: sticky; top: 0; z-index: 5; background: var(--fundo); padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+  display: flex; align-items: flex-end; gap: 10px; }
+.topo-txt { flex: 1; min-width: 0; }
+.topo-dia { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--suave); text-transform: uppercase; }
+.topo h1 { margin: 2px 0 0; font-size: 26px; line-height: 1.1; font-weight: 750; }
+.sync { font-size: 12px; color: var(--suave); white-space: nowrap; padding-bottom: 6px; }
+.sync.erro { color: var(--vermelho); font-weight: 600; }
+.bt-icone { width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--linha); background: var(--cartao);
+  display: grid; place-items: center; color: var(--suave); flex: none; }
+.bt-icone svg { width: 22px; height: 22px; }
+.bt-icone.a-rodar svg { animation: rodar 0.9s linear infinite; }
+@keyframes rodar { to { transform: rotate(360deg); } }
+main { flex: 1; overflow-y: auto; padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+.aba { display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
+
+/* ---------- barra de baixo ---------- */
+.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--cartao); border-top: 1px solid var(--linha);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.abas button { border: none; background: none; height: 56px; border-radius: 14px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--suave); min-width: 0; padding: 0 2px; white-space: nowrap; }
+.abas button svg { width: 24px; height: 24px; }
+.abas button[aria-current="page"] { color: var(--verde); font-weight: 650; }
+.abas button[aria-current="page"] .marca-aba { background: var(--verde-claro); }
+.marca-aba { padding: 3px 14px; border-radius: 999px; display: grid; place-items: center; }
+
+/* ---------- cartões ---------- */
+.cartao { background: var(--cartao); border-radius: 20px; padding: 16px; box-shadow: var(--sombra); }
+.cartao h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.cab-cartao { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.suave { color: var(--suave); font-size: 14px; }
+.pequeno { font-size: 13px; }
+.cartao-forte { background: var(--forte); color: var(--forte-texto); }
+.cartao-forte .suave { color: inherit; opacity: .78; }
+.pontos { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+.pontos .n { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.barra { height: 10px; border-radius: 999px; background: rgba(127, 127, 127, .28); overflow: hidden; margin: 12px 0 8px; }
+.barra > div { height: 100%; border-radius: 999px; background: #8FC4A0; width: 0; transition: width .35s ease; }
+.linha-info { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.aviso { background: var(--ambar-claro); color: var(--ambar); border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 550;
+  display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.aviso button { border: none; background: var(--cartao); color: var(--texto); border-radius: 12px; height: 40px; padding: 0 14px; font-weight: 650; }
+
+/* ---------- treino, peso ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { min-width: 56px; height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--linha); background: var(--cartao);
+  font-size: 16px; font-weight: 650; }
+.chip.plano { border: 2px dashed var(--verde); }
+.chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.chip.espera { opacity: .6; }
+.peso-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.peso-valor { font-size: 34px; font-weight: 800; letter-spacing: -.01em; }
+.peso-valor small { font-size: 16px; font-weight: 600; color: var(--suave); }
+.bt-principal { height: 52px; border: none; border-radius: 16px; background: var(--verde); color: #fff; font-size: 17px; font-weight: 700; padding: 0 20px; }
+.bt-secundario { height: 48px; border: 1px solid var(--linha); border-radius: 14px; background: var(--cartao); font-size: 16px; font-weight: 650; padding: 0 16px; }
+.grelha2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* ---------- marcar ---------- */
+.segmento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--chip); border-radius: 16px; padding: 4px; gap: 4px; }
+.segmento button { height: 44px; border: none; border-radius: 12px; background: transparent; font-weight: 650; color: var(--suave); }
+.segmento button[aria-pressed="true"] { background: var(--cartao); color: var(--texto); box-shadow: var(--sombra); }
+.resumo-marcar { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+.seccao { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); margin: 8px 4px -4px; }
+.lista { background: var(--cartao); border-radius: 20px; box-shadow: var(--sombra); padding: 2px 12px; }
+.tarefa { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--linha2); }
+.tarefa:last-child { border-bottom: none; }
+.tarefa-txt { flex: 1; min-width: 0; }
+.tarefa-nome { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.tarefa-sub { font-size: 13px; color: var(--suave); margin-top: 2px; }
+.tarefa.feita .tarefa-nome { color: var(--verde); }
+.tarefa.bloq .tarefa-nome { color: var(--suave); }
+.botoes { display: flex; gap: 6px; flex: none; }
+.bm { width: 48px; height: 48px; border-radius: 14px; border: 1px solid var(--linha); background: var(--cartao); color: var(--suave);
+  font-size: 20px; font-weight: 700; display: grid; place-items: center; padding: 0; }
+.bm.na { font-size: 13px; }
+.bm[data-v="✓"][aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.bm[data-v="✗"][aria-pressed="true"] { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+.bm[data-v="N/A"][aria-pressed="true"] { background: var(--cinza); border-color: var(--cinza); color: #fff; }
+.bm.espera { animation: piscar 1s ease-in-out infinite; }
+@keyframes piscar { 50% { opacity: .55; } }
+.bm:disabled { opacity: .35; }
+.vazio { text-align: center; padding: 28px 12px; color: var(--suave); }
+
+/* ---------- mensagem em baixo ---------- */
+.toast { position: fixed; left: 12px; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 8; margin: 0 auto; max-width: 540px;
+  background: var(--forte); color: var(--forte-texto); border-radius: 16px; padding: 12px 14px; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  display: flex; align-items: center; gap: 12px; transform: translateY(20px); opacity: 0; pointer-events: none; transition: transform .2s ease, opacity .2s ease; }
+.toast.ver { transform: none; opacity: 1; pointer-events: auto; }
+.toast.aviso { background: var(--ambar-claro); color: var(--ambar); }
+.toast.erro { background: var(--vermelho); color: #fff; }
+.toast-txt { flex: 1; min-width: 0; }
+.toast button { border: none; border-radius: 12px; height: 40px; padding: 0 12px; background: rgba(255,255,255,.18); color: inherit; font-weight: 700; flex: none; }
+.toast.aviso button { background: var(--cartao); }
+
+/* ---------- teclado de números ---------- */
+.fundo-escuro { position: fixed; inset: 0; z-index: 20; background: rgba(20, 17, 14, .45); opacity: 0; transition: opacity .18s ease; }
+.fundo-escuro.ver { opacity: 1; }
+.folha { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; margin: 0 auto; max-width: 560px; background: var(--cartao);
+  border-radius: 24px 24px 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .2s ease; }
+.folha.ver { transform: none; }
+.pega { width: 40px; height: 5px; border-radius: 999px; background: var(--linha); margin: 0 auto 8px; }
+.folha-cab { display: flex; align-items: center; justify-content: space-between; }
+.folha-cab h2 { margin: 0; font-size: 18px; }
+.ecra-num { display: flex; align-items: baseline; justify-content: center; gap: 8px; min-height: 76px; padding: 8px 0 2px; }
+.ecra-num .valor { font-size: 52px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ecra-num .valor.vago { color: var(--suave); opacity: .45; }
+.ecra-num .unid { font-size: 20px; font-weight: 650; color: var(--suave); }
+.dica-num { text-align: center; font-size: 13px; color: var(--suave); min-height: 18px; margin-bottom: 10px; }
+.dica-num.mal { color: var(--vermelho); font-weight: 600; }
+.teclas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tecla { height: 60px; border-radius: 16px; border: none; background: var(--fundo); font-size: 26px; font-weight: 650; }
+.tecla:active { background: var(--linha); }
+.tecla svg { width: 26px; height: 26px; }
+.folha-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.folha-acoes .bt-principal:disabled { opacity: .4; }
+#tecApagar[hidden] + #tecGuardar { grid-column: 1 / -1; }
+/* teclado com dois campos (kg e reps de uma série) */
+.tec-sub { font-size: 13px; color: var(--suave); margin-top: 2px; }
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 2px; }
+.campo { height: 74px; border-radius: 16px; border: 2px solid var(--linha); background: var(--fundo); display: flex; align-items: baseline;
+  justify-content: center; gap: 6px; padding: 14px 6px 0; min-width: 0; }
+.campo[aria-pressed="true"] { border-color: var(--verde); background: var(--cartao); }
+.campo-v { font-size: 38px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.campo-v.vago { color: var(--suave); opacity: .5; }
+.campo-u { font-size: 16px; font-weight: 650; color: var(--suave); }
+.sugestoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0 0; }
+.sug { height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); font-size: 14px; font-weight: 650; }
+.folha.modo-serie .tecla { height: 54px; }
+.folha.modo-serie .dica-num { margin: 6px 0 8px; }
+
+/* ---------- treino ---------- */
+.t-nota { font-size: 14px; color: var(--suave); padding: 0 6px; }
+.t-opcoes-bt { width: 100%; border: none; background: none; padding: 0; min-height: 28px; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px; text-align: left; font-weight: 700; font-size: 16px; }
+.t-opcoes-bt svg { width: 20px; height: 20px; color: var(--suave); transition: transform .2s ease; flex: none; }
+.t-opcoes-bt[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rot-pequeno { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); margin: 14px 0 6px; }
+.t-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ex { background: var(--cartao); border-radius: 20px; box-shadow: var(--sombra); padding: 14px 12px 12px; }
+.ex-cab { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.ex-tit { flex: 1; min-width: 0; }
+.ex-nome { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.ex-alvo { font-size: 13px; color: var(--suave); margin-top: 2px; }
+.ex.feito .ex-nome { color: var(--verde); }
+.bt-feito { flex: none; height: 44px; min-width: 84px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--linha);
+  background: var(--cartao); color: var(--suave); font-size: 15px; font-weight: 700; }
+.bt-feito[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.bt-feito.espera { animation: piscar 1s ease-in-out infinite; }
+/* o salto da máquina: um quadradinho ao lado do Feito (toca para mudar) */
+.bt-salto { flex: none; height: 44px; min-width: 56px; padding: 0 8px; border-radius: 14px; border: 1px solid var(--linha);
+  background: var(--cartao); color: var(--texto); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.bt-salto small { font-size: 10px; font-weight: 650; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+.bt-salto span { font-size: 14px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bt-salto.vago span { color: var(--suave); }
+.bt-salto.espera { animation: piscar 1s ease-in-out infinite; }
+.bt-salto:disabled { opacity: .45; }
+.ex-grelha { display: grid; grid-template-columns: 42px repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; align-items: center; }
+.g-cab { font-size: 12px; font-weight: 650; color: var(--suave); text-align: center; }
+.g-rot { font-size: 12px; color: var(--suave); line-height: 1.15; }
+.g-val { font-size: 13px; text-align: center; white-space: pre-line; line-height: 1.2; overflow-wrap: anywhere; }
+.g-meta { font-weight: 750; }
+.g-mudar, .g-ultima { color: var(--suave); }
+.g-rot2 { display: flex; flex-direction: column; justify-content: center; gap: 4px; height: 78px; }
+.g-rot2 span { line-height: 21px; }
+.serie { height: 78px; border-radius: 14px; border: 1px solid var(--linha); background: var(--fundo); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; padding: 0 2px; min-width: 0; }
+.serie .n { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.serie .n small { font-size: 12px; font-weight: 650; color: var(--suave); margin-left: 2px; }
+.serie .n.vago { color: var(--suave); opacity: .5; font-weight: 600; }
+.serie.cheia { background: var(--verde-claro); border-color: transparent; }
+.serie.mal { border: 2px solid var(--vermelho); background: var(--vermelho-claro); }
+.serie.espera { animation: piscar 1s ease-in-out infinite; }
+.serie:disabled, .bt-feito:disabled { opacity: .45; }
+.ex-pe { margin-top: 8px; font-size: 13px; color: var(--suave); display: flex; flex-direction: column; gap: 2px; }
+.lista-ex { display: flex; flex-direction: column; gap: 12px; }
+.lista-ex.a-mudar { opacity: .5; pointer-events: none; }
+@media (max-width: 359px) { .ex-grelha { grid-template-columns: 36px repeat(3, minmax(0, 1fr)); gap: 4px; } .serie .n { font-size: 17px; }
+  .ex-cab { gap: 6px; } .bt-feito { min-width: 72px; padding: 0 8px; } .bt-salto { min-width: 50px; padding: 0 6px; } }
+/* ---------- exercícios (os guias "Como") ---------- */
+.sub-ex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: var(--chip); border-radius: 16px; padding: 4px; }
+.sub-ex button { min-height: 52px; border: none; border-radius: 12px; background: transparent; font-weight: 650; font-size: 14px; line-height: 1.2;
+  color: var(--suave); padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.sub-ex button small { font-size: 11px; font-weight: 600; opacity: .8; }
+.sub-ex button[aria-pressed="true"] { background: var(--cartao); color: var(--texto); box-shadow: var(--sombra); }
+.gx-lista { display: flex; flex-direction: column; gap: 12px; }
+.gx { background: var(--cartao); border-radius: 20px; box-shadow: var(--sombra); padding: 12px; scroll-margin-top: 90px; }
+.gx.foco { box-shadow: 0 0 0 3px var(--verde); }
+.gx-topo { display: flex; gap: 12px; align-items: flex-start; }
+.gx-foto { flex: none; width: 96px; height: 146px; border-radius: 14px; border: 1px solid var(--linha); background: #F7F6F3; padding: 0;
+  overflow: hidden; position: relative; display: grid; place-items: center; color: #8A8177; }
+.gx-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gx-foto .lupa { position: absolute; right: 5px; bottom: 5px; width: 26px; height: 26px; border-radius: 999px; background: rgba(43, 38, 32, .72);
+  color: #fff; display: grid; place-items: center; }
+.gx-foto .lupa svg { width: 15px; height: 15px; }
+.gx-foto.vazia { font-size: 12px; text-align: center; padding: 6px; line-height: 1.25; }
+.gx-foto.a-carregar { animation: piscar 1.2s ease-in-out infinite; }
+.gx-txt { flex: 1; min-width: 0; }
+.gx-cod { font-size: 12px; font-weight: 750; letter-spacing: .05em; color: var(--verde); text-transform: uppercase; }
+.gx-nome { font-size: 16px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; margin-top: 1px; }
+.gx-plano { font-size: 13px; color: var(--suave); margin-top: 6px; line-height: 1.35; overflow-wrap: anywhere; }
+.gx-mais { width: 100%; height: 44px; margin-top: 10px; border-radius: 14px; border: 1px solid var(--linha); background: var(--fundo);
+  font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.gx-mais svg { width: 18px; height: 18px; transition: transform .2s ease; }
+.gx-mais[aria-expanded="true"] svg { transform: rotate(180deg); }
+.gx-campos { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.gx-campo { border-left: 3px solid var(--linha); padding-left: 10px; }
+.gx-campo .r { font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
+.gx-campo p { margin: 3px 0 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.gx-campo.evita { border-left-color: var(--vermelho); }
+.gx-campo.sentir { border-left-color: var(--verde); }
+/* textos dos guias em tópicos: cada linha começada por "• " na folha Como vira um ponto */
+.gx-pts { margin: 4px 0 0; padding-left: 20px; }
+.gx-pts li { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; padding-left: 2px; }
+.gx-pts li + li { margin-top: 3px; }
+.gx-pts li::marker { color: var(--suave); }
+.gx-campo.evita .gx-pts li::marker { color: var(--vermelho); }
+.gx-campo.sentir .gx-pts li::marker { color: var(--verde); }
+.gx-nota .gx-pts li, .gx-solta .gx-pts li { font-size: 14px; }
+.gx-nota .gx-pts, .gx-solta .gx-pts { margin-top: 4px; }
+.gx-nota.alerta .gx-pts li::marker { color: var(--ambar); }
+.gx-rot { display: block; }
+.gx.saiu .gx-nome { color: var(--suave); }
+.gx-notas { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.gx-nota { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.gx-nota b { font-weight: 700; }
+.gx-nota.alerta { background: var(--ambar-claro); color: var(--ambar); border-radius: 14px; padding: 10px 12px; }
+.gx-solta { font-size: 14px; line-height: 1.45; color: var(--suave); padding: 0 6px; overflow-wrap: anywhere; }
+.gx-solta b { color: var(--texto); }
+/* imagem em grande */
+.zoom { position: fixed; inset: 0; z-index: 30; background: #14110F; display: flex; flex-direction: column; color: #F4EFE6; }
+.zoom-cab { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 8px; }
+.zoom-tit { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.zoom .bt-icone { background: rgba(255,255,255,.12); border-color: transparent; color: #fff; }
+.zoom-area { flex: 1; min-height: 0; overflow: auto; display: flex; touch-action: pan-x pan-y; }
+.zoom-area img { flex: none; margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: block; background: #F7F6F3; border-radius: 6px; }
+.zoom-area.perto img { max-width: none; max-height: none; width: 200%; border-radius: 0; }
+.zoom-pe { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+.zoom-pe button { height: 48px; border: none; border-radius: 14px; background: rgba(255,255,255,.12); color: #fff; font-weight: 700; font-size: 15px; padding: 0 12px; }
+.zoom-pe button:disabled { opacity: .3; }
+.zoom-pe .meio { min-width: 0; }
+.ex-como { border: none; background: none; color: var(--verde); font-weight: 700; font-size: 14px; height: 40px; padding: 0 2px; margin-top: 4px;
+  display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 359px) { .gx-foto { width: 82px; height: 124px; } .abas button { font-size: 11px; } .marca-aba { padding: 3px 10px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <div class="topo-txt">
+      <div class="topo-dia" id="topoDia"></div>
+      <h1 id="topoTitulo">Hoje</h1>
+    </div>
+    <span class="sync" id="sync" role="status" aria-live="polite"></span>
+    <button class="bt-icone" id="btAtualizar" aria-label="Atualizar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+    </button>
+  </header>
+
+  <main id="principal">
+    <!-- INÍCIO -->
+    <section class="aba" id="aba-inicio" aria-label="Início">
+      <div id="avisosInicio"></div>
+      <div class="cartao cartao-forte">
+        <div class="cab-cartao"><span class="suave" id="pontosRot">Pontos de hoje</span><span class="suave" id="semanaTxt"></span></div>
+        <div class="pontos"><span class="n" id="pontosN">–</span><span class="suave">pontos</span></div>
+        <div class="barra"><div id="barraFeitas"></div></div>
+        <div class="linha-info"><span class="suave" id="feitasTxt"></span><span class="suave" id="dinheiroTxt"></span></div>
+      </div>
+      <button class="bt-principal" id="btIrMarcar">Marcar as tarefas</button>
+      <div class="cartao">
+        <div class="cab-cartao"><h2>Treino</h2><span class="suave" id="planoTxt"></span></div>
+        <div class="chips" id="chipsTreino" role="group" aria-label="Treino de hoje"></div>
+        <button class="bt-secundario" id="btIrTreino" style="width:100%;margin-top:12px">Registar as séries</button>
+      </div>
+      <div class="cartao">
+        <div class="cab-cartao"><h2>Peso</h2><span class="suave" id="mediaTxt"></span></div>
+        <div class="peso-linha">
+          <div class="peso-valor" id="pesoTxt">–</div>
+          <button class="bt-secundario" id="btPeso">Registar peso</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARCAR -->
+    <section class="aba" id="aba-marcar" aria-label="Marcar" hidden>
+      <div class="segmento" role="group" aria-label="Dia">
+        <button id="btHoje" aria-pressed="true">Hoje</button>
+        <button id="btOntem" aria-pressed="false">Ontem</button>
+      </div>
+      <div id="avisosMarcar"></div>
+      <div class="resumo-marcar"><span class="suave" id="resumoMarcar"></span><span class="suave" id="pontosMarcar"></span></div>
+      <div id="listaTarefas"></div>
+    </section>
+
+    <!-- DINHEIRO / TREINO (ainda na folha) -->
+    <section class="aba" id="aba-dinheiro" aria-label="Dinheiro" hidden>
+      <div class="cartao">
+        <h2>Dinheiro</h2>
+        <p class="suave">Ainda não está na app: vem a seguir, com o mesmo teclado de números. Por agora regista na folha.</p>
+        <p class="suave" id="dinheiroResumo"></p>
+        <a class="bt-principal" style="display:inline-grid;place-items:center;text-decoration:none" id="linkDinheiro" target="_blank" rel="noopener">Abrir o Dinheiro na folha</a>
+      </div>
+    </section>
+    <section class="aba" id="aba-treino" aria-label="Treino" hidden>
+      <div id="avisosTreino"></div>
+      <div class="cartao cartao-forte" id="tTopo">
+        <div class="cab-cartao"><span class="suave" id="tRotulo"></span><span class="suave" id="tNivel"></span></div>
+        <div class="pontos"><span class="n" id="tFeitos">–</span><span class="suave" id="tFeitosRot">exercícios feitos</span></div>
+        <div class="barra"><div id="tBarra"></div></div>
+        <div class="linha-info"><span class="suave" id="tRegistos"></span></div>
+      </div>
+      <div class="t-nota" id="tNota"></div>
+      <div class="cartao">
+        <button class="t-opcoes-bt" id="tOpcoesBt" aria-expanded="false" aria-controls="tOpcoes">
+          <span id="tOpcoesTxt">Mudar treino, sessão ou semana leve</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="tOpcoes" hidden>
+          <div class="rot-pequeno">Treino</div>
+          <div class="chips" id="tChips" role="group" aria-label="Treino a registar" style="margin-top:0"></div>
+          <div class="rot-pequeno">Sessão</div>
+          <div class="t-linha"><span id="tSessaoTxt"></span><button class="bt-secundario" id="tBtSessao">Mudar a sessão</button></div>
+          <div class="rot-pequeno">Semana leve</div>
+          <div class="segmento" role="group" aria-label="Semana leve">
+            <button id="tLeveNao" aria-pressed="true">Não</button>
+            <button id="tLeveSim" aria-pressed="false">Sim</button>
+          </div>
+          <div class="grelha2" style="margin-top:14px">
+            <button class="bt-secundario" id="tBtComecar">▶ Começar treino</button>
+            <button class="bt-secundario" id="tBtVerificar">🔄 Verificar tudo</button>
+          </div>
+          <p class="suave pequeno" style="margin:10px 2px 0">▶ volta ao treino de hoje · 🔄 confere o Treino todo.
+            <a id="linkTreino" target="_blank" rel="noopener">Abrir a folha</a></p>
+        </div>
+      </div>
+      <div class="lista-ex" id="listaExercicios"></div>
+    </section>
+
+    <section class="aba" id="aba-exercicios" aria-label="Exercícios" hidden>
+      <div class="sub-ex" id="subEx" role="group" aria-label="Escolhe o treino">
+        <button data-t="A" aria-pressed="false">Peito, tríceps e ombro<small>Treino A</small></button>
+        <button data-t="B" aria-pressed="false">Costas e bíceps<small>Treino B</small></button>
+        <button data-t="C1" aria-pressed="false">Pernas e abdominais<small>Treino C1</small></button>
+        <button data-t="C2" aria-pressed="false">Salto e abdominais<small>Treino C2</small></button>
+      </div>
+      <div id="avisosEx"></div>
+      <div class="gx-lista" id="listaGuia"></div>
+    </section>
+  </main>
+
+  <nav class="abas" aria-label="Separadores">
+    <button data-aba="inicio" aria-current="page"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Início</button>
+    <button data-aba="marcar"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>Marcar</button>
+    <button data-aba="dinheiro"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></span>Dinheiro</button>
+    <button data-aba="treino"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span>Treino</button>
+    <button data-aba="exercicios"><span class="marca-aba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span>Exercícios</button>
+  </nav>
+
+  <!-- imagem de um exercício em grande -->
+  <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoomTit" hidden>
+    <div class="zoom-cab">
+      <div class="zoom-tit" id="zoomTit"></div>
+      <button class="bt-icone" id="zoomPerto" aria-label="Aproximar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></button>
+      <button class="bt-icone" id="zoomFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="zoom-area" id="zoomArea"><img id="zoomImg" alt=""></div>
+    <div class="zoom-pe">
+      <button id="zoomAnt" aria-label="Exercício anterior">‹ Anterior</button>
+      <span class="meio suave" id="zoomPos" style="color:#CFC6B8"></span>
+      <button id="zoomSeg" aria-label="Exercício seguinte">Seguinte ›</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-txt" id="toastTxt"></span><button id="toastBt" hidden></button></div>
+
+  <!-- teclado de números (o do telemóvel nunca abre) -->
+  <div class="fundo-escuro" id="tecFundo" hidden></div>
+  <div class="folha" id="tecFolha" role="dialog" aria-modal="true" aria-labelledby="tecTitulo" hidden tabindex="-1">
+    <div class="pega"></div>
+    <div class="folha-cab">
+      <div><h2 id="tecTitulo">Peso</h2><div class="tec-sub" id="tecSub" hidden></div></div>
+      <button class="bt-icone" id="tecFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="ecra-num" id="tecUm" aria-live="polite"><span class="valor" id="tecValor"></span><span class="unid" id="tecUnid"></span></div>
+    <div class="campos" id="tecDois" hidden>
+      <button class="campo" id="tecC0" data-i="0" aria-pressed="true"><span class="campo-v" id="tecV0"></span><span class="campo-u" id="tecU0"></span></button>
+      <button class="campo" id="tecC1" data-i="1" aria-pressed="false"><span class="campo-v" id="tecV1"></span><span class="campo-u" id="tecU1"></span></button>
+    </div>
+    <div class="sugestoes" id="tecSug" hidden></div>
+    <div class="dica-num" id="tecDica"></div>
+    <div class="teclas" id="tecTeclas">
+      <button class="tecla" data-k="1">1</button><button class="tecla" data-k="2">2</button><button class="tecla" data-k="3">3</button>
+      <button class="tecla" data-k="4">4</button><button class="tecla" data-k="5">5</button><button class="tecla" data-k="6">6</button>
+      <button class="tecla" data-k="7">7</button><button class="tecla" data-k="8">8</button><button class="tecla" data-k="9">9</button>
+      <button class="tecla" data-k="," aria-label="Vírgula">,</button><button class="tecla" data-k="0">0</button>
+      <button class="tecla" data-k="apagar" aria-label="Apagar o último número"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m17 9-6 6M11 9l6 6"/></svg></button>
+    </div>
+    <div class="folha-acoes">
+      <button class="bt-secundario" id="tecApagar">Apagar</button>
+      <button class="bt-principal" id="tecGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ligar" id="ligar" hidden>
+  <div class="ligar-caixa">
+    <div class="ligar-icone"><img src="icone-192.png" alt=""></div>
+    <h1>Ligar a app à tua folha</h1>
+    <p class="ligar-txt" id="ligTexto">Só precisas de fazer isto uma vez. Cola o link da app (o da implementação "Qualquer pessoa", acaba em /exec) e escreve a chave.</p>
+    <label for="ligUrl">Link da app<textarea id="ligUrl" rows="3" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></label>
+    <label for="ligChave">Chave<input id="ligChave" type="text" placeholder="xxxx-xxxx-xxxx-xxxx" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+    <p class="ligar-erro" id="ligErro" role="alert"></p>
+    <button class="bt-principal" id="ligBt" type="button">Ligar</button>
+  </div>
+</div>
+<script>
+// A app fora do Google: fala com a folha pelo doPost do App.gs, com a chave.
+// O link e a chave ficam guardados só neste telemóvel (nunca vão para o site).
+(function () {
+  'use strict';
+  var GUARDA = 'app:ligacao';
+  var URL_OK = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/\s]+|macros)\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+  var lig = null, esperam = [];
+  try { lig = JSON.parse(localStorage.getItem(GUARDA) || 'null'); } catch (e) { lig = null; }
+  if (!lig || typeof lig.url !== 'string' || !URL_OK.test(lig.url) || typeof lig.chave !== 'string' || !lig.chave) lig = null;
+  var ultimoUrl = lig ? lig.url : '';
+  if (location.hash === '#ligar') lig = null;   // para voltar a ligar (outro link ou outra chave)
+  var $ = function (id) { return document.getElementById(id); };
+  var limparChave = function (c) { return String(c || '').toLowerCase().replace(/[\s-]/g, ''); };
+
+  function pedir(l, nome, arg) {
+    var corpo = JSON.stringify({ chave: l.chave, fn: nome, arg: arg === undefined ? null : arg });
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var relogio = ctrl ? setTimeout(function () { ctrl.abort(); }, 60000) : 0;
+    var fim = function () { clearTimeout(relogio); };
+    return fetch(l.url, { method: 'POST', body: corpo, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('O Google respondeu com erro ' + resp.status + '. Tenta outra vez.');
+        return resp.text();
+      }, function (e) {
+        throw new Error(e && e.name === 'AbortError' ? 'Tempo esgotado: o Google não respondeu.' : 'Sem ligação à internet.');
+      })
+      .then(function (txt) {
+        fim();
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { j = null; }
+        if (!j || typeof j !== 'object') throw new Error('O Google não respondeu como a app espera. Confirma o link da app.');
+        return j;
+      }, function (e) { fim(); throw e; });
+  }
+
+  function mostrar(aviso) {
+    var caixa = $('ligar');
+    if (!caixa) return;
+    if (!caixa.hidden) { if (aviso) $('ligErro').textContent = aviso; return; }
+    caixa.hidden = false;
+    if (!$('ligUrl').value) $('ligUrl').value = ultimoUrl;
+    $('ligErro').textContent = aviso || '';
+  }
+  function esconder() { var c = $('ligar'); if (c) c.hidden = true; }
+
+  function ligar() {
+    var url = $('ligUrl').value.replace(/\s+/g, ''), chave = $('ligChave').value;
+    if (url.indexOf('#') > 0 && !limparChave(chave)) { chave = url.slice(url.indexOf('#') + 1); url = url.slice(0, url.indexOf('#')); }
+    url = url.split('#')[0].split('?')[0];
+    var erro = $('ligErro'), bt = $('ligBt');
+    if (!URL_OK.test(url)) { erro.textContent = 'Esse link não é o da app. Tem de começar por https://script.google.com/macros/s/ e acabar em /exec.'; return; }
+    if (limparChave(chave).length < 12) { erro.textContent = 'Escreve a chave toda (16 letras e números).'; return; }
+    var novo = { url: url, chave: chave.trim() };
+    erro.textContent = ''; bt.disabled = true; bt.textContent = 'A ligar…';
+    pedir(novo, 'appEstado').then(function (j) {
+      if (j.chave === false) throw new Error('Chave errada. Confirma as letras e os números.');
+      if (j.falha) throw new Error(j.falha);
+      if (!j.r) throw new Error('O Google não respondeu como a app espera. Confirma o link da app.');
+      lig = novo; ultimoUrl = novo.url;
+      if (location.hash === '#ligar') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+      try { localStorage.setItem(GUARDA, JSON.stringify(lig)); } catch (e) {}
+      $('ligChave').value = '';
+      esconder();
+      var fila = esperam; esperam = [];
+      fila.forEach(function (ok) { ok(); });
+    }).catch(function (e) {
+      var m = String((e && e.message) || e);
+      if (m === 'Sem ligação à internet.') m = 'Não consegui falar com a folha. Confirma a internet e o link (tem de ser o da implementação "Qualquer pessoa").';
+      erro.textContent = m;
+    }).then(function () { bt.disabled = false; bt.textContent = 'Ligar'; });
+  }
+
+  window.APP_API = function chamar(nome, arg) {
+    var pronto = lig ? Promise.resolve() : new Promise(function (ok) { esperam.push(ok); mostrar(); });
+    return pronto.then(function () { return pedir(lig, nome, arg); }).then(function (j) {
+      if (j.chave === false) {
+        // a chave mudou no App.gs: pede a nova e depois faz este mesmo pedido (nada se perde)
+        if (lig) {
+          lig = null;
+          try { localStorage.removeItem(GUARDA); } catch (e) {}
+          $('ligChave').value = '';
+        }
+        mostrar('A chave já não serve (mudou no App.gs?). Escreve a nova.');
+        return chamar(nome, arg);
+      }
+      if (j.falha) throw new Error(j.falha);
+      return j.r;
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('ligBt').addEventListener('click', ligar);
+    $('ligChave').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ligar(); } });
+    if (!lig) mostrar();
+  });
+
+  // abre logo, mesmo sem internet (o ecrã fica guardado no telemóvel)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+<script>
+var INICIAL = null;
+</script>
+<script>
+(function () {
+  'use strict';
+  // ------------------------------------------------------------------
+  //  ESTADO
+  // ------------------------------------------------------------------
+  var EST = null;            // o último ecrã do Marcar que veio da folha
+  var EST_T = null;          // o último ecrã do treino (separador "Hoje") que veio da folha
+  var ERRO_T = '';           // porque é que o treino não chegou (ex.: Registar.gs antigo)
+  var FOLHA_ID = '';
+  var OTIM = {};             // o que já mostramos antes de a folha confirmar: chave -> { valor, id }
+  var FILA = [];             // pedidos por enviar (vão um de cada vez, pela ordem)
+  var A_ENVIAR = false;
+  var CONTADOR = 0;
+  var ABA = 'inicio';
+  var ULTIMA = 0;            // quando veio o último ecrã
+  var A_MUDAR_DIA = false;
+  var A_MUDAR_T = false;     // a mudar de treino, sessão ou semana leve: os exercícios ficam à espera
+  var OPCOES_T = false;      // o quadro "Mudar treino, sessão ou semana leve" está aberto
+  // Exercícios (os guias das folhas Como): o que já veio de cada treino
+  var EX = { A: {}, B: {}, C1: {}, C2: {} };   // { g: guia, im: imagens, aCarregar, erro, aCarregarIm, erroIm }
+  var SUB = '';              // o treino escolhido nos Exercícios
+  var ABERTOS = {};          // os cartões abertos ("Como fazer"): 'C1|C1-4. …' -> true
+  var FOCO_EX = null;        // vindo do Treino: { t, codigo } do exercício a mostrar
+  var DESTAQUE = null;       // o exercício que veio do Treino fica marcado uns segundos: { t, codigo, ate }
+  var ZOOM = null;           // a imagem em grande: { lista, i, voltar }
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ------------------------------------------------------------------
+  //  FALAR COM A FOLHA (google.script.run)
+  // ------------------------------------------------------------------
+  function servidor(nome, arg) {
+    if (window.APP_API) return window.APP_API(nome, arg);   // a app fora do Google (site): fala por doPost
+    return new Promise(function (ok, falha) {
+      if (!(window.google && google.script && google.script.run)) { falha(new Error('Abre a app pelo link da aplicação web.')); return; }
+      var r = google.script.run.withSuccessHandler(ok).withFailureHandler(falha);
+      if (arg === undefined) r[nome](); else r[nome](arg);
+    });
+  }
+
+  // resposta de appEstado (o Marcar e o Treino) ou de appAcao (só o Marcar)
+  function receber(resposta) {
+    if (resposta && resposta.folha) FOLHA_ID = resposta.folha;
+    if (resposta && resposta.treino) { EST_T = resposta.treino; ERRO_T = ''; }
+    else if (resposta && resposta.erroTreino) ERRO_T = resposta.erroTreino;
+    if (!resposta || !resposta.ok) throw new Error((resposta && resposta.erro) || 'Resposta vazia');
+    if (resposta.estado) EST = resposta.estado;
+    ULTIMA = Date.now();
+    return EST;
+  }
+  // resposta de appTreino (só o Treino)
+  function receberTreino(resposta) {
+    if (resposta && resposta.folha) FOLHA_ID = resposta.folha;
+    if (!resposta || !resposta.ok || !resposta.treino) throw new Error((resposta && resposta.erro) || 'Resposta vazia');
+    EST_T = resposta.treino; ERRO_T = '';
+    ULTIMA = Date.now();
+    return EST_T;
+  }
+
+  function atualizar(calado) {
+    if (!calado && ABA === 'exercicios' && SUB) carregarEx(SUB, true);
+    if (A_ENVIAR || FILA.length) return Promise.resolve();
+    $('btAtualizar').classList.add('a-rodar');
+    return servidor('appEstado').then(function (r) {
+      receber(r);
+      if (!calado) mostrarSync('Atualizado');
+    }).catch(function (e) {
+      if (!calado || !EST) toast('⚠ Não consegui atualizar: ' + textoErro(e), 'erro', 'Tentar', function () { atualizar(); });   // sem nada no ecrã: avisa sempre
+      mostrarSync('Sem ligação', true);
+    }).then(function () { $('btAtualizar').classList.remove('a-rodar'); desenhar(); });
+  }
+
+  // Põe um pedido na fila. "chave" diz o que muda no ecrã já (ex.: 't17' = tarefa da coluna 17).
+  // pedido.fn: 'appTreino' para o treino; sem fn é o Marcar (appAcao).
+  function enfileirar(pedido, chave, valorMostrado, desfazer) {
+    var id = ++CONTADOR;
+    pedido.id = id;
+    if (chave) OTIM[chave] = { valor: valorMostrado, id: id };
+    FILA.push({ pedido: pedido, chave: chave, desfazer: desfazer });
+    desenhar();
+    enviarProximo();
+  }
+
+  // só os campos que o servidor conhece (sem o id e as marcas da fila)
+  function envioTreino(p) {
+    var o = {};
+    ['tipo', 'treino', 'sessao', 'bloco', 'serie', 'kg', 'reps', 'valor', 'codigo'].forEach(function (k) { if (p[k] !== undefined) o[k] = p[k]; });
+    return o;
+  }
+
+  function enviarProximo() {
+    if (A_ENVIAR || !FILA.length) { mostrarSync(FILA.length ? 'A guardar…' : ''); return; }
+    A_ENVIAR = true;
+    mostrarSync('A guardar…');
+    var item = FILA.shift();
+    var p = item.pedido, treino = p.fn === 'appTreino';
+    var envio = treino ? envioTreino(p) : { tipo: p.tipo, dia: p.dia, col: p.col, valor: p.valor };
+    servidor(treino ? 'appTreino' : 'appAcao', envio).then(function (r) {
+      var E = treino ? receberTreino(r) : receber(r);
+      if (item.chave && OTIM[item.chave] && OTIM[item.chave].id === p.id) delete OTIM[item.chave];
+      if (!E.gravou && E.aviso) {
+        // o ecrã mudou (outro dia, outra sessão) ou a folha estava ocupada: os pedidos antigos já não valem
+        limparFila(treino);
+        toast(E.aviso, 'aviso');
+      } else {
+        mostrarMensagem(item, E);
+      }
+      if (p.tipo === 'dia' && !treino) A_MUDAR_DIA = false;
+    }).catch(function (e) {
+      // sem ligação: nada foi guardado; desfaz o que mostrámos e esvazia a fila
+      Object.keys(OTIM).forEach(function (k) { delete OTIM[k]; });
+      FILA = [];
+      A_MUDAR_DIA = false;
+      toast('⚠ Não guardei (' + textoErro(e) + '). Toca outra vez.', 'erro');
+      mostrarSync('Sem ligação', true);
+    }).then(function () {
+      A_MUDAR_T = FILA.some(function (f) { return f.pedido.cabeca; });
+      A_ENVIAR = false;
+      desenhar();
+      if (FILA.length) enviarProximo(); else if (!$('sync').classList.contains('erro')) mostrarSync('Guardado ✓', false, 1500);
+    });
+  }
+
+  // Depois de um aviso: tira da fila os pedidos do mesmo separador que já não valem
+  // (Marcar: de outro dia · Treino: de outro treino ou sessão)
+  function limparFila(treino) {
+    FILA = FILA.filter(function (f) {
+      if ((f.pedido.fn === 'appTreino') !== treino) return true;
+      var vale = treino ? (f.pedido.tipo === 'comecar' || (!!EST_T && f.pedido.treino === EST_T.treino && f.pedido.sessao === EST_T.sessao))
+                        : (f.pedido.dia === EST.dia || f.pedido.tipo === 'dia');
+      if (!vale && f.chave) delete OTIM[f.chave];
+      return vale;
+    });
+  }
+
+  // a mensagem que o script deixou na folha (a mesma da linha 2 do Marcar ou do A10 do Hoje)
+  function mostrarMensagem(item, E) {
+    E = E || EST;
+    var m = E.mensagem || {};
+    var recente = m.texto && m.quando && Math.abs(E.agora - m.quando) < 20000;
+    if (!recente) return;
+    var aviso = m.texto.charAt(0) === '⚠';
+    var bt = null, acao = null;
+    if (!aviso && item && item.desfazer) { bt = 'Desfazer'; acao = item.desfazer; }
+    toast(m.texto, aviso ? 'aviso' : '', bt, acao, aviso ? 7000 : 2600);
+  }
+
+  function textoErro(e) { var s = String((e && e.message) || e || 'erro'); return s.length > 80 ? s.slice(0, 77) + '…' : s; }
+
+  // ------------------------------------------------------------------
+  //  DESENHAR
+  // ------------------------------------------------------------------
+  function el(tag, attrs, filhos) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'texto') n.textContent = attrs[k];
+      else if (k === 'classe') n.className = attrs[k];
+      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    });
+    (filhos || []).forEach(function (f) { if (f) n.appendChild(f); });
+    return n;
+  }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function fmtNum(x, dec) { return Number(x).toFixed(dec).replace('.', ','); }
+
+  function marcaDe(t) { var o = OTIM['t' + t.col]; return o ? o.valor : t.marca; }
+  function emEspera(chave) { return !!OTIM[chave]; }
+
+  function desenhar() {
+    var ontem = !!EST && EST.modo === 'Ontem';
+    if (ABA === 'treino') {
+      $('topoDia').textContent = EST_T ? diaTreinoTexto(EST_T.hoje) : '';
+      $('topoTitulo').textContent = 'Treino';
+    } else if (ABA === 'exercicios') {
+      $('topoDia').textContent = SUB ? 'Treino ' + SUB + ' · como fazer' : '';
+      $('topoTitulo').textContent = 'Exercícios';
+    } else {
+      $('topoDia').textContent = EST ? (ontem ? '⏪ Ontem · ' : '') + (EST.diaTexto || '') : '';
+      $('topoTitulo').textContent = { inicio: ontem ? 'Ontem' : 'Hoje', marcar: 'Marcar', dinheiro: 'Dinheiro' }[ABA];
+    }
+    if (EST) {
+      desenharAvisos();
+      desenharInicio();
+      desenharMarcar();
+    } else {
+      desenharSemDados();
+    }
+    var url = FOLHA_ID ? 'https://docs.google.com/spreadsheets/d/' + FOLHA_ID + '/edit' : '#';
+    $('linkDinheiro').href = url + '#gid=1890602435';
+    $('linkTreino').href = url + '#gid=888100';
+    $('dinheiroResumo').textContent = EST && EST.dinheiro ? 'Hoje: 💶 ' + EST.dinheiro : '';
+    $('btIrTreino').textContent = EST_T && EST_T.treino ? 'Registar as séries · treino ' + EST_T.treino + ', sessão ' + EST_T.sessao : 'Registar as séries';
+    desenharTreino();
+  }
+
+  function desenharSemDados() {
+    var c = $('avisosInicio'); limpar(c);
+    c.appendChild(el('div', { classe: 'aviso' }, [el('span', { texto: 'Ainda não tenho os dados da folha.' }), el('button', { texto: 'Tentar', onclick: function () { atualizar(); } })]));
+  }
+
+  function desenharAvisos() {
+    [$('avisosInicio'), $('avisosMarcar')].forEach(function (c) {
+      limpar(c);
+      if (!EST.versaoOk) c.appendChild(el('div', { classe: 'aviso', texto: '⚠ O separador Marcar não é desta versão do script. Pede ajuda.' }));
+      if (!EST.noDiario) c.appendChild(el('div', { classe: 'aviso', texto: '⚠ ' + (EST.diaTexto || 'Este dia') + ' não está no Diário: não dá para marcar.' }));
+      if (EST.modo === 'Ontem') {
+        var ate = EST.ontemDesde ? new Date(EST.ontemDesde + EST.minOntem * 60000) : null;
+        var hora = ate ? ('0' + ate.getHours()).slice(-2) + ':' + ('0' + ate.getMinutes()).slice(-2) : '';
+        c.appendChild(el('div', { classe: 'aviso' }, [
+          el('span', { texto: '⏪ A marcar ONTEM (' + EST.diaTexto + ')' + (hora ? ' · volta a Hoje às ' + hora : '') }),
+          el('button', { texto: 'Voltar a Hoje', onclick: function () { mudarDia('Hoje'); } })
+        ]));
+      }
+    });
+  }
+
+  function contas() {
+    var total = 0, feitas = 0;
+    EST.tarefas.forEach(function (t) {
+      if (t.nivel === 'X' || t.bloqueada) return;
+      var m = marcaDe(t);
+      if (m === 'N/A') return;
+      total++; if (m === '✓') feitas++;
+    });
+    return { total: total, feitas: feitas };
+  }
+
+  function desenharInicio() {
+    var c = contas();
+    $('pontosN').textContent = EST.pontos === null || EST.pontos === undefined ? '–' : String(EST.pontos).replace('.', ',');
+    $('barraFeitas').style.width = (c.total ? Math.round(100 * c.feitas / c.total) : 0) + '%';
+    $('feitasTxt').textContent = c.feitas + ' de ' + c.total + ' tarefas feitas';
+    $('semanaTxt').textContent = EST.semana === null || EST.semana === undefined ? '' : 'Semana ' + EST.semana + '%';
+    $('dinheiroTxt').textContent = EST.dinheiro ? '💶 ' + EST.dinheiro : '';
+    $('pontosRot').textContent = EST.modo === 'Ontem' ? 'Pontos de ontem' : 'Pontos de hoje';
+    var faltam = EST.tarefas.filter(function (t) { return t.nivel !== 'X' && !t.bloqueada && marcaDe(t) === ''; }).length;
+    $('btIrMarcar').textContent = !EST.tarefas.length ? 'Marcar as tarefas' : faltam ? 'Marcar as tarefas · faltam ' + faltam : 'Marcar as tarefas · tudo marcado ✓';
+    // treino
+    $('planoTxt').textContent = EST.plano ? 'Plano: ' + EST.plano : '';
+    var chips = $('chipsTreino'); limpar(chips);
+    var o = OTIM.treino, atual = o ? o.valor : String(EST.treino || '').replace(/^⏳\s*/, '');
+    ['A', 'B', 'C1', 'C2', 'Descanso'].forEach(function (x) {
+      var on = atual === x;
+      chips.appendChild(el('button', {
+        classe: 'chip' + (x === EST.plano && !on ? ' plano' : '') + (o && on ? ' espera' : ''),
+        'aria-pressed': on ? 'true' : 'false', texto: x, disabled: !EST.noDiario || A_MUDAR_DIA,
+        onclick: function () { tocarTreino(x, atual); }
+      }));
+    });
+    // peso
+    var op = OTIM.peso, p = op ? op.valor : EST.peso;
+    var pt = $('pesoTxt'); limpar(pt);
+    if (p === '' || p === null || p === undefined || p === 'Apagar') pt.appendChild(document.createTextNode('–'));
+    else {
+      var num = typeof p === 'number' ? p : Number(String(p).replace(/^⏳\s*/, '').replace(',', '.'));
+      pt.appendChild(document.createTextNode(isFinite(num) ? fmtNum(num, 1) : String(p)));
+      pt.appendChild(el('small', { texto: ' kg' }));
+    }
+    pt.style.opacity = op ? '.6' : '';
+    $('mediaTxt').textContent = EST.media === 'sem média' ? '' : EST.media;
+    $('btPeso').disabled = !EST.noDiario || A_MUDAR_DIA;
+  }
+
+  function desenharMarcar() {
+    $('btHoje').setAttribute('aria-pressed', EST.modo === 'Hoje' ? 'true' : 'false');
+    $('btOntem').setAttribute('aria-pressed', EST.modo === 'Ontem' ? 'true' : 'false');
+    $('btHoje').disabled = $('btOntem').disabled = A_MUDAR_DIA;
+    var c = contas();
+    $('resumoMarcar').textContent = A_MUDAR_DIA ? 'A mudar o dia…' : c.feitas + ' de ' + c.total + ' feitas';
+    $('pontosMarcar').textContent = EST.pontos === null || EST.pontos === undefined ? '' : String(EST.pontos).replace('.', ',') + ' pontos';
+    var caixa = $('listaTarefas'); limpar(caixa);
+    if (!EST.tarefas.length) { caixa.appendChild(el('div', { classe: 'lista' }, [el('div', { classe: 'vazio', texto: 'Não há tarefas para este dia.' })])); return; }
+    var grupos = [['Âncoras', function (t) { return t.nivel === 'A'; }],
+                  ['Tarefas', function (t) { return t.nivel !== 'A' && t.nivel !== 'X'; }],
+                  ['Extras', function (t) { return t.nivel === 'X'; }]];
+    grupos.forEach(function (g) {
+      var ts = EST.tarefas.filter(g[1]);
+      if (!ts.length) return;
+      caixa.appendChild(el('div', { classe: 'seccao', texto: g[0] }));
+      var lista = el('div', { classe: 'lista' });
+      ts.forEach(function (t) { lista.appendChild(linhaTarefa(t)); });
+      caixa.appendChild(lista);
+    });
+  }
+
+  function linhaTarefa(t) {
+    var m = marcaDe(t), espera = emEspera('t' + t.col);
+    var sub = t.pontos;
+    if (t.bloqueada) sub = 'folga: hoje não conta';
+    else if (t.estado === 'já usada') sub = 'já usada esta semana';
+    var valores = t.nivel === 'X' ? ['✓'] : ['✓', '✗', 'N/A'];
+    var rotulo = { '✓': 'Feito', '✗': 'Falhou', 'N/A': 'Não conta' };
+    var botoes = el('div', { classe: 'botoes' }, valores.map(function (v) {
+      var on = m === v;
+      return el('button', {
+        classe: 'bm' + (v === 'N/A' ? ' na' : '') + (on && espera ? ' espera' : ''), 'data-v': v,
+        'aria-pressed': on ? 'true' : 'false', 'aria-label': t.nome + ': ' + rotulo[v],
+        disabled: A_MUDAR_DIA || (t.bloqueada && !on), texto: v,
+        onclick: function () { tocarTarefa(t.col, v); }
+      });
+    }));
+    return el('div', { classe: 'tarefa' + (m === '✓' ? ' feita' : '') + (t.bloqueada ? ' bloq' : '') }, [
+      el('div', { classe: 'tarefa-txt' }, [el('div', { classe: 'tarefa-nome', texto: t.nome }), el('div', { classe: 'tarefa-sub', texto: sub })]),
+      botoes
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  //  TREINO (o ecrã "Hoje" da folha)
+  // ------------------------------------------------------------------
+  var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  function diaTreinoTexto(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return '';
+    return DIAS[new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).getUTCDay()] + ' ' + p[2] + '/' + p[1];
+  }
+  function diaCurto(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : String(iso || ''); }
+  function vazioV(x) { return x === '' || x === null || x === undefined; }
+  function fmtV(x) { return typeof x === 'number' ? String(Number(x.toFixed(2))).replace('.', ',') : String(x); }
+  function txtNum(x) { return typeof x === 'number' ? fmtV(x) : ''; }
+  function numPt(s) { var n = Number(String(s).replace(',', '.')); return isFinite(n) ? n : null; }
+  function primeiro(lista) { for (var i = 0; i < lista.length; i++) if (typeof lista[i] === 'number') return lista[i]; return null; }
+  // "9 ×(nova linha)20 kg" → { reps: 9, kg: 20 } · "8, falta kg" → { reps: 8, kg: null } · o resto → null
+  function lerSerieTxt(t) {
+    var s = String(t || '').replace(/\s+/g, ' ').trim(), m;
+    if ((m = s.match(/^(\d+(?:[.,]\d+)?) ?× ?(\d+(?:[.,]\d+)?) ?kg$/))) return { reps: numPt(m[1]), kg: numPt(m[2]) };
+    if ((m = s.match(/^(\d+(?:[.,]\d+)?), falta kg$/))) return { reps: numPt(m[1]), kg: null };
+    return null;
+  }
+  function txtSerie(x) { return (x.reps === null ? '?' : fmtV(x.reps)) + ' × ' + (x.kg === null ? '?' : fmtV(x.kg)) + ' kg'; }
+  function exPorB(b) {
+    if (!EST_T) return null;
+    for (var i = 0; i < EST_T.exercicios.length; i++) if (EST_T.exercicios[i].b === b) return EST_T.exercicios[i];
+    return null;
+  }
+  function nomeSemCodigo(ex) { return String(ex.titulo || '').replace(/^.*?\.\s+/, ''); }
+  function bloqueioT() { return !EST_T || A_MUDAR_T || !EST_T.memoriaOk || !EST_T.deAcordo; }
+  function feitoDe(ex) { var o = OTIM['tf' + ex.b]; return o ? o.valor : ex.feito; }
+  // os valores de uma série tal como a app os mostra (com o que ainda vai a caminho da folha)
+  function serieDe(ex, k) {
+    var s = ex.series[k], o = OTIM['ts' + ex.b + ':' + k];
+    if (!o) return { kg: s.kg, reps: s.reps, espera: false, mal: s.kgMal || s.repsMal };
+    return { kg: o.valor.kg !== undefined ? o.valor.kg : s.kg, reps: o.valor.reps !== undefined ? o.valor.reps : s.reps, espera: true, mal: false };
+  }
+
+  function desenharTreino() {
+    var T = EST_T, av = $('avisosTreino'), lista = $('listaExercicios');
+    limpar(av);
+    var tem = !!T;
+    $('tTopo').hidden = !tem; $('tNota').hidden = !tem; $('tOpcoesBt').parentNode.hidden = !tem;
+    if (!tem) {
+      limpar(lista);
+      av.appendChild(el('div', { classe: 'aviso' }, [el('span', { texto: ERRO_T ? '⚠ ' + ERRO_T : 'Ainda não tenho o treino da folha.' }),
+        el('button', { texto: 'Tentar', onclick: function () { atualizar(); } })]));
+      return;
+    }
+    // o cartão de cima: treino, sessão, exercícios feitos, nível
+    $('tRotulo').textContent = A_MUDAR_T ? 'A mudar o treino…' : 'Treino ' + T.treino + ' · sessão ' + T.sessao + (T.leve ? ' · semana leve' : '');
+    var nv = String(T.nivel || '').match(/N[IÍ]VEL\s*(\d+)[^\d]*?(\d+)\s*XP/i);
+    $('tNivel').textContent = nv ? 'Nível ' + nv[1] + ' · ' + nv[2] + ' XP' : String(T.nivel || '');
+    var ct = String(T.contador || '').match(/(\d+)\s*\/\s*(\d+)/);
+    $('tFeitos').textContent = ct ? ct[1] + '/' + ct[2] : '–';
+    $('tBarra').style.width = ct && Number(ct[2]) ? Math.round(100 * Number(ct[1]) / Number(ct[2])) + '%' : '0%';
+    $('tFeitosRot').textContent = ct && ct[1] === ct[2] && Number(ct[2]) > 0 ? 'exercícios feitos 🏆' : 'exercícios feitos';
+    $('tRegistos').textContent = T.registos || '';
+    $('tNota').textContent = T.nota || '';
+    $('tNota').hidden = !T.nota;
+    avisosTreino(av, T);
+    desenharOpcoesT();
+    // os exercícios (como os blocos do "Hoje")
+    limpar(lista);
+    lista.classList.toggle('a-mudar', A_MUDAR_T);
+    if (!T.exercicios.length) lista.appendChild(el('div', { classe: 'cartao' }, [el('div', { classe: 'vazio', texto: 'Não há exercícios no ecrã do Hoje.' })]));
+    T.exercicios.forEach(function (ex) { lista.appendChild(cartaoExercicio(ex)); });
+  }
+
+  function avisoT(texto, bt, fn) {
+    return el('div', { classe: 'aviso' }, [el('span', { texto: texto }), bt ? el('button', { texto: bt, disabled: A_MUDAR_T, onclick: fn }) : null]);
+  }
+  function avisosTreino(c, T) {
+    if (T.aPreparar) c.appendChild(avisoT('⏳ O treino está a ser preparado na folha (fica pronto num minuto).', 'Atualizar', function () { atualizar(); }));
+    else if (!T.memoriaOk) c.appendChild(avisoT('⏳ O ecrã do treino ainda não está pronto.', '▶ Começar treino', comecarT));
+    else if (!T.deAcordo) c.appendChild(avisoT('⏳ Mudaste o treino ou a sessão na folha e ainda não foi tratado.', 'Atualizar', function () { atualizar(); }));
+    if (T.bloqueado) c.appendChild(avisoT('⚠ Já usaste as 48 sessões do treino ' + T.treino + ': os valores novos não vão para o Treino. Para corrigir uma sessão, escolhe-a em "Mudar a sessão".'));
+    if (T.memoriaOk && T.dia && T.dia !== T.hoje) {
+      c.appendChild(avisoT('📅 ' + (T.dataSessao && T.dataSessao !== T.hoje ? 'Este ecrã ainda é do treino de ' + diaCurto(T.dataSessao) + ' (sessão ' + T.sessao + ').'
+        : 'Este ecrã foi preparado a ' + diaCurto(T.dia) + '.'), '▶ Treino de hoje', comecarT));
+    }
+  }
+
+  function desenharOpcoesT() {
+    var T = EST_T, o = OTIM.tcab ? OTIM.tcab.valor : null;
+    $('tOpcoesBt').setAttribute('aria-expanded', OPCOES_T ? 'true' : 'false');
+    $('tOpcoes').hidden = !OPCOES_T;
+    var mostrado = o && o.tipo === 'mudarTreino' ? o.valor : T.treino;
+    var chips = $('tChips'); limpar(chips);
+    ['A', 'B', 'C1', 'C2'].forEach(function (x) {
+      var on = x === mostrado;
+      chips.appendChild(el('button', { classe: 'chip' + (on && o && o.tipo === 'mudarTreino' ? ' espera' : ''), 'aria-pressed': on ? 'true' : 'false',
+        texto: x, disabled: A_MUDAR_T, onclick: function () { tocarTreinoT(x); } }));
+    });
+    $('tSessaoTxt').textContent = 'Sessão ' + (o && o.tipo === 'mudarSessao' ? o.valor : T.sessao) + ' de 48';
+    var leve = o && o.tipo === 'leve' ? o.valor === 'Sim' : T.leve;
+    $('tLeveNao').setAttribute('aria-pressed', leve ? 'false' : 'true');
+    $('tLeveSim').setAttribute('aria-pressed', leve ? 'true' : 'false');
+    ['tBtSessao', 'tLeveNao', 'tLeveSim', 'tBtComecar', 'tBtVerificar'].forEach(function (id) { $(id).disabled = A_MUDAR_T; });
+  }
+
+  function cartaoExercicio(ex) {
+    var feito = feitoDe(ex), bloq = bloqueioT();
+    var card = el('div', { classe: 'ex' + (feito ? ' feito' : ''), id: 'ex' + ex.b });
+    var passo = passoDe(ex);
+    card.appendChild(el('div', { classe: 'ex-cab' }, [
+      el('div', { classe: 'ex-tit' }, [el('div', { classe: 'ex-nome', texto: ex.titulo }), ex.alvo ? el('div', { classe: 'ex-alvo', texto: ex.alvo }) : null]),
+      ex.codigo ? el('button', { classe: 'bt-salto' + (passo === null ? ' vago' : '') + (OTIM['tp' + ex.codigo] ? ' espera' : ''),
+        'aria-label': ex.codigo + ': salto da máquina ' + (passo === null ? 'por definir' : fmtV(passo) + ' kg') + '. Toca para mudar',
+        disabled: !EST_T || A_MUDAR_T, onclick: function () { abrirPasso(ex.b); } },
+        [el('small', { texto: 'salto' }), el('span', { texto: passo === null ? '?' : fmtV(passo) + ' kg' })]) : null,
+      el('button', { classe: 'bt-feito' + (OTIM['tf' + ex.b] ? ' espera' : ''), 'aria-pressed': feito ? 'true' : 'false',
+        'aria-label': ex.codigo + ': feito', texto: feito ? '✓ Feito' : 'Feito', disabled: bloq, onclick: function () { tocarFeito(ex.b); } })
+    ]));
+    var g = el('div', { classe: 'ex-grelha' });
+    g.appendChild(el('span'));
+    ex.series.forEach(function (s, k) { g.appendChild(el('span', { classe: 'g-cab', texto: s.cab || (k + 1) + 'ª série' })); });
+    // Última vez, Meta de hoje e O que mudar (uma linha sem nada, só "–", não aparece)
+    [['Última vez', 'ultima', 'g-ultima'], ['Meta de hoje', 'meta', 'g-meta'], ['O que mudar', 'mudar', 'g-mudar']].forEach(function (r) {
+      if (!ex.series.some(function (s) { return s[r[1]] && s[r[1]] !== '–'; })) return;
+      g.appendChild(el('span', { classe: 'g-rot', texto: r[0] }));
+      ex.series.forEach(function (s) { g.appendChild(el('span', { classe: 'g-val ' + r[2], texto: s[r[1]] || '' })); });
+    });
+    var u = ex.unidade === 'seg' ? 'seg' : 'reps';
+    g.appendChild(el('div', { classe: 'g-rot g-rot2' }, [el('span', { texto: 'kg' }), el('span', { texto: u })]));
+    ex.series.forEach(function (s, k) { g.appendChild(botaoSerie(ex, k, u, bloq)); });
+    card.appendChild(g);
+    var pe = [];
+    if (ex.dica) pe.push(el('span', { texto: ex.dica }));
+    if (ex.ultimaSessao) pe.push(el('span', { texto: ex.ultimaSessao + (ex.ultimaData ? ' · ' + ex.ultimaData : '') }));
+    if (pe.length) card.appendChild(el('div', { classe: 'ex-pe' }, pe));
+    if (EST_T && EX.hasOwnProperty(EST_T.treino) && ex.codigo) {
+      var tr = EST_T.treino;
+      card.appendChild(el('button', { classe: 'ex-como', 'aria-label': ex.codigo + ': como fazer', onclick: function () { irParaGuia(tr, ex.codigo); } },
+        [document.createTextNode('📘 Como fazer')]));
+    }
+    return card;
+  }
+
+  function botaoSerie(ex, k, u, bloq) {
+    var v = serieDe(ex, k);
+    var linhaN = function (x, unid) {
+      return vazioV(x) ? el('span', { classe: 'n vago', texto: '–' }) : el('span', { classe: 'n' }, [document.createTextNode(fmtV(x)), el('small', { texto: unid })]);
+    };
+    var cheia = !vazioV(v.kg) || !vazioV(v.reps);
+    return el('button', {
+      classe: 'serie' + (cheia ? ' cheia' : '') + (v.mal ? ' mal' : '') + (v.espera ? ' espera' : ''),
+      'data-serie': ex.b + ':' + k,
+      'aria-label': ex.codigo + ', ' + (k + 1) + 'ª série: ' + (vazioV(v.kg) ? 'sem kg' : fmtV(v.kg) + ' kg') + ', ' + (vazioV(v.reps) ? 'sem ' + u : fmtV(v.reps) + ' ' + u),
+      disabled: bloq, onclick: function () { abrirSerie(ex.b, k); }
+    }, [linhaN(v.kg, 'kg'), linhaN(v.reps, u)]);
+  }
+
+  // ------------------------------------------------------------------
+  //  TOQUES
+  // ------------------------------------------------------------------
+  function tarefaPorCol(col) { for (var i = 0; i < EST.tarefas.length; i++) if (EST.tarefas[i].col === col) return EST.tarefas[i]; return null; }
+
+  function tocarTarefa(col, v) {
+    var t = tarefaPorCol(col); if (!t || A_MUDAR_DIA) return;
+    var atual = marcaDe(t);
+    if (t.bloqueada && v !== atual) { toast('Hoje usaste a folga: ' + t.nome + ' não conta (só as âncoras).', 'aviso'); return; }
+    if (t.estado === 'já usada' && v === '✓' && atual !== '✓') { toast('Já usaste a folga de reserva esta semana.', 'aviso'); return; }
+    var novo = v === atual ? 'Apagar' : v;                     // tocar outra vez no mesmo = apagar
+    vibrar();
+    var antes = atual;
+    enfileirar({ tipo: 'tarefa', col: col, valor: novo, dia: EST.dia }, 't' + col, novo === 'Apagar' ? '' : novo, function () {
+      var t2 = tarefaPorCol(col); if (!t2) return;
+      enfileirar({ tipo: 'tarefa', col: col, valor: antes || 'Apagar', dia: EST.dia }, 't' + col, antes || '', null);
+    });
+  }
+
+  function tocarTreino(x, atual) {
+    if (A_MUDAR_DIA) return;
+    var novo = x === atual ? 'Apagar' : x;
+    vibrar();
+    enfileirar({ tipo: 'treino', valor: novo, dia: EST.dia }, 'treino', novo === 'Apagar' ? '' : novo, null);
+  }
+
+  function mudarDia(modo) {
+    if (A_MUDAR_DIA || !EST || EST.modo === modo) return;
+    A_MUDAR_DIA = true;
+    vibrar();
+    enfileirar({ tipo: 'dia', valor: modo, dia: EST.dia }, null, null, null);
+  }
+
+  function abrirPeso() {
+    if (!EST || !EST.noDiario) return;
+    var op = OTIM.peso, p = op ? op.valor : EST.peso;
+    var num = typeof p === 'number' ? p : Number(String(p || '').replace(/^⏳\s*/, '').replace(',', '.'));
+    var tem = p !== '' && p !== null && p !== undefined && p !== 'Apagar' && isFinite(num) && num > 0;
+    var media = String(EST.media || '').match(/[\d]+,\d/);
+    abrirTeclado({
+      titulo: 'Peso' + (EST.modo === 'Ontem' ? ' de ontem' : ''), unidade: 'kg', inteiros: 3, decimais: 1, min: 30, max: 250,
+      sugestao: tem ? fmtNum(num, 1) : (media ? media[0] : ''),
+      podeApagar: tem,
+      guardar: function (n) { enfileirar({ tipo: 'peso', valor: n, dia: EST.dia }, 'peso', n, null); },
+      apagar: function () { enfileirar({ tipo: 'peso', valor: 'Apagar', dia: EST.dia }, 'peso', '', null); }
+    });
+  }
+
+  // --- treino: o pedido leva sempre o treino e a sessão que a app mostrava
+  function pedidoT(tipo, extra) {
+    var p = { fn: 'appTreino', tipo: tipo, treino: EST_T.treino, sessao: EST_T.sessao };
+    Object.keys(extra || {}).forEach(function (k) { p[k] = extra[k]; });
+    return p;
+  }
+  function mesmoEcra(T) { return !!EST_T && EST_T.treino === T.treino && EST_T.sessao === T.sessao; }
+
+  function tocarFeito(b) {
+    var ex = exPorB(b); if (!ex || bloqueioT()) return;
+    var antes = feitoDe(ex), novo = !antes, T = EST_T;
+    vibrar();
+    enfileirar(pedidoT('feito', { bloco: b, valor: novo }), 'tf' + b, novo, function () {
+      if (!mesmoEcra(T) || bloqueioT()) return;
+      enfileirar(pedidoT('feito', { bloco: b, valor: antes }), 'tf' + b, antes, null);
+    });
+  }
+
+  // Abre o teclado de uma série: kg e reps lado a lado, com sugestões (Meta de hoje,
+  // a série anterior de hoje, a Última vez). O que está a cinzento é a sugestão.
+  function abrirSerie(b, k) {
+    var ex = exPorB(b); if (!ex || bloqueioT()) return;
+    var T = EST_T, s = ex.series[k], v = serieDe(ex, k), seg = ex.unidade === 'seg', u = seg ? 'seg' : 'reps';
+    var meta = lerSerieTxt(s.meta), ult = lerSerieTxt(s.ultima), ant = null;
+    for (var j = k - 1; j >= 0 && !ant; j--) {
+      var vj = serieDe(ex, j);
+      if (typeof vj.kg === 'number' || typeof vj.reps === 'number') ant = { kg: typeof vj.kg === 'number' ? vj.kg : null, reps: typeof vj.reps === 'number' ? vj.reps : null, j: j };
+    }
+    var naoFazer = /não fazer/i.test(s.meta || '');
+    var sugKg = naoFazer ? null : primeiro([meta && meta.kg, ant && ant.kg, ult && ult.kg]);
+    var sugReps = naoFazer ? null : primeiro([meta && meta.reps, ant && ant.reps, ult && ult.reps]);
+    var chips = [];                                            // (numa série "não fazer" não há sugestões)
+    if (meta && !naoFazer) chips.push({ rotulo: 'Meta: ' + txtSerie(meta), kg: meta.kg, reps: meta.reps });
+    if (ant && !naoFazer) chips.push({ rotulo: 'Igual à ' + (ant.j + 1) + 'ª: ' + txtSerie(ant), kg: ant.kg, reps: ant.reps });
+    if (ult && !naoFazer && (!meta || txtSerie(ult) !== txtSerie(meta))) chips.push({ rotulo: 'Última vez: ' + txtSerie(ult), kg: ult.kg, reps: ult.reps });
+    abrirTeclado({
+      titulo: ex.codigo + ' · ' + (k + 1) + 'ª série',
+      sub: nomeSemCodigo(ex) + (ex.alvo ? ' · ' + ex.alvo : ''),
+      dica: naoFazer ? 'Meta de hoje: não fazer (semana leve).' : (s.mudar && s.mudar !== '–' ? 'O que mudar: ' + s.mudar : ''),
+      foco: seg ? 1 : 0,
+      campos: [
+        { nome: 'kg', unidade: 'kg', inteiros: 3, decimais: 2, min: 0, max: 500, txt: txtNum(v.kg), sugestao: sugKg === null ? '' : fmtV(sugKg) },
+        { nome: 'reps', unidade: u, inteiros: 3, decimais: 0, min: 0, max: seg ? 600 : 100, txt: txtNum(v.reps), sugestao: sugReps === null ? '' : fmtV(sugReps) }
+      ],
+      sugestoes: chips,
+      podeApagar: !vazioV(v.kg) || !vazioV(v.reps),
+      rotuloApagar: 'Apagar série',
+      guardar: function (val) { guardarSerie(T, ex.b, k, val); },
+      apagar: function () { guardarSerie(T, ex.b, k, { kg: '', reps: '' }); }
+    });
+  }
+
+  // O salto da máquina (folha Metas, coluna E): o que a app mostra (com o que vai a caminho)
+  function passoDe(ex) {
+    var o = OTIM['tp' + ex.codigo];
+    if (o) return o.valor;
+    return typeof ex.passo === 'number' ? ex.passo : null;
+  }
+  // Teclado de um número, com os saltos mais comuns por cima
+  function abrirPasso(b) {
+    var ex = exPorB(b); if (!ex || !EST_T || A_MUDAR_T || !ex.codigo) return;
+    var atual = passoDe(ex), cod = ex.codigo;
+    abrirTeclado({
+      titulo: 'Salto da máquina · ' + cod,
+      sub: nomeSemCodigo(ex) + ': de quanto em quanto dá para subir o peso',
+      unidade: 'kg', inteiros: 2, decimais: 2, min: 0, max: 50,
+      sugestao: atual === null ? '' : fmtV(atual),
+      dica: 'Toca num valor ou escreve-o (0 = a Meta nunca sobe o peso).',
+      sugestoes: [1, 2, 2.5, 5, 10].map(function (v) { return { rotulo: fmtV(v) + ' kg', kg: v }; }),
+      guardar: function (n) { guardarPasso(cod, atual, n); }
+    });
+  }
+  function guardarPasso(cod, antes, n) {
+    if (!EST_T || n === antes) return;
+    vibrar();
+    enfileirar(pedidoT('passo', { codigo: cod, valor: n }), 'tp' + cod, n, antes === null ? null : function () {
+      enfileirar(pedidoT('passo', { codigo: cod, valor: antes }), 'tp' + cod, antes, null);
+    });
+  }
+
+  // val = { kg?, reps? }: só os campos que mudaram (número, ou '' para apagar)
+  function guardarSerie(T, b, k, val) {
+    if (!mesmoEcra(T) || bloqueioT()) { toast('O treino mudou entretanto: toca na série outra vez.', 'aviso'); return; }
+    var ex = exPorB(b); if (!ex) return;
+    var chave = 'ts' + b + ':' + k, atual = serieDe(ex, k), antes = {}, mostrar = {};
+    if (OTIM[chave]) Object.keys(OTIM[chave].valor).forEach(function (x) { mostrar[x] = OTIM[chave].valor[x]; });
+    ['kg', 'reps'].forEach(function (x) {
+      if (val[x] === undefined) return;
+      antes[x] = typeof atual[x] === 'number' ? atual[x] : '';
+      mostrar[x] = val[x];
+    });
+    if (!Object.keys(antes).length) return;
+    vibrar();
+    enfileirar(pedidoT('serie', { bloco: b, serie: k, kg: val.kg, reps: val.reps }), chave, mostrar, function () {
+      if (!mesmoEcra(T) || bloqueioT()) return;
+      var volta = {};
+      Object.keys(antes).forEach(function (x) { volta[x] = antes[x]; });
+      enfileirar(pedidoT('serie', { bloco: b, serie: k, kg: volta.kg, reps: volta.reps }), chave, volta, null);
+    });
+  }
+
+  // mudar o treino, a sessão, a semana leve, ▶ Começar e 🔄 Verificar: os exercícios esperam pela folha
+  function pedidoCab(tipo, valor) {
+    var extra = { cabeca: true };
+    if (valor !== undefined) extra.valor = valor;
+    A_MUDAR_T = true;
+    vibrar();
+    enfileirar(pedidoT(tipo, extra), 'tcab', { tipo: tipo, valor: valor }, null);
+  }
+  function tocarTreinoT(nome) { if (!EST_T || A_MUDAR_T || nome === EST_T.treino) return; pedidoCab('mudarTreino', nome); }
+  function leveT(sim) { if (!EST_T || A_MUDAR_T || sim === EST_T.leve) return; pedidoCab('leve', sim ? 'Sim' : 'Não'); }
+  function comecarT() { if (!EST_T || A_MUDAR_T) return; pedidoCab('comecar'); }
+  function verificarT() { if (!EST_T || A_MUDAR_T) return; pedidoCab('verificar'); }
+  function abrirSessaoT() {
+    if (!EST_T || A_MUDAR_T) return;
+    abrirTeclado({
+      titulo: 'Sessão do treino ' + EST_T.treino, unidade: '', inteiros: 2, decimais: 0, min: 1, max: 48,
+      sugestao: String(EST_T.sessao || ''), podeApagar: false,
+      guardar: function (n) { if (EST_T && !A_MUDAR_T && n !== EST_T.sessao) pedidoCab('mudarSessao', n); }
+    });
+  }
+  function alternarOpcoesT() {
+    OPCOES_T = !OPCOES_T;
+    try { localStorage.setItem('app:opcoesTreino', OPCOES_T ? '1' : ''); } catch (e) {}
+    desenhar();
+  }
+
+  // ------------------------------------------------------------------
+  //  TECLADO DE NÚMEROS
+  // ------------------------------------------------------------------
+  // Um número só (peso, sessão): cfg.unidade, inteiros, decimais, min, max, sugestao.
+  // Dois números lado a lado (kg e reps de uma série): cfg.campos = [{ nome, unidade,
+  // inteiros, decimais, min, max, txt, sugestao }]; toca num deles para escrever lá.
+  // Num campo que estava vazio, o cinzento é a sugestão e o Guardar usa-o.
+  var TEC = { cfg: null, campos: [], foco: 0 };
+  function abrirTeclado(cfg) {
+    TEC.cfg = cfg;
+    var lista = cfg.campos || [{ nome: 'valor', unidade: cfg.unidade, inteiros: cfg.inteiros, decimais: cfg.decimais, min: cfg.min, max: cfg.max, sugestao: cfg.sugestao, txt: '' }];
+    TEC.campos = lista.map(function (c) { return { c: c, txt: c.txt || '', inicial: c.txt || '', novo: !!c.txt }; });
+    TEC.foco = Math.min(cfg.foco || 0, TEC.campos.length - 1);
+    var dois = !!cfg.campos;
+    $('tecFolha').classList.toggle('modo-serie', dois);
+    $('tecTitulo').textContent = cfg.titulo;
+    $('tecSub').textContent = cfg.sub || '';
+    $('tecSub').hidden = !cfg.sub;
+    $('tecUm').hidden = dois;
+    $('tecDois').hidden = !dois;
+    $('tecUnid').textContent = dois ? '' : (cfg.unidade || '');
+    $('tecApagar').hidden = !cfg.podeApagar;
+    $('tecApagar').textContent = cfg.rotuloApagar || 'Apagar';
+    var sug = $('tecSug'); limpar(sug);
+    (cfg.sugestoes || []).forEach(function (s) { sug.appendChild(el('button', { classe: 'sug', texto: s.rotulo, onclick: function () { usarSugestao(s); } })); });
+    sug.hidden = !(cfg.sugestoes && cfg.sugestoes.length);
+    $('tecFundo').hidden = false; $('tecFolha').hidden = false;
+    requestAnimationFrame(function () { $('tecFundo').classList.add('ver'); $('tecFolha').classList.add('ver'); $('tecFolha').focus(); });
+    desenharTeclado();
+  }
+  function fecharTeclado() {
+    if (!TEC.cfg) return;
+    TEC.cfg = null;
+    $('tecFundo').classList.remove('ver'); $('tecFolha').classList.remove('ver');
+    setTimeout(function () { if (!TEC.cfg) { $('tecFundo').hidden = true; $('tecFolha').hidden = true; } }, 220);
+  }
+  function numTxt(t) {
+    if (!t || t === '0,') return null;
+    var n = Number(String(t).replace(',', '.'));
+    return isFinite(n) ? n : null;
+  }
+  // o que fica num campo de série se guardares: o que escreveste; num campo que estava
+  // vazio e em que não escreveste, a sugestão; se apagaste o valor que lá estava, vazio
+  function efetivo(f) {
+    if (f.txt !== '') return numTxt(f.txt);
+    if (f.inicial === '' && f.c.sugestao) return numTxt(f.c.sugestao);
+    return '';
+  }
+  function inicialDe(f) { var n = numTxt(f.inicial); return n === null ? '' : n; }
+  function tecla(k) {
+    var cfg = TEC.cfg; if (!cfg) return;
+    var f = TEC.campos[TEC.foco], c = f.c, t = f.txt;
+    if (f.novo && k !== 'apagar') t = '';                     // o 1º número num campo que já tinha valor escreve por cima
+    var i = t.indexOf(',');
+    if (k === 'apagar') t = t.slice(0, -1);
+    else if (k === ',') { if (c.decimais > 0 && i < 0) t = (t === '' ? '0' : t) + ','; else return nega(); }
+    else if (/^\d$/.test(k)) {
+      if (i >= 0) { if (t.length - i - 1 >= c.decimais) return nega(); t += k; }
+      else if (t === '0') t = k;                               // sem zeros à esquerda
+      else { if (t.length >= c.inteiros) return nega(); t += k; }
+    } else return;
+    f.txt = t; f.novo = false;
+    vibrar();
+    desenharTeclado();
+  }
+  function focarCampo(i) { if (!TEC.cfg || !TEC.cfg.campos || i >= TEC.campos.length) return; TEC.foco = i; vibrar(); desenharTeclado(); }
+  function usarSugestao(s) {
+    var vals = [s.kg, s.reps];
+    TEC.campos.forEach(function (f, i) { if (typeof vals[i] === 'number') { f.txt = fmtV(vals[i]); f.novo = false; } });
+    vibrar();
+    desenharTeclado();
+  }
+  function nega() { vibrar(30); var v = $(TEC.cfg && TEC.cfg.campos ? 'tecDois' : 'tecValor'); v.animate && v.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 180 }); }
+  function desenharTeclado() {
+    var cfg = TEC.cfg; if (!cfg) return;
+    var dica = $('tecDica');
+    if (!cfg.campos) {                                         // um número só (como sempre foi)
+      var f0 = TEC.campos[0], v = $('tecValor');
+      v.textContent = f0.txt || cfg.sugestao || '0';
+      v.classList.toggle('vago', !f0.txt);
+      var n = numTxt(f0.txt), ok = n !== null && n >= cfg.min && n <= cfg.max;
+      if (!f0.txt) { dica.textContent = cfg.dica || (cfg.sugestao ? 'Escreve o número (o cinzento é o último).' : 'Escreve o número.'); dica.classList.remove('mal'); }
+      else if (!ok && n !== null && (n > cfg.max || f0.txt.indexOf(',') >= 0 || String(Math.floor(n)).length >= cfg.inteiros)) { dica.textContent = 'Tem de estar entre ' + cfg.min + ' e ' + cfg.max + ' ' + (cfg.unidade || ''); dica.classList.add('mal'); }
+      else { dica.textContent = ''; dica.classList.remove('mal'); }
+      $('tecGuardar').disabled = !ok;
+      return;
+    }
+    var mal = '', mudou = false, cinzento = false;
+    TEC.campos.forEach(function (f, i) {
+      var mostra = f.txt || (f.inicial === '' ? f.c.sugestao : '');
+      $('tecV' + i).textContent = mostra || '–';
+      $('tecV' + i).classList.toggle('vago', !f.txt);
+      $('tecU' + i).textContent = f.c.unidade;
+      $('tecC' + i).setAttribute('aria-pressed', i === TEC.foco ? 'true' : 'false');
+      $('tecC' + i).setAttribute('aria-label', f.c.unidade + ': ' + (mostra || 'vazio') + (i === TEC.foco ? ' (a escrever aqui)' : ''));
+      var e = efetivo(f);
+      if (e === null || (e !== '' && (e < f.c.min || e > f.c.max))) {
+        if (!mal) mal = f.c.unidade + ': de ' + f.c.min + ' a ' + f.c.max + (f.c.decimais ? '' : ' (sem vírgula)');
+      }
+      if (String(e) !== String(inicialDe(f))) mudou = true;
+      if (!f.txt && f.inicial === '' && f.c.sugestao) cinzento = true;
+    });
+    if (mal) { dica.textContent = mal; dica.classList.add('mal'); }
+    else { dica.textContent = cinzento ? 'Os números a cinzento são a sugestão: o Guardar usa-os.' : (cfg.dica || ''); dica.classList.remove('mal'); }
+    $('tecGuardar').disabled = !!mal || !mudou;
+  }
+  function guardarTeclado() {
+    var cfg = TEC.cfg; if (!cfg) return;
+    if (!cfg.campos) {
+      var n = numTxt(TEC.campos[0].txt);
+      if (n === null || n < cfg.min || n > cfg.max) return nega();
+      fecharTeclado();
+      cfg.guardar(Math.round(n * Math.pow(10, cfg.decimais)) / Math.pow(10, cfg.decimais));
+      return;
+    }
+    desenharTeclado();
+    if ($('tecGuardar').disabled) return nega();
+    var val = {};
+    TEC.campos.forEach(function (f) {
+      var e = efetivo(f);
+      if (String(e) === String(inicialDe(f))) return;
+      val[f.c.nome] = e === '' ? '' : Math.round(e * Math.pow(10, f.c.decimais)) / Math.pow(10, f.c.decimais);
+    });
+    fecharTeclado();
+    cfg.guardar(val);
+  }
+
+  // ------------------------------------------------------------------
+  //  PEQUENAS COISAS
+  // ------------------------------------------------------------------
+  var toastTempo = null, toastAcao = null;
+  function toast(texto, tipo, bt, acao, ms) {
+    var t = $('toast');
+    t.className = 'toast ver' + (tipo ? ' ' + tipo : '');
+    $('toastTxt').textContent = texto;
+    var b = $('toastBt');
+    toastAcao = acao || null;
+    b.hidden = !bt; b.textContent = bt || '';
+    clearTimeout(toastTempo);
+    toastTempo = setTimeout(function () { t.classList.remove('ver'); toastAcao = null; }, ms || (tipo ? 6000 : 3000));
+  }
+  var syncTempo = null;
+  function mostrarSync(txt, erro, ms) {
+    var s = $('sync'); s.textContent = txt || ''; s.classList.toggle('erro', !!erro);
+    clearTimeout(syncTempo);
+    if (ms) syncTempo = setTimeout(function () { if (!A_ENVIAR && !FILA.length) s.textContent = ''; }, ms);
+  }
+  function vibrar(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+
+  function irPara(aba) {
+    ABA = aba;
+    ['inicio', 'marcar', 'dinheiro', 'treino', 'exercicios'].forEach(function (a) { $('aba-' + a).hidden = a !== aba; });
+    Array.prototype.forEach.call(document.querySelectorAll('.abas button'), function (b) {
+      if (b.getAttribute('data-aba') === aba) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $('principal').scrollTop = 0;
+    if (aba === 'exercicios') abrirExercicios();
+    desenhar();
+  }
+
+
+  // ------------------------------------------------------------------
+  //  EXERCÍCIOS: os guias das folhas "Como A/B/C1/C2", com as imagens
+  // ------------------------------------------------------------------
+  var NOMES_EX = { A: 'Peito, tríceps e ombro', B: 'Costas e bíceps', C1: 'Pernas e abdominais', C2: 'Salto e abdominais' };
+  var ICONE_LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  var ICONE_SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+  function svg(html) { var s = document.createElement('span'); s.innerHTML = html; return s.firstChild; }
+
+  function abrirExercicios() {
+    if (!SUB) {
+      var guardado = '';
+      try { guardado = localStorage.getItem('app:exTreino') || ''; } catch (e) {}
+      SUB = EX.hasOwnProperty(guardado) ? guardado : (EST_T && EX.hasOwnProperty(EST_T.treino) ? EST_T.treino : 'A');
+    }
+    carregarEx(SUB, false);
+    desenharExercicios();
+  }
+
+  function escolherSub(t) {
+    if (!EX.hasOwnProperty(t)) return;
+    SUB = t;
+    try { localStorage.setItem('app:exTreino', t); } catch (e) {}
+    $('principal').scrollTop = 0;
+    carregarEx(t, false);
+    desenharExercicios();
+    desenhar();
+  }
+
+  // pede o guia (texto) e depois as imagens; cada treino só se pede uma vez (o 🔄 pede outra vez)
+  function carregarEx(t, forcar) {
+    var E = EX[t];
+    if (forcar && !E.aCarregar) { E.g = null; E.erro = ''; }
+    if (forcar && !E.aCarregarIm) { E.im = null; E.erroIm = ''; }
+    if (!E.g && !E.aCarregar) {
+      E.aCarregar = true; E.erro = '';
+      servidor('appExercicios', t).then(function (r) {
+        if (!r || !r.ok || !r.itens) throw new Error((r && r.erro) || 'Resposta vazia');
+        E.g = r;
+      }).catch(function (e) { E.erro = textoErro(e); }).then(function () {
+        E.aCarregar = false;
+        if (SUB === t) desenharExercicios();
+      });
+    }
+    if (!E.im && !E.aCarregarIm) {
+      E.aCarregarIm = true; E.erroIm = '';
+      servidor('appExerciciosImagens', t).then(function (r) {
+        if (!r || !r.ok || !r.imagens) throw new Error((r && r.erro) || 'Resposta vazia');
+        E.im = r.imagens; E.avisoIm = r.aviso || '';
+      }).catch(function (e) { E.erroIm = textoErro(e); }).then(function () {
+        E.aCarregarIm = false;
+        if (SUB === t) desenharExercicios();
+      });
+    }
+  }
+
+  // vindo do Treino ("Como fazer"): abre o guia desse exercício
+  function irParaGuia(t, codigo) {
+    SUB = t;
+    try { localStorage.setItem('app:exTreino', t); } catch (e) {}
+    FOCO_EX = { t: t, codigo: codigo };
+    irPara('exercicios');
+  }
+
+  function desenharExercicios() {
+    Array.prototype.forEach.call(document.querySelectorAll('#subEx button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-t') === SUB ? 'true' : 'false');
+    });
+    var avisos = $('avisosEx'), lista = $('listaGuia');
+    limpar(avisos); limpar(lista);
+    if (!SUB) return;
+    var E = EX[SUB], G = E.g;
+    if (!G) {
+      if (E.erro) {
+        avisos.appendChild(el('div', { classe: 'aviso' }, [el('span', { texto: '⚠ Não consegui ler o guia: ' + E.erro }),
+          el('button', { texto: 'Tentar', onclick: function () { carregarEx(SUB, true); desenharExercicios(); } })]));
+      } else {
+        lista.appendChild(el('div', { classe: 'cartao' }, [el('div', { classe: 'vazio', texto: 'A carregar os exercícios…' })]));
+      }
+      return;
+    }
+    if (E.erroIm) {
+      avisos.appendChild(el('div', { classe: 'aviso' }, [el('span', { texto: '⚠ As imagens não vieram: ' + E.erroIm }),
+        el('button', { texto: 'Tentar', onclick: function () { E.im = null; carregarEx(SUB, false); desenharExercicios(); } })]));
+    } else if (E.avisoIm) {
+      avisos.appendChild(el('div', { classe: 'aviso' }, [el('span', { texto: '⚠ ' + E.avisoIm })]));
+    }
+    var fotos = [];          // as imagens desta página, pela ordem (para o "Seguinte" da imagem em grande)
+    // o que está antes do 1º exercício (aquecimento, cuidados): num cartão que abre e fecha
+    var inicio = [], k = 0;
+    while (k < G.itens.length && G.itens[k].tipo !== 'ex') inicio.push(G.itens[k++]);
+    if (inicio.length) lista.appendChild(cartaoAntes(inicio));
+    var resto = G.itens.slice(k);
+    if (!resto.length) lista.appendChild(el('div', { classe: 'cartao' }, [el('div', { classe: 'vazio', texto: 'Não encontrei exercícios na folha "Como ' + SUB + '".' })]));
+    resto.forEach(function (it) { lista.appendChild(itemGuia(it, fotos, false)); });
+    if (G.arquivo && G.arquivo.length) {
+      var exs = G.arquivo.filter(function (x) { return x.tipo === 'ex'; });
+      var chave = SUB + '|arquivo', aberto = !!ABERTOS[chave];
+      var corpo = el('div', { classe: 'gx-lista', hidden: !aberto });
+      lista.appendChild(el('div', { classe: 'seccao', texto: 'Já não estão no plano' }));
+      lista.appendChild(el('button', { classe: 'gx-mais', 'aria-expanded': aberto ? 'true' : 'false', onclick: function () {
+        ABERTOS[chave] = !ABERTOS[chave]; this.setAttribute('aria-expanded', ABERTOS[chave] ? 'true' : 'false'); corpo.hidden = !ABERTOS[chave];
+      } }, [document.createTextNode('Ver os ' + exs.length + ' que saíram (servem de alternativa)'), svg(ICONE_SETA)]));
+      exs.forEach(function (it) { corpo.appendChild(itemGuia(it, fotos, true)); });
+      lista.appendChild(corpo);
+    }
+    // vindo do Treino: abre e mostra esse exercício
+    if (FOCO_EX && FOCO_EX.t === SUB) {
+      var alvo = lista.querySelector('[data-cod="' + String(FOCO_EX.codigo).replace(/"/g, '') + '"]');
+      FOCO_EX = null;
+      if (alvo) {
+        var bt = alvo.querySelector('.gx-mais');
+        if (bt && bt.getAttribute('aria-expanded') !== 'true') bt.click();
+        DESTAQUE = { t: SUB, codigo: alvo.getAttribute('data-cod'), ate: Date.now() + 2500 };
+        alvo.classList.add('foco');
+        setTimeout(function () { var c = document.querySelector('.gx.foco'); if (c) c.classList.remove('foco'); DESTAQUE = null; }, 2600);
+        try { alvo.scrollIntoView({ block: 'start' }); } catch (e) { alvo.scrollIntoView(); }
+      } else {
+        toast('Este exercício não tem guia na folha "Como ' + SUB + '".', 'aviso');
+      }
+    }
+  }
+
+  function cartaoAntes(notas) {
+    var chave = SUB + '|antes', aberto = !!ABERTOS[chave];
+    var corpo = el('div', { classe: 'gx-notas', hidden: !aberto });
+    notas.forEach(function (n) { corpo.appendChild(notaGuia(n)); });
+    var bt = el('button', { classe: 't-opcoes-bt', 'aria-expanded': aberto ? 'true' : 'false', onclick: function () {
+      ABERTOS[chave] = !ABERTOS[chave]; bt.setAttribute('aria-expanded', ABERTOS[chave] ? 'true' : 'false'); corpo.hidden = !ABERTOS[chave];
+    } }, [el('span', { texto: 'Antes de começar: aquecimento e cuidados' }), svg(ICONE_SETA)]);
+    return el('div', { classe: 'cartao' }, [bt, corpo]);
+  }
+
+  function notaGuia(n) {
+    var alerta = /^Para o exercício/.test(n.texto) && !n.rotulo;
+    return el('div', { classe: 'gx-nota' + (alerta ? ' alerta' : '') }, notaNos(n.rotulo, n.texto, alerta ? '⚠ ' : ''));
+  }
+
+  function itemGuia(it, fotos, saiu) {
+    if (it.tipo === 'secao') return el('div', { classe: 'seccao', texto: it.texto });
+    if (it.tipo === 'nota') return el('div', { classe: 'gx-solta' }, notaNos(it.rotulo, it.texto));
+    return cartaoGuia(it, fotos, saiu);
+  }
+
+  // Texto de um guia (vem das folhas Como): cada linha começada por "• " (ou "- ") é um ponto.
+  // Sem pontos fica tudo num parágrafo, como antes. Devolve uma lista de nós [p?, ul?].
+  function linhasGuia(t) {
+    return String(t == null ? '' : t).split(/\n+/).map(function (l) {
+      var m = l.match(/^\s*[•·▪\-–]\s+(.*)$/);
+      return m ? { t: m[1].trim(), ponto: true } : { t: l.trim(), ponto: false };
+    }).filter(function (x) { return x.t; });
+  }
+  function textoGuia(t) {
+    var ls = linhasGuia(t), frase = [], pontos = [];
+    ls.forEach(function (x) { if (x.ponto || pontos.length) pontos.push(x.t); else frase.push(x.t); });
+    var nos = [];
+    if (frase.length || !pontos.length) nos.push(el('p', { texto: frase.join(' ') }));
+    if (pontos.length) nos.push(el('ul', { classe: 'gx-pts' }, pontos.map(function (x) { return el('li', { texto: x }); })));
+    return nos;
+  }
+  // uma nota (aquecimento, cuidados, ordem do C2): rótulo a negrito e o texto (em pontos, se os tiver)
+  function notaNos(rotulo, texto, prefixo) {
+    var nos = textoGuia(texto), so = nos.length === 1 && nos[0].tagName === 'P';
+    if (so) return [rotulo ? el('b', { texto: rotulo + ': ' }) : null, document.createTextNode((prefixo || '') + nos[0].textContent)];
+    if (prefixo) { if (nos[0].tagName === 'P') nos[0].textContent = prefixo + nos[0].textContent; else nos.unshift(document.createTextNode(prefixo)); }
+    if (rotulo) nos.unshift(el('b', { classe: 'gx-rot', texto: rotulo + ':' }));
+    return nos;
+  }
+
+  var ROTULO_CLASSE = { 'Evita': 'evita', 'Deves sentir': 'sentir' };
+  function cartaoGuia(ex, fotos, saiu) {
+    var E = EX[SUB], chave = SUB + '|' + ex.titulo, aberto = !!ABERTOS[chave];
+    var src = E.im ? E.im[ex.titulo] : null;
+    var plano = '', campos = [];
+    ex.campos.forEach(function (c) { if (c[0] === 'No plano' || c[0] === 'Como estava') { if (!plano) plano = c[1]; } else campos.push(c); });
+    if (!plano && ex.campos.length) { plano = ex.campos[0][1]; campos = ex.campos.slice(1); }
+    var marcado = !saiu && DESTAQUE && DESTAQUE.t === SUB && DESTAQUE.codigo === ex.codigo && Date.now() < DESTAQUE.ate;
+    var card = el('div', { classe: 'gx' + (saiu ? ' saiu' : '') + (marcado ? ' foco' : ''), 'data-cod': saiu ? null : ex.codigo });
+    var foto;
+    if (src) {
+      var pos = fotos.length;
+      fotos.push({ src: src, titulo: ex.titulo });
+      foto = el('button', { classe: 'gx-foto', 'aria-label': 'Ver a imagem em grande: ' + ex.nome, onclick: function () { abrirZoom(fotos, pos, this); } },
+        [el('img', { src: src, alt: 'Imagem: ' + ex.nome, loading: 'lazy', decoding: 'async' }), el('span', { classe: 'lupa' }, [svg(ICONE_LUPA)])]);
+    } else {
+      var aCarregar = !E.im && E.aCarregarIm;
+      foto = el('div', { classe: 'gx-foto vazia' + (aCarregar ? ' a-carregar' : ''), texto: aCarregar ? '' : 'sem imagem', 'aria-hidden': 'true' });
+    }
+    card.appendChild(el('div', { classe: 'gx-topo' }, [foto, el('div', { classe: 'gx-txt' }, [
+      el('div', { classe: 'gx-cod', texto: saiu ? (ex.era ? 'Era o ' + ex.era : 'Saiu do plano') : (ex.codigo === 'Aq' ? 'Aquecimento' : ex.codigo) }),
+      el('div', { classe: 'gx-nome', texto: ex.nome }),
+      plano ? el('div', { classe: 'gx-plano', texto: plano }) : null
+    ])]));
+    if (campos.length) {
+      var corpo = el('div', { classe: 'gx-campos', hidden: !aberto });
+      campos.forEach(function (c) {
+        corpo.appendChild(el('div', { classe: 'gx-campo' + (ROTULO_CLASSE[c[0]] ? ' ' + ROTULO_CLASSE[c[0]] : '') }, [el('div', { classe: 'r', texto: c[0] })].concat(textoGuia(c[1]))));
+      });
+      var bt = el('button', { classe: 'gx-mais', 'aria-expanded': aberto ? 'true' : 'false', 'aria-label': (aberto ? 'Esconder' : 'Ver') + ' como fazer: ' + ex.nome, onclick: function () {
+        ABERTOS[chave] = !ABERTOS[chave];
+        bt.setAttribute('aria-expanded', ABERTOS[chave] ? 'true' : 'false');
+        bt.setAttribute('aria-label', (ABERTOS[chave] ? 'Esconder' : 'Ver') + ' como fazer: ' + ex.nome);
+        bt.firstChild.textContent = ABERTOS[chave] ? 'Esconder' : 'Como fazer';
+        corpo.hidden = !ABERTOS[chave];
+      } }, [document.createTextNode(aberto ? 'Esconder' : 'Como fazer'), svg(ICONE_SETA)]);
+      card.appendChild(bt);
+      card.appendChild(corpo);
+    }
+    return card;
+  }
+
+  // ---------- a imagem em grande ----------
+  function abrirZoom(lista, i, voltar) {
+    ZOOM = { lista: lista, i: i, voltar: voltar || null };
+    $('zoom').hidden = false;
+    mostrarZoom(false);
+    try { $('zoomFechar').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function mostrarZoom(perto) {
+    if (!ZOOM) return;
+    var f = ZOOM.lista[ZOOM.i];
+    $('zoomImg').src = f.src;
+    $('zoomImg').alt = 'Imagem: ' + f.titulo;
+    $('zoomTit').textContent = f.titulo;
+    $('zoomPos').textContent = (ZOOM.i + 1) + ' de ' + ZOOM.lista.length;
+    $('zoomAnt').disabled = ZOOM.i <= 0;
+    $('zoomSeg').disabled = ZOOM.i >= ZOOM.lista.length - 1;
+    aproximar(!!perto);
+  }
+  function aproximar(sim, cx, cy) {
+    var a = $('zoomArea');
+    a.classList.toggle('perto', sim);
+    $('zoomPerto').setAttribute('aria-pressed', sim ? 'true' : 'false');
+    $('zoomPerto').setAttribute('aria-label', sim ? 'Afastar' : 'Aproximar');
+    if (sim) {           // centra onde tocaste (ou no meio)
+      var fx = cx === undefined ? 0.5 : cx, fy = cy === undefined ? 0.35 : cy;
+      a.scrollLeft = Math.max(0, a.scrollWidth * fx - a.clientWidth / 2);
+      a.scrollTop = Math.max(0, a.scrollHeight * fy - a.clientHeight / 2);
+    } else { a.scrollLeft = 0; a.scrollTop = 0; }
+  }
+  function moverZoom(d) {
+    if (!ZOOM) return;
+    var j = ZOOM.i + d;
+    if (j < 0 || j >= ZOOM.lista.length) return;
+    ZOOM.i = j; mostrarZoom(false);
+  }
+  function fecharZoom() {
+    if (!ZOOM) return;
+    var v = ZOOM.voltar;
+    ZOOM = null;
+    $('zoom').hidden = true;
+    $('zoomImg').removeAttribute('src');
+    if (v && document.body.contains(v)) { try { v.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function ligarZoom() {
+    $('zoomFechar').addEventListener('click', fecharZoom);
+    $('zoomPerto').addEventListener('click', function () { aproximar(!$('zoomArea').classList.contains('perto')); });
+    $('zoomAnt').addEventListener('click', function () { moverZoom(-1); });
+    $('zoomSeg').addEventListener('click', function () { moverZoom(1); });
+    // tocar fora da imagem fecha; tocar na imagem aproxima/afasta (no sítio onde tocaste)
+    $('zoomArea').addEventListener('click', function (e) {
+      if (e.target === $('zoomImg')) {
+        var r = e.target.getBoundingClientRect();
+        aproximar(!$('zoomArea').classList.contains('perto'), (e.clientX - r.left) / (r.width || 1), (e.clientY - r.top) / (r.height || 1));
+      } else if (!$('zoomArea').classList.contains('perto')) fecharZoom();
+    });
+    // deslizar para o lado muda de exercício (só quando a imagem não está aproximada)
+    var x0 = null, y0 = null;
+    $('zoomArea').addEventListener('touchstart', function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
+    $('zoomArea').addEventListener('touchend', function (e) {
+      if (x0 === null || $('zoomArea').classList.contains('perto') || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moverZoom(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if (!ZOOM) return;
+      if (e.key === 'Escape') fecharZoom();
+      else if (e.key === 'ArrowRight') moverZoom(1);
+      else if (e.key === 'ArrowLeft') moverZoom(-1);
+      else return;
+      e.preventDefault();
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  LIGAR OS BOTÕES E ARRANCAR
+  // ------------------------------------------------------------------
+  Array.prototype.forEach.call(document.querySelectorAll('.abas button'), function (b) {
+    b.addEventListener('click', function () { irPara(b.getAttribute('data-aba')); });
+  });
+  $('btIrMarcar').addEventListener('click', function () { irPara('marcar'); });
+  $('btIrTreino').addEventListener('click', function () { irPara('treino'); });
+  Array.prototype.forEach.call(document.querySelectorAll('#subEx button'), function (b) {
+    b.addEventListener('click', function () { escolherSub(b.getAttribute('data-t')); });
+  });
+  ligarZoom();
+  $('btAtualizar').addEventListener('click', function () { atualizar(); });
+  $('btHoje').addEventListener('click', function () { mudarDia('Hoje'); });
+  $('btOntem').addEventListener('click', function () { mudarDia('Ontem'); });
+  $('btPeso').addEventListener('click', abrirPeso);
+  $('tOpcoesBt').addEventListener('click', alternarOpcoesT);
+  $('tBtSessao').addEventListener('click', abrirSessaoT);
+  $('tLeveNao').addEventListener('click', function () { leveT(false); });
+  $('tLeveSim').addEventListener('click', function () { leveT(true); });
+  $('tBtComecar').addEventListener('click', comecarT);
+  $('tBtVerificar').addEventListener('click', verificarT);
+  $('toastBt').addEventListener('click', function () { var a = toastAcao; $('toast').classList.remove('ver'); toastAcao = null; if (a) a(); });
+  $('tecFundo').addEventListener('click', fecharTeclado);
+  $('tecFechar').addEventListener('click', fecharTeclado);
+  $('tecGuardar').addEventListener('click', guardarTeclado);
+  $('tecApagar').addEventListener('click', function () { var cfg = TEC.cfg; fecharTeclado(); if (cfg && cfg.apagar) cfg.apagar(); });
+  $('tecC0').addEventListener('click', function () { focarCampo(0); });
+  $('tecC1').addEventListener('click', function () { focarCampo(1); });
+  Array.prototype.forEach.call(document.querySelectorAll('#tecTeclas .tecla'), function (b) {
+    b.addEventListener('click', function () { tecla(b.getAttribute('data-k')); });
+  });
+  document.addEventListener('keydown', function (e) {          // no computador também dá para escrever
+    if (!TEC.cfg) return;
+    if (/^\d$/.test(e.key)) tecla(e.key);
+    else if (e.key === ',' || e.key === '.') tecla(',');
+    else if (e.key === 'Backspace') tecla('apagar');
+    else if (e.key === 'Enter') guardarTeclado();
+    else if (e.key === 'Escape') fecharTeclado();
+    else if (e.key === 'Tab' && TEC.cfg.campos) focarCampo((TEC.foco + 1) % TEC.campos.length);
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('visibilitychange', function () {   // voltas à app: vê se a folha mudou
+    if (document.visibilityState === 'visible' && Date.now() - ULTIMA > 20000) atualizar(true);
+  });
+
+  try { OPCOES_T = localStorage.getItem('app:opcoesTreino') === '1'; } catch (e) { OPCOES_T = false; }
+  try {
+    if (INICIAL) receber(INICIAL);
+  } catch (e) {
+    toast('⚠ ' + ((INICIAL && INICIAL.erro) || textoErro(e)), 'erro', 'Tentar', function () { atualizar(); }, 15000);
+  }
+  if (INICIAL && INICIAL.folha) FOLHA_ID = INICIAL.folha;
+  desenhar();
+  if (!EST) atualizar(true);
+  window.__app = { estado: function () { return EST; }, treino: function () { return EST_T; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
+    exercicios: function () { return { sub: SUB, ex: EX, zoom: ZOOM ? ZOOM.i : -1 }; } };   // para os testes
+})();
+</script>
+</body>
+</html>
