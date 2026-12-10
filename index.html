@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Ortus">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -458,11 +458,13 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .mapa-ctl button { height: 34px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--linha); background: none; color: var(--suave); font-weight: 700; font-size: 13px; }
 .mapa-ctl button.on { background: #D6A84C; border-color: #D6A84C; color: #1C1710; }
 .mapa-ctl button:disabled { opacity: .35; }
-.mapa-ctl .mapa-seg { margin-left: auto; display: flex; border: 1px solid var(--linha); border-radius: 99px; }
+.mapa-ctl .mapa-seg { margin: 0 auto; display: flex; border: 1px solid var(--linha); border-radius: 99px; }
 .mapa-ctl .mapa-seg button { border: 0; padding: 0 11px; }
 .mapa-jan { position: relative; flex: 1; min-height: 260px; border-radius: 18px; overflow: hidden; background: var(--cartao, #221E1A); border: 1px solid var(--linha); touch-action: none; }
-.mapa-palco { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.mapa-palco canvas { position: absolute; display: block; }
+.mapa-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mapa-rep { position: absolute; left: 10px; top: 10px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--linha); background: rgba(23, 20, 15, .9); color: var(--texto); font-size: 18px; }
+.mapa-dica { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 5; text-align: center; font-size: 12.5px; color: var(--suave); background: rgba(23, 20, 15, .85); border-radius: 12px; padding: 7px 10px; transition: opacity .6s; pointer-events: none; }
+.mapa-dica.some { opacity: 0; }
 .mapa-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .mapa-et { position: absolute; z-index: 4; padding: 5px 9px; border-radius: 10px; background: rgba(23, 20, 15, .92); border: 1.5px solid #DDB262; color: #DDB262; font-size: 12.5px; font-weight: 800; white-space: nowrap; pointer-events: none; }
 .mapa-et.n1 { border-color: #8C744A; color: #B79C6A; } .mapa-et.n2 { border-color: #A0803E; color: #C9A45A; } .mapa-et.n4 { border-color: #FFB347; color: #FFD9A0; }
@@ -1131,49 +1133,23 @@ var INICIAL = null;
   //  O histórico vem do appResumo (Diário + Treino); o dia de hoje vem do que a app já tem.
   // ------------------------------------------------------------------
   var RES = null, RES_T = 0, A_RES = false, RES_FALHOU = 0, RES_ERRO = '';
+
   /* ---------- mapa muscular (app-v8) ----------
      Cada exercício do plano trabalha partes dos músculos com um peso (1 principal, ½ secundário, ¼ ajuda).
      Séries efetivas de uma parte = séries feitas × peso, somadas no período (hoje, semana, 30 dias).
      As cores são as do calendário da sequência: o nível é a percentagem do objetivo do período. */
   var MAPA_EX = {"A1":{"peito_sup":1,"peito_med":0.5,"delt_ant":0.5,"triceps_lat":0.25,"triceps_medial":0.25,"triceps_longo":0},"A2":{"peito_med":1,"peito_sup":0.5,"peito_inf":0.5,"delt_ant":0.5,"triceps_lat":0.5,"triceps_medial":0.5,"triceps_longo":0.25},"A3":{"peito_inf":1,"peito_med":1,"peito_sup":0.25,"delt_ant":0.25},"A4":{"delt_ant":1,"delt_lat":0.5,"peito_sup":0.25,"trap_sup":0.25,"serratil":0.25,"triceps_lat":0.5,"triceps_medial":0.5,"triceps_longo":0.25},"A5":{"delt_lat":1,"delt_ant":0.25,"delt_post":0.25,"trap_sup":0.25},"A6":{"delt_post":1,"trap_med":0.5,"infra":0.5,"redondo_menor":0.25,"delt_lat":0.25},"A7":{"triceps_lat":0.75,"triceps_medial":0.75,"triceps_longo":1},"A8":{"anconeo":0.25,"triceps_lat":1,"triceps_medial":1,"triceps_longo":0.5},"A9":{"anconeo":0.25,"triceps_lat":1,"triceps_medial":1,"triceps_longo":0.5},"A10":{"infra":1,"redondo_menor":1,"delt_post":0.25},"B1":{"dorsal":1,"redondo_maior":1,"trap_inf":0.5,"delt_post":0.25,"braquial":0.5,"braquiorradial":0.25,"flexores":0.25,"biceps_longo":0.5,"biceps_curto":0.5},"B2":{"dorsal":1,"trap_med":1,"delt_post":0.5,"redondo_maior":0.5,"infra":0.25,"braquial":0.5,"braquiorradial":0.5,"lombar":0.25,"flexores":0.25,"biceps_longo":0.5,"biceps_curto":0.5},"B3":{"trap_med":1,"delt_post":1,"dorsal":0.5,"redondo_maior":0.5,"infra":0.5,"redondo_menor":0.25,"trap_inf":0.25,"braquial":0.5,"braquiorradial":0.25,"biceps_longo":0.25,"biceps_curto":0.25},"B4":{"delt_post":1,"infra":1,"redondo_menor":0.5,"trap_med":0.5,"trap_inf":0.5,"trap_sup":0.25,"delt_lat":0.25},"B5":{"trap_sup":1,"trap_med":0.25,"flexores":0.5},"B6":{"lombar":1,"gluteo_max":0.5,"biceps_femoral":0.5,"semitendinoso":0.5,"semimembranoso":0.5},"B7":{"braquial":0.5,"braquiorradial":0.25,"biceps_longo":1,"biceps_curto":0.5},"B8":{"braquial":1,"braquiorradial":0.25,"biceps_longo":0.5,"biceps_curto":1},"B9":{"braquial":1,"braquiorradial":1,"ext_radiais":0.25,"biceps_longo":0.5,"biceps_curto":0.25},"B10":{"infra":1,"redondo_menor":1,"delt_post":0.25},"C1-1":{"gluteo_medio":0.25,"recto_femoral":0.25,"gluteo_max":0.5,"adutores":0.5,"vasto_externo":1,"vasto_interno":1},"C1-2":{"gluteo_medio":0.25,"recto_femoral":0.25,"gluteo_max":0.5,"adutores":0.5,"vasto_externo":1,"vasto_interno":1},"C1-3":{"biceps_fem_curta":1,"gemeo_ext":0.25,"gemeo_int":0.25,"biceps_femoral":1,"semitendinoso":1,"semimembranoso":1},"C1-4":{"gluteo_medio":0.25,"gluteo_max":1,"adutores":0.5,"lombar":0.5,"trap_sup":0.25,"flexores":0.25,"biceps_femoral":1,"semitendinoso":1,"semimembranoso":1},"C1-5":{"gluteo_max":1,"gluteo_medio":0.5,"biceps_femoral":0.25,"semitendinoso":0.25,"semimembranoso":0.25,"vasto_externo":0.25,"vasto_interno":0.25},"C1-6":{"recto_femoral":1,"vasto_externo":1,"vasto_interno":1},"C1-7":{"gemeo_ext":1,"gemeo_int":1,"solhar":0.5},"C1-8":{"solhar":1,"gemeo_ext":0.25,"gemeo_int":0.25},"C1-9":{"adutores":1},"C1-10":{"obliquo":0.5,"abd1":1,"abd2":1,"abd3":1,"abd4":1},"C1-11":{"abd1":0.5,"abd2":0.5,"abd3":1,"abd4":1,"obliquo":0.5,"recto_femoral":0.25,"tfl":0.25,"flexores":0.5,"dorsal":0.25},"C1-12":{"obliquo":1,"abd1":0.25,"abd2":0.25,"abd3":0.25,"abd4":0.25},"P1":{"gluteo_medio":0.25,"gluteo_max":1,"lombar":1,"adutores":0.5,"trap_sup":0.5,"trap_med":0.25,"flexores":0.5,"dorsal":0.25,"biceps_femoral":0.5,"semitendinoso":0.5,"semimembranoso":0.5,"vasto_externo":0.5,"vasto_interno":0.5},"P2":{"gluteo_medio":0.25,"recto_femoral":0.25,"gluteo_max":0.5,"adutores":0.5,"lombar":0.5,"vasto_externo":1,"vasto_interno":1},"P3":{"gemeo_ext":1,"gemeo_int":1,"solhar":0.5},"P4":{"gluteo_max":0.5,"gemeo_ext":0.5,"gemeo_int":0.5,"solhar":0.25,"lombar":0.25,"trap_sup":0.25,"vasto_externo":0.5,"vasto_interno":0.5}};
-  var MAPA_D = {"w":720,"h":1617,"partes":["peito_sup","peito_med","peito_inf","abd1","abd2","abd3","abd4","obliquo","serratil","pescoco","trap_sup","trap_med","trap_inf","infra","redondo_menor","redondo_maior","dorsal","lombar","gluteo_medio","gluteo_max","delt_ant","delt_lat","delt_post","biceps_longo","biceps_curto","braquial","triceps_lat","triceps_longo","triceps_medial","braquiorradial","ext_radiais","ext_dedos","ext_cubital","anconeo","flexores","tfl","recto_femoral","vasto_externo","vasto_interno","costureiro","adutores","biceps_femoral","biceps_fem_curta","semitendinoso","semimembranoso","tibial","ext_dedos_pe","peroneais","gemeo_ext","gemeo_int","solhar"],"nomes":{"peito_sup":"Peito superior","peito_med":"Peito médio","peito_inf":"Peito inferior","abd1":"Abdominal (cima)","abd2":"Abdominal","abd3":"Abdominal (baixo)","abd4":"Abdominal inferior","obliquo":"Oblíquos","serratil":"Serrátil","pescoco":"Pescoço","trap_sup":"Trapézio superior","trap_med":"Trapézio médio","trap_inf":"Trapézio inferior","infra":"Infraespinhoso","redondo_menor":"Redondo menor","redondo_maior":"Redondo maior","dorsal":"Dorsal","lombar":"Lombar","gluteo_medio":"Glúteo médio","gluteo_max":"Glúteo máximo","delt_ant":"Ombro frente","delt_lat":"Ombro lado","delt_post":"Ombro trás","biceps_longo":"Bíceps longo","biceps_curto":"Bíceps curto","braquial":"Braquial","triceps_lat":"Tríceps lateral","triceps_longo":"Tríceps longo","triceps_medial":"Tríceps medial","braquiorradial":"Braquiorradial","ext_radiais":"Extensores do antebraço","ext_dedos":"Extensor dos dedos","ext_cubital":"Extensor cubital","anconeo":"Ancóneo","flexores":"Flexores do antebraço","tfl":"Flexor da anca","recto_femoral":"Reto femoral","vasto_externo":"Vasto lateral","vasto_interno":"Vasto medial","costureiro":"Costureiro","adutores":"Adutores","biceps_femoral":"Bíceps femoral","biceps_fem_curta":"Bíceps femoral (curta)","semitendinoso":"Semitendinoso","semimembranoso":"Semimembranoso","tibial":"Tibial (canela)","ext_dedos_pe":"Extensor dos dedos do pé","peroneais":"Peroneais","gemeo_ext":"Gémeo lateral","gemeo_int":"Gémeo medial","solhar":"Solhar"},"ancoras":{"frente":{"peito_sup":[0.3861,0.1967],"peito_med":[0.4264,0.2437],"peito_inf":[0.4764,0.2925],"abd1":[0.4833,0.3135],"abd2":[0.4819,0.3432],"abd3":[0.4806,0.3711],"abd4":[0.5569,0.4032],"obliquo":[0.3792,0.3847],"serratil":[0.3389,0.2938],"pescoco":[0.4708,0.1453],"dorsal":[0.3236,0.3265],"delt_ant":[0.2569,0.2115],"delt_lat":[0.1736,0.2146],"biceps_longo":[0.1944,0.2993],"biceps_curto":[0.775,0.2925],"braquial":[0.1528,0.3043],"triceps_lat":[0.1444,0.2709],"triceps_longo":[0.7208,0.2968],"triceps_medial":[0.7417,0.3173],"braquiorradial":[0.1806,0.3358],"ext_radiais":[0.1292,0.3599],"ext_dedos":[0.1181,0.4168],"flexores":[0.7875,0.384],"recto_femoral":[0.6903,0.5405],"vasto_externo":[0.3514,0.5417],"vasto_interno":[0.6181,0.624],"costureiro":[0.3514,0.4502],"adutores":[0.5583,0.5108],"biceps_femoral":[0.4667,0.5028],"tibial":[0.3222,0.757],"ext_dedos_pe":[0.2847,0.7631],"peroneais":[0.2722,0.7248],"gemeo_ext":[0.2847,0.692],"gemeo_int":[0.5944,0.7396],"solhar":[0.6319,0.8077]},"costas":{"obliquo":[0.6625,0.3995],"trap_sup":[0.5389,0.1534],"trap_med":[0.4389,0.1979],"trap_inf":[0.4514,0.2387],"infra":[0.6236,0.2307],"redondo_menor":[0.6819,0.24],"redondo_maior":[0.6806,0.2591],"dorsal":[0.6069,0.3185],"lombar":[0.4431,0.4045],"gluteo_medio":[0.6319,0.4348],"gluteo_max":[0.5653,0.4712],"delt_lat":[0.8361,0.2189],"delt_post":[0.7514,0.2059],"braquial":[0.8583,0.3228],"triceps_lat":[0.8222,0.2529],"triceps_longo":[0.7444,0.2616],"triceps_medial":[0.2319,0.3222],"ext_radiais":[0.8764,0.3531],"ext_dedos":[0.8611,0.3636],"ext_cubital":[0.8458,0.3828],"anconeo":[0.8264,0.3494],"flexores":[0.1986,0.3976],"tfl":[0.6847,0.4657],"vasto_externo":[0.7083,0.5257],"costureiro":[0.4333,0.6586],"adutores":[0.4625,0.5207],"biceps_femoral":[0.6486,0.5714],"biceps_fem_curta":[0.6736,0.6246],"semitendinoso":[0.5903,0.5306],"semimembranoso":[0.4181,0.5912],"peroneais":[0.7458,0.7551],"gemeo_ext":[0.6875,0.7322],"gemeo_int":[0.3778,0.7452],"solhar":[0.7069,0.8207]}}};
+  var MAPA_D = {"partes":["peito_sup","peito_med","peito_inf","abd1","abd2","abd3","abd4","obliquo","serratil","pescoco","trap_sup","trap_med","trap_inf","infra","redondo_menor","redondo_maior","dorsal","lombar","gluteo_medio","gluteo_max","delt_ant","delt_lat","delt_post","biceps_longo","biceps_curto","braquial","triceps_lat","triceps_longo","triceps_medial","braquiorradial","ext_radiais","ext_dedos","ext_cubital","anconeo","flexores","tfl","recto_femoral","vasto_externo","vasto_interno","costureiro","adutores","biceps_femoral","biceps_fem_curta","semitendinoso","semimembranoso","tibial","ext_dedos_pe","peroneais","gemeo_ext","gemeo_int","solhar"],"nomes":{"peito_sup":"Peito superior","peito_med":"Peito médio","peito_inf":"Peito inferior","abd1":"Abdominal (cima)","abd2":"Abdominal","abd3":"Abdominal (baixo)","abd4":"Abdominal inferior","obliquo":"Oblíquos","serratil":"Serrátil","pescoco":"Pescoço","trap_sup":"Trapézio superior","trap_med":"Trapézio médio","trap_inf":"Trapézio inferior","infra":"Infraespinhoso","redondo_menor":"Redondo menor","redondo_maior":"Redondo maior","dorsal":"Dorsal","lombar":"Lombar","gluteo_medio":"Glúteo médio","gluteo_max":"Glúteo máximo","delt_ant":"Ombro frente","delt_lat":"Ombro lado","delt_post":"Ombro trás","biceps_longo":"Bíceps longo","biceps_curto":"Bíceps curto","braquial":"Braquial","triceps_lat":"Tríceps lateral","triceps_longo":"Tríceps longo","triceps_medial":"Tríceps medial","braquiorradial":"Braquiorradial","ext_radiais":"Extensores do antebraço","ext_dedos":"Extensor dos dedos","ext_cubital":"Extensor cubital","anconeo":"Ancóneo","flexores":"Flexores do antebraço","tfl":"Flexor da anca","recto_femoral":"Reto femoral","vasto_externo":"Vasto lateral","vasto_interno":"Vasto medial","costureiro":"Costureiro","adutores":"Adutores","biceps_femoral":"Bíceps femoral","biceps_fem_curta":"Bíceps femoral (curta)","semitendinoso":"Semitendinoso","semimembranoso":"Semimembranoso","tibial":"Tibial (canela)","ext_dedos_pe":"Extensor dos dedos do pé","peroneais":"Peroneais","gemeo_ext":"Gémeo lateral","gemeo_int":"Gémeo medial","solhar":"Solhar"}};
   var MAPA_ALVO = { hoje: 4, semana: 10, mes: 40 };
   var MAPA_RGB = [null, [107, 84, 48], [160, 128, 62], [221, 178, 98], [255, 230, 166]];
   var MAPA_FOGO = [255, 122, 40];
   var MAPA_NIVEL = ['', 'pouco', 'médio', 'bom', 'muito'];
   var MAPA_PRINC = ['peito_sup', 'peito_med', 'delt_ant', 'delt_lat', 'delt_post', 'biceps_longo', 'triceps_lat', 'triceps_longo', 'dorsal', 'trap_med', 'lombar',
     'gluteo_max', 'gluteo_medio', 'vasto_externo', 'recto_femoral', 'biceps_femoral', 'gemeo_int', 'abd2', 'obliquo'];
-  var MAPA_IMG = null, MAPA_A_CARREGAR = null, MAPA_UI = null, MAPA_MINI = '';
+  var MAPA_UI = null, MAPA_ANC = {"2":[0.0906,1.4636,0.0946,0.167,0.699,0.6954],"3":[-0.0908,1.4636,0.0946,-0.1682,0.7015,0.6926],"4":[0.1043,1.349,0.1499,0.3223,0.0097,0.9466],"5":[-0.1078,1.3567,0.1484,-0.3375,0.081,0.9378],"6":[0.1264,1.2928,0.0984,0.7946,-0.4588,-0.3977],"7":[-0.1263,1.2928,0.0984,-0.7947,-0.4584,-0.3979],"8":[0.0422,1.2284,0.1378,0.1287,-0.0959,0.987],"9":[-0.0443,1.2286,0.1375,-0.1683,-0.0789,0.9826],"10":[0.0425,1.1689,0.131,0.1155,-0.2792,0.9533],"11":[-0.0404,1.1691,0.1312,-0.0835,-0.2726,0.9585],"12":[0.0346,1.1223,0.1304,0.0891,0.0511,0.9947],"13":[-0.0348,1.1234,0.1303,-0.0911,0.0508,0.9945],"14":[0.0274,1.0358,0.1351,0.1104,-0.0456,0.9928],"15":[-0.0259,1.0394,0.1353,-0.0861,-0.0249,0.996],"16":[0.1426,1.126,0.0683,0.9291,0.1621,0.3323],"17":[-0.1426,1.1259,0.0684,-0.928,0.166,0.3337],"18":[0.1444,1.265,0.0643,0.4736,-0.7986,0.3715],"19":[-0.1444,1.265,0.0643,-0.4736,-0.7985,0.3716],"20":[0.0442,1.5373,0.0668,0.8505,-0.4224,-0.3135],"21":[-0.0442,1.5373,0.0668,-0.8505,-0.4221,-0.3139],"22":[0.048,1.5529,-0.0312,0.4479,0.4382,-0.7793],"23":[-0.0552,1.5568,-0.0232,-0.6428,0.4869,-0.5914],"24":[0.071,1.4751,-0.0778,-0.0613,0.3059,-0.9501],"25":[-0.0712,1.4682,-0.0799,0.0466,0.2939,-0.9547],"26":[0.0191,1.337,-0.0876,-0.1623,-0.0694,-0.9843],"27":[-0.0254,1.3469,-0.0883,0.0383,-0.0193,-0.9991],"28":[0.1275,1.3922,-0.0915,0.2754,0.0232,-0.9611],"29":[-0.123,1.3881,-0.0926,-0.2378,-0.035,-0.9707],"30":[0.1661,1.3665,-0.0583,0.6004,-0.5896,-0.5402],"31":[-0.1661,1.3665,-0.0583,-0.6005,-0.5896,-0.5402],"32":[0.1783,1.3355,-0.0424,0.7153,-0.698,-0.0339],"33":[-0.1783,1.3355,-0.0424,-0.7154,-0.6979,-0.0338],"34":[0.1114,1.1774,-0.0537,0.5411,-0.3964,-0.7417],"35":[-0.1114,1.1774,-0.0537,-0.5411,-0.3964,-0.7417],"36":[0.034,1.1097,-0.0604,-0.1736,0.1468,-0.9738],"37":[-0.0337,1.1086,-0.0605,0.1662,0.1663,-0.972],"38":[0.1393,1.0036,-0.0487,0.8248,0.1468,-0.5461],"39":[-0.1391,1.0025,-0.0493,-0.8232,0.141,-0.5499],"40":[0.0776,0.9173,-0.0895,0.0449,-0.3406,-0.9391],"41":[-0.0855,0.9202,-0.0897,-0.1537,-0.2949,-0.9431],"42":[0.2374,1.4068,0.0821,0.2075,-0.1788,0.9617],"43":[-0.2366,1.4018,0.081,-0.1907,-0.2511,0.949],"44":[0.2988,1.4303,0.0259,0.9154,0.3213,0.2426],"45":[-0.2988,1.4303,0.0259,-0.9154,0.3213,0.2426],"46":[0.2325,1.427,-0.0587,0.2003,0.2306,-0.9522],"47":[-0.2381,1.429,-0.0568,-0.2402,0.2855,-0.9278],"48":[0.2728,1.2882,0.0718,0.4537,0.2033,0.8677],"49":[-0.2727,1.2882,0.0719,-0.4471,0.2102,0.8694],"50":[0.2149,1.2774,0.0549,-0.9055,-0.0981,0.4129],"51":[-0.2144,1.2811,0.0545,0.9053,-0.0787,0.4175],"52":[0.3093,1.2454,0.0188,0.9596,0.1076,0.2601],"53":[-0.3093,1.2454,0.0188,-0.9596,0.1071,0.2602],"54":[0.3025,1.3202,-0.0441,0.7882,0.0328,-0.6145],"55":[-0.3025,1.3202,-0.0441,-0.7866,0.0376,-0.6164],"56":[0.1991,1.3236,-0.0651,-0.45,0.0362,-0.8923],"57":[-0.1991,1.3236,-0.0651,0.45,0.0362,-0.8923],"58":[0.2193,1.2122,-0.0245,-0.8404,-0.4389,-0.3179],"59":[-0.2204,1.213,-0.0276,0.7863,-0.4214,-0.4518],"60":[0.2839,1.1593,0.0498,-0.0675,-0.0139,0.9976],"61":[-0.2809,1.1524,0.0492,0.2116,-0.0474,0.9762],"62":[0.332,1.132,0.013,0.979,0.0642,0.1937],"63":[-0.3309,1.1315,0.0169,-0.9352,0.0615,0.3486],"64":[0.32,1.0972,-0.0025,0.5764,0.1308,0.8066],"65":[-0.32,1.0972,-0.0025,-0.5764,0.1308,0.8066],"66":[0.3111,1.072,-0.016,0.9111,0.2155,-0.3514],"67":[-0.3111,1.072,-0.016,-0.9104,0.2175,-0.3519],"68":[0.289,1.1607,-0.0296,0.4726,0.3111,-0.8245],"69":[-0.289,1.1607,-0.0296,-0.4726,0.3112,-0.8245],"70":[0.2354,1.0803,-0.0061,-0.9055,-0.2743,-0.3237],"71":[-0.2356,1.0809,-0.0066,0.9047,-0.2537,-0.3423],"72":[0.1701,0.9417,0.004,0.9161,0.2997,-0.2664],"73":[-0.1701,0.9417,0.004,-0.9168,0.2988,-0.2648],"74":[0.1601,0.8167,0.1311,0.4661,0.1516,0.8716],"75":[-0.1601,0.8166,0.1311,-0.4668,0.154,0.8709],"76":[0.2072,0.7505,0.0227,0.983,-0.0528,-0.1761],"77":[-0.2072,0.7505,0.0227,-0.9828,-0.0538,-0.1765],"78":[0.0827,0.6323,0.1109,-0.3619,-0.2118,0.9079],"79":[-0.0824,0.6315,0.1106,0.3717,-0.2052,0.9054],"80":[0.0674,0.785,0.097,-0.8868,-0.0615,0.4581],"81":[-0.0674,0.785,0.097,0.8868,-0.0616,0.4581],"82":[0.0067,0.8382,0.0468,-0.9862,-0.0018,0.1656],"83":[-0.0067,0.8366,0.0469,0.9853,-0.0057,0.1707],"84":[0.1426,0.7314,-0.0533,0.249,-0.077,-0.9654],"85":[-0.1426,0.7314,-0.0533,-0.2439,-0.0723,-0.9671],"86":[0.1473,0.6282,-0.0155,0.2783,-0.1622,-0.9467],"87":[-0.1474,0.6298,-0.0158,-0.2856,-0.17,-0.9431],"88":[0.0826,0.7399,-0.0459,-0.5764,0.0212,-0.8169],"89":[-0.0826,0.7399,-0.0459,0.5764,0.0212,-0.8169],"90":[0.0604,0.6751,-0.0394,-0.5792,-0.187,-0.7935],"91":[-0.0594,0.679,-0.0396,0.5877,-0.1721,-0.7906],"92":[0.1481,0.3711,0.0534,-0.9172,0.0308,0.3972],"93":[-0.1481,0.3711,0.0534,0.9174,0.0309,0.3968],"94":[0.1816,0.3506,0.0459,-0.12,-0.0402,0.992],"95":[-0.1816,0.3506,0.0459,0.1197,-0.0401,0.992],"96":[0.198,0.4269,0.0239,0.2444,-0.0515,0.9683],"97":[-0.198,0.4269,0.0239,-0.2444,-0.0515,0.9683],"98":[0.1854,0.4664,-0.0636,0.607,0.3614,-0.7078],"99":[-0.1854,0.4664,-0.0636,-0.6043,0.3633,-0.7091],"100":[0.0698,0.4332,-0.0399,-0.9582,0.1837,-0.2191],"101":[-0.0689,0.4269,-0.041,0.9632,0.1515,-0.2221],"102":[0.1533,0.2582,-0.037,0.4639,-0.2463,-0.8509],"103":[-0.1533,0.2582,-0.037,-0.4637,-0.2464,-0.851]}, MAPA_MINI_R = null, MAPA_SEM3D = false;
   function mapaEtiq() { try { return localStorage.getItem('app:mapaEtiq') === '1'; } catch (e) { return false; } }
   function mapaGuardaEtiq(v) { try { localStorage.setItem('app:mapaEtiq', v ? '1' : '0'); } catch (e) {} }
-  function mapaCarregar() {
-    if (MAPA_IMG) return Promise.resolve(MAPA_IMG);
-    if (MAPA_A_CARREGAR) return MAPA_A_CARREGAR;
-    MAPA_A_CARREGAR = Promise.all(['frente', 'costas'].map(function (l) {
-      return new Promise(function (ok, mal) {
-        var im = new Image();
-        im.onload = function () {
-          try {
-            var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
-            var x = c.getContext('2d'); x.drawImage(im, 0, 0);
-            ok(mapaPrep(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height));
-          } catch (e) { mal(e); }
-        };
-        im.onerror = function () { mal(new Error('sem imagem')); };
-        im.src = 'mapa_' + l + '.webp';
-      });
-    })).then(function (r) { MAPA_IMG = { frente: r[0], costas: r[1] }; return MAPA_IMG; }, function (e) { MAPA_A_CARREGAR = null; throw e; });
-    return MAPA_A_CARREGAR;
-  }
-  function mapaPrep(d, w, h) {
-    var n = w * h, lum = new Uint8Array(n), id = new Uint8Array(n), mk = new Uint8Array(n), y0 = new Int16Array(256), y1 = new Int16Array(256);
-    for (var q = 0; q < 256; q++) { y0[q] = 32767; y1[q] = -1; }
-    for (var i = 0, p = 0; i < n; i++, p += 4) {
-      lum[i] = d[p]; id[i] = d[p + 1]; mk[i] = d[p + 2];
-      var v = d[p + 1]; if (v) { var y = (i / w) | 0; if (y < y0[v]) y0[v] = y; if (y > y1[v]) y1[v] = y; }
-    }
-    return { w: w, h: h, lum: lum, id: id, mk: mk, y0: y0, y1: y1 };
-  }
+  function mapaNiveisId(V, alvo) { var o = {}; MAPA_D.partes.forEach(function (p, i) { var n = mapaNivel(V.v[p], alvo); if (n) { o[(i + 1) * 2] = n; o[(i + 1) * 2 + 1] = n; } }); return o; }
   function mapaParte(v) { var i = (v >> 1) - 1; return i >= 0 && i < MAPA_D.partes.length ? MAPA_D.partes[i] : null; }
   // sessões do período: as da folha (resumo) e a do ecrã do Treino, que é a mais recente
   function mapaSessoes(modo) {
@@ -1216,43 +1192,6 @@ var INICIAL = null;
     if (!n && EST_T && EST_T.exercicios) EST_T.exercicios.forEach(function (e) { if (e.codigo === c) n = nomeSemCodigo(e); });
     return n || c;
   }
-  // pinta um lado do boneco num canvas (tamanho das imagens); niv: índice da parte -> 0..4
-  function mapaPintar(cv, lado, niv) {
-    var L = MAPA_IMG[lado], w = L.w, h = L.h, n = w * h;
-    if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h;
-    var lv = new Uint8Array(256), algum = false;
-    for (var v = 2; v < 256; v++) { var pi = (v >> 1) - 1; lv[v] = pi < MAPA_D.partes.length ? (niv[pi] || 0) : 0; if (lv[v]) algum = true; }
-    var corpo = document.createElement('canvas'); corpo.width = w; corpo.height = h;
-    var cx = corpo.getContext('2d'), img = cx.createImageData(w, h), o = img.data;
-    var gw = Math.ceil(w / 4), gh = Math.ceil(h / 4), gl = document.createElement('canvas'); gl.width = gw; gl.height = gh;
-    var gx = gl.getContext('2d'), gimg = gx.createImageData(gw, gh), go = gimg.data;
-    var esc = algum ? 0.62 : 1;
-    for (var i = 0, p = 0; i < n; i++, p += 4) {
-      var a = L.mk[i]; if (!a) continue;
-      var t = (L.lum[i] - 60) / 190; t = t < 0 ? 0 : t > 1 ? 1 : t;
-      var k = lv[L.id[i]], r, g, b;
-      if (!k) { r = (22 + 70 * t) * esc; g = (19 + 63 * t) * esc; b = (16 + 56 * t) * esc; }
-      else {
-        var C = MAPA_RGB[k], f1 = 0.55 + 0.6 * t;
-        r = C[0] * f1; g = C[1] * f1; b = C[2] * f1;
-        if (k === 4) {                                  // muito: o fogo do calendário sobe da base de cada parte
-          var id = L.id[i], y = (i / w) | 0, hh = L.y1[id] - L.y0[id] || 1, u = (y - L.y0[id]) / hh, m = Math.pow(u < 0 ? 0 : u > 1 ? 1 : u, 1.6) * 0.8;
-          r = r * (1 - m) + MAPA_FOGO[0] * f1 * m; g = g * (1 - m) + MAPA_FOGO[1] * f1 * m; b = b * (1 - m) + MAPA_FOGO[2] * f1 * m;
-        }
-        var gi = ((((i / w) | 0) >> 2) * gw + ((i % w) >> 2)) * 4; go[gi] = 213; go[gi + 1] = 156; go[gi + 2] = 58; go[gi + 3] = 255;
-      }
-      o[p] = r > 255 ? 255 : r; o[p + 1] = g > 255 ? 255 : g; o[p + 2] = b > 255 ? 255 : b; o[p + 3] = a;
-    }
-    cx.putImageData(img, 0, 0);
-    var x = cv.getContext('2d'); x.clearRect(0, 0, w, h);
-    if (algum) {
-      gx.putImageData(gimg, 0, 0);
-      try { x.filter = 'blur(' + Math.round(w / 30) + 'px)'; } catch (e) {}
-      x.globalAlpha = 0.55; x.drawImage(gl, 0, 0, w, h); x.globalAlpha = 1;
-      try { x.filter = 'none'; } catch (e) {}
-    }
-    x.drawImage(corpo, 0, 0);
-  }
   function mapaResumo(modo) { var V = mapaVolume(mapaSessoes(modo)); return { V: V, n: Object.keys(V.v).length }; }
   // ---------- cartão no Início ----------
   function desenharCartaoMusculos() {
@@ -1260,7 +1199,7 @@ var INICIAL = null;
     var R = mapaResumo('semana'), V = R.V, top = null, esq = null;
     Object.keys(V.v).forEach(function (p) { if (!top || V.v[p] > V.v[top]) top = p; });
     MAPA_PRINC.forEach(function (p) { if (!esq || (V.v[p] || 0) < (V.v[esq] || 0)) esq = p; });
-    var chave = JSON.stringify(V.v) + (MAPA_IMG ? 1 : 0);
+    var chave = JSON.stringify(V.v) + (B3_DADOS ? 1 : 0);
     if (box.dataset.k === chave) return;
     box.dataset.k = chave; limpar(box);
     var cf = el('canvas', { 'aria-hidden': 'true' }), cc = el('canvas', { 'aria-hidden': 'true' });
@@ -1269,49 +1208,51 @@ var INICIAL = null;
     box.appendChild(el('div', { classe: 'ini-mus-l' }, [
       linha('Mais treinado', top ? MAPA_D.nomes[top] : '–', 'ouro2'), linha('Esquecido', esq ? MAPA_D.nomes[esq] : '–', 'mal'),
       linha('Partes treinadas', R.n + ' de ' + MAPA_D.partes.length), el('div', { classe: 'ini-mus-ir', texto: 'Abrir mapa ›' })]));
+    if (MAPA_SEM3D) return;
     var pinta = function () {
       if (!document.body.contains(cf)) return;
-      var niv = mapaNiveis(V, MAPA_ALVO.semana);
-      [[cf, 'frente'], [cc, 'costas']].forEach(function (q) {
-        var big = document.createElement('canvas'); mapaPintar(big, q[1], niv);
-        q[0].width = 186; q[0].height = Math.round(186 * big.height / big.width); q[0].getContext('2d').drawImage(big, 0, 0, q[0].width, q[0].height);
-      });
+      try {
+        if (!MAPA_MINI_R) { var off = document.createElement('canvas'); MAPA_MINI_R = b3Criar(off, B3_DADOS, { foto: true, w: 186, h: 418 }); }
+        var r = MAPA_MINI_R; r.niveis(mapaNiveisId(V, MAPA_ALVO.semana)); r.S.pitch = 0.05;
+        [[cf, 0], [cc, Math.PI]].forEach(function (q) {
+          r.S.yaw = q[1]; r.desenhar(); q[0].width = 186; q[0].height = 418; q[0].getContext('2d').drawImage(r.canvas, 0, 0);
+        });
+      } catch (e) { MAPA_SEM3D = true; }
     };
-    if (MAPA_IMG) pinta(); else mapaCarregar().then(function () { box.dataset.k = ''; desenharCartaoMusculos(); }, function () {});
+    if (B3_DADOS) pinta(); else b3Carregar().then(function () { box.dataset.k = ''; desenharCartaoMusculos(); }, function () {});
   }
   // ---------- ecrã do mapa ----------
   function abrirMapa(modo, opc) {
     fecharMapa();
     opc = opc || {};
-    var U = MAPA_UI = { modo: modo || 'semana', lado: 'frente', etiq: mapaEtiq(), s: 1, tx: 0, ty: 0, so: null, cvs: {} };
-    var sub = el('div', { classe: 'eyebrow' });
-    var bF = el('button', { texto: 'Frente', onclick: function () { U.lado = 'frente'; mapaDesenhar(); } });
-    var bC = el('button', { texto: 'Costas', onclick: function () { U.lado = 'costas'; mapaDesenhar(); } });
-    var seg = {};
-    ['hoje', 'semana', 'mes'].forEach(function (m) { seg[m] = el('button', { texto: m === 'hoje' ? 'Hoje' : m === 'semana' ? 'Semana' : 'Mês', onclick: function () { pararAnim(); U.so = null; U.modo = m; mapaZoom(1, 0, 0); mapaDesenhar(); } }); });
-    var palco = el('div', { classe: 'mapa-palco' }), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mapa-svg');
+    var U = MAPA_UI = { modo: modo || 'semana', etiq: mapaEtiq(), so: null };
+    var sub = el('div', { classe: 'eyebrow' }), seg = {};
+    ['hoje', 'semana', 'mes'].forEach(function (m) { seg[m] = el('button', { texto: m === 'hoje' ? 'Hoje' : m === 'semana' ? 'Semana' : 'Mês', onclick: function () { if (U.anim) { clearInterval(U.anim); U.anim = 0; U.tick = null; } U.so = null; U.modo = m; mapaDesenhar(); } }); });
+    var cv = el('canvas', { classe: 'mapa-cv' }), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mapa-svg');
     var tog = el('button', { classe: 'mapa-tog', type: 'button', 'aria-label': 'Etiquetas', onclick: function () { U.etiq = !U.etiq; mapaGuardaEtiq(U.etiq); mapaDesenhar(); vibrar(); } },
       [el('span', { texto: '🏷 Etiquetas' }), el('span', { classe: 'mapa-sw' }, [el('i')])]);
+    var rep = el('button', { classe: 'mapa-rep', type: 'button', 'aria-label': 'Pôr de frente', texto: '⟲', onclick: function () { mapaVista(0, 0.05, null); } });
+    var dica = el('div', { classe: 'mapa-dica', texto: 'Arrasta para rodar · dois dedos para aproximar · toca numa parte' });
     var ets = el('div'), aviso = el('div', { classe: 'mapa-aviso', texto: 'A preparar o boneco…' });
-    var jan = el('div', { classe: 'mapa-jan' }, [palco, svg, ets, tog, aviso]);
+    var jan = el('div', { classe: 'mapa-jan' }, [cv, svg, ets, tog, rep, dica, aviso]);
     var pe = el('div', { classe: 'cartao mapa-pe' });
     var raiz = el('div', { classe: 'mapa-m', role: 'dialog', 'aria-label': 'Mapa muscular' }, [
       el('div', { classe: 'mapa-cab' }, [el('button', { classe: 'mapa-volta', 'aria-label': 'Voltar', texto: '‹', onclick: fecharMapa }), el('div', null, [sub, el('h2', { texto: 'Mapa muscular' })])]),
-      el('div', { classe: 'mapa-ctl' }, [bF, bC, el('div', { classe: 'mapa-seg' }, [seg.hoje, seg.semana, seg.mes])]), jan, pe]);
+      el('div', { classe: 'mapa-ctl' }, [el('div', { classe: 'mapa-seg' }, [seg.hoje, seg.semana, seg.mes])]), jan, pe]);
     document.body.appendChild(raiz);
-    U.el = { raiz: raiz, sub: sub, bF: bF, bC: bC, seg: seg, palco: palco, svg: svg, tog: tog, ets: ets, jan: jan, pe: pe, aviso: aviso };
-    mapaToque(U);
-    var pararAnim = function () { if (U.anim) { clearInterval(U.anim); U.anim = 0; } };
-    U.pararAnim = pararAnim;
-    mapaCarregar().then(function () {
+    U.el = { raiz: raiz, sub: sub, seg: seg, cv: cv, svg: svg, tog: tog, ets: ets, jan: jan, pe: pe, aviso: aviso, dica: dica };
+    b3Carregar().then(function (D) {
       if (MAPA_UI !== U) return;
-      aviso.style.display = 'none';
+      try { U.r = b3Criar(cv, D); } catch (e) { MAPA_SEM3D = true; aviso.textContent = 'Este telemóvel não consegue mostrar o boneco 3D.'; return; }
+      aviso.style.display = 'none'; mapaToque(U);
       if (opc.animar && U.modo === 'hoje') mapaAnimarHoje(U); else mapaDesenhar();
-    }, function () { aviso.textContent = 'Não consegui carregar o boneco. Verifica a ligação e abre outra vez.'; mapaDesenhar(true); });
-    mapaDesenhar(true);
+      setTimeout(function () { if (dica.parentNode) dica.classList.add('some'); }, 3500);
+    }, function () { aviso.textContent = 'Não consegui carregar o boneco. Verifica a ligação e abre outra vez.'; });
+    mapaDesenhar();
   }
   function fecharMapa() {
-    if (MAPA_UI && MAPA_UI.anim) clearInterval(MAPA_UI.anim);
+    var U = MAPA_UI;
+    if (U) { if (U.anim) clearInterval(U.anim); if (U.raf) cancelAnimationFrame(U.raf); if (U.r) U.r.liberta(); }
     document.querySelectorAll('.mapa-m').forEach(function (e) { e.remove(); });
     MAPA_UI = null;
   }
@@ -1326,16 +1267,13 @@ var INICIAL = null;
       U.so.push(cods[k]); U.tick = '✓ ' + cods[k] + ' · ' + mapaNomeEx(cods[k]); k++; mapaDesenhar();
     }, 600);
   }
-  function mapaDesenhar(semImg) {
+  function mapaDesenhar() {
     var U = MAPA_UI; if (!U) return;
-    var E_ = U.el, modo = U.modo, alvo = MAPA_ALVO[modo], par = modo === 'hoje';
+    var E_ = U.el, modo = U.modo, alvo = MAPA_ALVO[modo];
     E_.sub.textContent = modo === 'hoje' ? 'Hoje' + (EST_T ? ' · Treino ' + EST_T.treino : '') : modo === 'semana' ? 'Esta semana' : 'Últimos 30 dias';
-    E_.bF.className = !par && U.lado === 'frente' ? 'on' : ''; E_.bC.className = !par && U.lado === 'costas' ? 'on' : '';
-    E_.bF.disabled = E_.bC.disabled = par;
     Object.keys(E_.seg).forEach(function (m) { E_.seg[m].className = m === modo ? 'on' : ''; });
-    E_.tog.style.display = par ? 'none' : ''; E_.tog.className = 'mapa-tog' + (U.etiq ? ' on' : '');
+    E_.tog.className = 'mapa-tog' + (U.etiq ? ' on' : '');
     var V = mapaVolume(mapaSessoes(modo), U.so); U.V = V;
-    // pé: legenda (ou o treino de hoje)
     limpar(E_.pe);
     var faixa = function (a, b) { return a === null ? 'menos de ' + mapaFmt(b) : b === null ? mapaFmt(a) + ' ou mais' : mapaFmt(a) + ' a ' + mapaFmt(b); };
     var lim = [0.4 * alvo, 0.7 * alvo, 0.9 * alvo];
@@ -1343,41 +1281,37 @@ var INICIAL = null;
       var i_ = el('i'); i_.style.background = 'rgb(' + MAPA_RGB[n].join(',') + ')';
       return el('span', null, [i_, el('span', { texto: n === 1 ? faixa(null, lim[0]) : n === 4 ? faixa(lim[2], null) : faixa(lim[n - 2], lim[n - 1]) })]);
     })));
-    var nP = Object.keys(V.v).length;
-    if (par && U.tick !== undefined && U.tick !== null) E_.pe.appendChild(el('div', { classe: 'mapa-tick', texto: U.tick }));
-    E_.pe.appendChild(el('div', { classe: 'mapa-pe-l' }, [el('span', { classe: 'suave', texto: 'Partes treinadas' }), el('b', { classe: 'ouro2', texto: nP + ' de ' + MAPA_D.partes.length })]));
-    if (semImg || !MAPA_IMG) return;
-    // boneco(s)
-    var jw = E_.jan.clientWidth, jh = E_.jan.clientHeight, ar = MAPA_IMG.frente.w / MAPA_IMG.frente.h, niv = mapaNiveis(V, alvo);
-    var lados = par ? ['frente', 'costas'] : [U.lado];
-    limpar(E_.palco); U.cvs = {};
-    var hh = jh - 16, ww = hh * ar;
-    if (par && ww * 2 + 24 > jw) { ww = (jw - 24) / 2; hh = ww / ar; }
-    lados.forEach(function (l, j) {
-      var cv = document.createElement('canvas'); mapaPintar(cv, l, niv);
-      var x0 = par ? (jw - (ww * 2 + 8)) / 2 + j * (ww + 8) : (jw - ww) / 2;
-      cv.style.left = x0 + 'px'; cv.style.top = (jh - hh) / 2 + 'px'; cv.style.width = ww + 'px'; cv.style.height = hh + 'px';
-      E_.palco.appendChild(cv); U.cvs[l] = cv;
-    });
-    mapaEtiquetas();
+    if (U.tick) E_.pe.appendChild(el('div', { classe: 'mapa-tick', texto: U.tick }));
+    E_.pe.appendChild(el('div', { classe: 'mapa-pe-l' }, [el('span', { classe: 'suave', texto: 'Partes treinadas' }), el('b', { classe: 'ouro2', texto: Object.keys(V.v).length + ' de ' + MAPA_D.partes.length })]));
+    if (!U.r) return;
+    U.r.niveis(mapaNiveisId(V, alvo)); mapaFrame();
   }
-  function mapaZoom(s, tx, ty) {
-    var U = MAPA_UI; if (!U) return;
-    U.s = s; U.tx = s <= 1.001 ? 0 : tx; U.ty = s <= 1.001 ? 0 : ty;
-    U.el.palco.style.transform = 'translate(' + U.tx + 'px,' + U.ty + 'px) scale(' + U.s + ')';
-    mapaEtiquetas();
+  function mapaFrame(rapido) { var U = MAPA_UI; if (!U || !U.r) return; U.r.desenhar(); mapaEtiquetas(rapido); }
+  function mapaVista(yaw, pitch, dist) {                    // anima até uma vista
+    var U = MAPA_UI; if (!U || !U.r) return;
+    var S = U.r.S, a = { yaw: S.yaw, pitch: S.pitch, dist: S.dist, ty: S.ty }, d = Math.round((yaw - a.yaw) / (2 * Math.PI)) * 2 * Math.PI;
+    var b = { yaw: yaw + d, pitch: pitch, dist: dist || U.r.alt * 2.15, ty: U.r.cy }, t0 = performance.now();
+    var passo = function (agora) {
+      var k = Math.min(1, (agora - t0) / 450), e = 1 - Math.pow(1 - k, 3);
+      Object.keys(a).forEach(function (q) { S[q] = a[q] + (b[q] - a[q]) * e; }); mapaFrame(k < 1);
+      if (k < 1 && MAPA_UI === U) U.raf = requestAnimationFrame(passo);
+    };
+    U.raf = requestAnimationFrame(passo);
   }
-  function mapaEtiquetas() {
+  function mapaEtiquetas(rapido) {
     var U = MAPA_UI; if (!U) return;
     var E_ = U.el; limpar(E_.ets); E_.svg.innerHTML = '';
-    if (!U.etiq || U.modo === 'hoje' || !U.cvs[U.lado] || !U.V) return;
-    var cv = U.cvs[U.lado], jr = E_.jan.getBoundingClientRect(), cr = cv.getBoundingClientRect(), A = MAPA_D.ancoras[U.lado], alvo = MAPA_ALVO[U.modo];
-    var lista = Object.keys(U.V.v).filter(function (p) { return A[p]; }).sort(function (a, b) { return U.V.v[b] - U.V.v[a]; }).slice(0, 7);
-    var col = { E: [], D: [] };
+    if (!U.etiq || !U.r || !U.V || rapido) return;
+    var visto = U.r.ids();
+    var jw = E_.jan.clientWidth, jh = E_.jan.clientHeight, alvo = MAPA_ALVO[U.modo], col = { E: [], D: [] };
+    var lista = Object.keys(U.V.v).sort(function (a, b) { return U.V.v[b] - U.V.v[a]; });
+    var n_ = 0;
     lista.forEach(function (p) {
-      var ax = cr.left - jr.left + A[p][0] * cr.width, ay = cr.top - jr.top + A[p][1] * cr.height;
-      if (ax < 0 || ax > jr.width || ay < 0 || ay > jr.height) return;
-      col[A[p][0] < 0.5 ? 'E' : 'D'].push({ p: p, ax: ax, ay: ay });
+      if (n_ >= 7) return;
+      var i = MAPA_D.partes.indexOf(p), best = null;
+      [(i + 1) * 2, (i + 1) * 2 + 1].forEach(function (id) { var a = MAPA_ANC[id]; if (!a) return; var q = U.r.projetar(a); if (!q || q.vis < 0.2) return; var l = visto(q.x, q.y, 4); if (!l[id]) return; if (!best || q.vis > best.vis) best = q; });
+      if (!best || best.x < 0 || best.x > jw || best.y < 0 || best.y > jh) return;
+      n_++; col[best.x < jw / 2 ? 'E' : 'D'].push({ p: p, ax: best.x, ay: best.y });
     });
     var svg = '';
     ['E', 'D'].forEach(function (lado) {
@@ -1385,56 +1319,67 @@ var INICIAL = null;
       L.forEach(function (q) {
         var n = mapaNivel(U.V.v[q.p], alvo), e = el('div', { classe: 'mapa-et n' + n, texto: MAPA_D.nomes[q.p] + ' · ' + mapaFmt(U.V.v[q.p]) });
         E_.ets.appendChild(e);
-        var w = e.offsetWidth, h = e.offsetHeight, by = Math.max(y, Math.min(q.ay - h / 2, jr.height - h - 8)); y = by + h + 8;
-        var bx = lado === 'E' ? 8 : jr.width - 8 - w; e.style.left = bx + 'px'; e.style.top = by + 'px';
+        var w = e.offsetWidth, h = e.offsetHeight, by = Math.max(y, Math.min(q.ay - h / 2, jh - h - 8)); y = by + h + 8;
+        var bx = lado === 'E' ? 8 : jw - 8 - w; e.style.left = bx + 'px'; e.style.top = by + 'px';
         var c = ['#8C744A', '#8C744A', '#A0803E', '#DDB262', '#FFB347'][n], ex = lado === 'E' ? bx + w : bx;
         svg += '<line x1="' + q.ax.toFixed(1) + '" y1="' + q.ay.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + (by + h / 2).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><circle cx="' + q.ax.toFixed(1) + '" cy="' + q.ay.toFixed(1) + '" r="3.5" fill="' + c + '"/>';
       });
     });
     E_.svg.innerHTML = svg;
   }
-  // toque: tocar numa parte abre o detalhe; dois dedos aproximam; um dedo arrasta quando aproximado
+  // um dedo roda (para todos os lados), dois dedos aproximam e sobem/descem, tocar numa parte abre o detalhe
   function mapaToque(U) {
-    var jan = U.el.jan, P = {}, g = null;
+    var jan = U.el.jan, P = {}, g = null, vel = { y: 0, p: 0 }, ult = 0;
     var pts = function () { return Object.keys(P).map(function (k) { return P[k]; }); };
+    var inercia = function () {
+      var passo = function () {
+        if (MAPA_UI !== U || Object.keys(P).length) return;
+        vel.y *= 0.92; vel.p *= 0.92; if (Math.abs(vel.y) < 0.0008 && Math.abs(vel.p) < 0.0008) { mapaFrame(); return; }
+        var S = U.r.S; S.yaw += vel.y; S.pitch = Math.max(-1.5, Math.min(1.5, S.pitch + vel.p)); mapaFrame(true); U.raf = requestAnimationFrame(passo);
+      };
+      U.raf = requestAnimationFrame(passo);
+    };
     jan.addEventListener('pointerdown', function (e) {
-      if (e.target.closest && e.target.closest('.mapa-tog')) return;
+      if (e.target.closest && e.target.closest('button')) return;
+      if (U.raf) cancelAnimationFrame(U.raf);
       P[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: Date.now() };
       try { jan.setPointerCapture(e.pointerId); } catch (er) {}
-      var q = pts();
-      if (q.length === 2) { var d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y) || 1; g = { d: d, s: U.s, tx: U.tx, ty: U.ty, mx: (q[0].x + q[1].x) / 2, my: (q[0].y + q[1].y) / 2, duplo: true }; }
-      else g = { s: U.s, tx: U.tx, ty: U.ty, mx: e.clientX, my: e.clientY };
+      var q = pts(), S = U.r.S;
+      if (q.length === 2) g = { duplo: true, d: Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y) || 1, dist: S.dist, ty: S.ty, my: (q[0].y + q[1].y) / 2 };
+      else g = { duplo: false };
+      vel.y = vel.p = 0; ult = performance.now();
+      U.el.dica.classList.add('some');
     });
     jan.addEventListener('pointermove', function (e) {
-      var p = P[e.pointerId]; if (!p || U.modo === 'hoje') { if (p) { p.x = e.clientX; p.y = e.clientY; } return; }
-      p.x = e.clientX; p.y = e.clientY; var q = pts(), jr = jan.getBoundingClientRect();
+      var p = P[e.pointerId]; if (!p || !U.r) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      var q = pts(), S = U.r.S, agora = performance.now();
       if (q.length === 2 && g && g.duplo) {
-        var d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), s = Math.max(1, Math.min(3, g.s * d / g.d));
-        var mx = (q[0].x + q[1].x) / 2 - jr.left, my = (q[0].y + q[1].y) / 2 - jr.top, m0x = g.mx - jr.left, m0y = g.my - jr.top;
-        var px = (m0x - g.tx) / g.s, py = (m0y - g.ty) / g.s;
-        mapaZoom(s, mx - px * s, my - py * s);
-      } else if (q.length === 1 && g && !g.duplo && U.s > 1) mapaZoom(U.s, g.tx + e.clientX - g.mx, g.ty + e.clientY - g.my);
+        var d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), my = (q[0].y + q[1].y) / 2;
+        S.dist = Math.max(U.r.alt * 0.45, Math.min(U.r.alt * 3.2, g.dist * g.d / Math.max(d, 1)));
+        S.ty = Math.max(U.r.cy - U.r.alt * 0.5, Math.min(U.r.cy + U.r.alt * 0.5, g.ty + (my - g.my) / jan.clientHeight * S.dist * 0.55));
+      } else if (q.length === 1 && g && !g.duplo) {
+        var ky = dx * 0.0105, kp = dy * 0.0105; S.yaw -= ky; S.pitch = Math.max(-1.5, Math.min(1.5, S.pitch + kp));
+        var dt = Math.max(agora - ult, 1); vel.y = -ky * 16 / dt; vel.p = kp * 16 / dt;
+      }
+      ult = agora; mapaFrame(true);
     });
     var fim = function (e) {
-      var p = P[e.pointerId]; delete P[e.pointerId];
-      if (!p) return;
+      var p = P[e.pointerId]; delete P[e.pointerId]; if (!p) return;
       var parado = Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 9 && Date.now() - p.t0 < 450;
-      if (parado && !Object.keys(P).length && !(g && g.duplo)) mapaTocar(e.clientX, e.clientY);
+      if (parado && !Object.keys(P).length && !(g && g.duplo)) { vel.y = vel.p = 0; mapaTocar(e.clientX, e.clientY); }
+      else if (!Object.keys(P).length && performance.now() - ult < 80) inercia();
+      else if (!Object.keys(P).length) mapaFrame();
       if (!Object.keys(P).length) g = null;
     };
     jan.addEventListener('pointerup', fim); jan.addEventListener('pointercancel', function (e) { delete P[e.pointerId]; g = null; });
+    jan.addEventListener('wheel', function (e) { e.preventDefault(); var S = U.r.S; S.dist = Math.max(U.r.alt * 0.45, Math.min(U.r.alt * 3.2, S.dist * (e.deltaY > 0 ? 1.1 : 0.9))); mapaFrame(); }, { passive: false });
   }
   function mapaTocar(x, y) {
-    var U = MAPA_UI; if (!U || !MAPA_IMG) return;
-    Object.keys(U.cvs).forEach(function (l) {
-      var cv = U.cvs[l], r = cv.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
-      var L = MAPA_IMG[l], ix = Math.floor((x - r.left) / r.width * L.w), iy = Math.floor((y - r.top) / r.height * L.h), best = null;
-      for (var dy = -6; dy <= 6 && !best; dy += 3) for (var dx = -6; dx <= 6 && !best; dx += 3) {          // perdoa toques um pouco ao lado
-        var xx = ix + dx, yy = iy + dy; if (xx < 0 || yy < 0 || xx >= L.w || yy >= L.h) continue;
-        var p = mapaParte(L.id[yy * L.w + xx]); if (p) best = p;
-      }
-      if (best) mapaFolha(best);
-    });
+    var U = MAPA_UI; if (!U || !U.r) return;
+    var r = U.el.cv.getBoundingClientRect(), id = U.r.tocar(x - r.left, y - r.top), p = mapaParte(id);
+    mapaEtiquetas();
+    if (p) mapaFolha(p);
   }
   function mapaFolha(p) {
     var U = MAPA_UI; if (!U) return;
@@ -1463,7 +1408,145 @@ var INICIAL = null;
     U.el.raiz.appendChild(el('div', { classe: 'mapa-folha', role: 'dialog', 'aria-label': MAPA_D.nomes[p] }, corpo));
     vibrar();
   }
-  window.addEventListener('resize', function () { if (MAPA_UI && MAPA_IMG) { mapaZoom(1, 0, 0); mapaDesenhar(); } });
+  window.addEventListener('resize', function () { if (MAPA_UI && MAPA_UI.r) mapaFrame(); });
+
+  /* ---------- boneco 3D (WebGL2): rodar para todos os lados, aproximar, tocar numa parte ---------- */
+  var B3_DADOS = null, B3_A_CARREGAR = null;
+  function b3Carregar() {
+    if (B3_DADOS) return Promise.resolve(B3_DADOS);
+    if (B3_A_CARREGAR) return B3_A_CARREGAR;
+    B3_A_CARREGAR = fetch('boneco.bin').then(function (r) { if (!r.ok) throw new Error('sem boneco'); return r.arrayBuffer(); }).then(function (buf) {
+      var dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x3154524F) throw new Error('boneco estragado');
+      var nV = dv.getUint32(4, true), nF = dv.getUint32(8, true), c = [dv.getFloat32(12, true), dv.getFloat32(16, true), dv.getFloat32(20, true)], esc = dv.getFloat32(24, true);
+      var o = 28, pos = new Int16Array(buf, o, nV * 3); o += nV * 6;
+      var nor = new Int8Array(buf, o, nV * 3); o += nV * 3;
+      var id = new Uint8Array(buf, o, nV); o += nV; var ao = new Uint8Array(buf, o, nV); o += nV; var bd = new Uint8Array(buf, o, nV); o += nV;
+      o += (4 - o % 4) % 4;
+      var idx = nV < 65536 ? new Uint16Array(buf, o, nF * 3) : new Uint32Array(buf, o, nF * 3);
+      // altura de cada parte (para o fogo subir da base) e o centro do corpo
+      var y0 = new Float32Array(256).fill(1e9), y1 = new Float32Array(256).fill(-1e9), ymin = 1e9, ymax = -1e9;
+      for (var i = 0; i < nV; i++) { var y = pos[i * 3 + 1] / 32767 * esc + c[1], k = id[i]; if (y < y0[k]) y0[k] = y; if (y > y1[k]) y1[k] = y; if (y < ymin) ymin = y; if (y > ymax) ymax = y; }
+      B3_DADOS = { nV: nV, nF: nF, c: c, esc: esc, pos: pos, nor: nor, id: id, ao: ao, bd: bd, idx: idx, y0: y0, y1: y1, ymin: ymin, ymax: ymax };
+      return B3_DADOS;
+    }, function (e) { B3_A_CARREGAR = null; throw e; });
+    B3_A_CARREGAR.catch(function () { B3_A_CARREGAR = null; });
+    return B3_A_CARREGAR;
+  }
+  var B3_VS = '#version 300 es\nprecision highp float;\nin vec3 aPos; in vec3 aNor; in uint aId; in float aAo; in float aBd; in vec4 aCor;\n' +
+    'uniform mat4 uVP; uniform vec3 uC; uniform float uEsc;\nout vec3 vN; out vec3 vP; flat out uint vId; out float vAo; out float vBd; out vec4 vCor;\n' +
+    'void main() { vec3 p = aPos * uEsc + uC; vP = p; vN = aNor; vId = aId; vAo = aAo; vBd = aBd; vCor = aCor; gl_Position = uVP * vec4(p, 1.0); }';
+  var B3_FS = '#version 300 es\nprecision highp float;\nin vec3 vN; in vec3 vP; flat in uint vId; in float vAo; in float vBd; in vec4 vCor;\n' +
+    'uniform vec3 uOlho; uniform float uDim; out vec4 frag;\n' +
+    'void main() {\n vec3 N = normalize(vN); vec3 V = normalize(uOlho - vP); if (dot(N, V) < 0.0) N = -N;\n' +
+    ' vec3 L1 = normalize(vec3(-0.55, 0.75, 0.55)), L2 = normalize(vec3(0.7, 0.2, 0.6)), L3 = normalize(vec3(0.2, 0.5, -0.9));\n' +
+    ' float d = max(dot(N, L1), 0.0) * 0.85 + max(dot(N, L2), 0.0) * 0.3 + max(dot(N, L3), 0.0) * 0.35 + 0.18;\n' +
+    ' float s = pow(max(dot(N, normalize(L1 + V)), 0.0), 28.0) * 0.16; float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);\n' +
+    ' float oc = mix(0.4, 1.0, vAo) * (1.0 - 0.3 * vBd); float t = vCor.a;\n' +
+    ' vec3 base = mix(vec3(0.40, 0.36, 0.32) * uDim, vCor.rgb, t);\n' +
+    ' vec3 c = base * mix(0.28 + 0.62 * d, 0.62 + 0.72 * d, t) * oc + s * oc + rim * base * mix(0.08, 0.5, t);\n frag = vec4(c, 1.0);\n}';
+  var B3_FS_ID = '#version 300 es\nprecision highp float;\nflat in uint vId; in vec3 vN; in vec3 vP; in float vAo; in float vBd; in vec4 vCor; out vec4 frag;\nvoid main() { frag = vec4(float(vId) / 255.0, 0.0, 0.0, 1.0); }';
+  function b3Prog(gl, vs, fs) {
+    var p = gl.createProgram();
+    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (q) {
+      var s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s);
+    });
+    ['aPos', 'aNor', 'aId', 'aAo', 'aBd', 'aCor'].forEach(function (n, i) { gl.bindAttribLocation(p, i, n); });
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function b3Mat(a, b) { var o = new Float32Array(16); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function b3Persp(fov, asp, n, f) { var t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+  function b3Olhar(e, c) {
+    var z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]], l = Math.hypot(z[0], z[1], z[2]); z = z.map(function (v) { return v / l; });
+    var up = Math.abs(z[1]) > 0.999 ? [0, 0, 1] : [0, 1, 0];
+    var x = [up[1] * z[2] - up[2] * z[1], up[2] * z[0] - up[0] * z[2], up[0] * z[1] - up[1] * z[0]]; l = Math.hypot(x[0], x[1], x[2]); x = x.map(function (v) { return v / l; });
+    var y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
+  }
+  // cria o boneco num canvas; devolve { niveis, desenhar, rodar, olhar, tocar, projetar, foto, liberta }
+  function b3Criar(cv, D, opc) {
+    opc = opc || {};
+    var gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: !!opc.foto });
+    if (!gl) throw new Error('sem webgl2');
+    var P = b3Prog(gl, B3_VS, B3_FS), Pid = b3Prog(gl, B3_VS, B3_FS_ID), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    var buf = function (dados, loc, n, tipo, norm, inteiro) {
+      var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc);
+      if (inteiro) gl.vertexAttribIPointer(loc, n, tipo, 0, 0); else gl.vertexAttribPointer(loc, n, tipo, norm, 0, 0);
+    };
+    buf(D.pos, 0, 3, gl.SHORT, true); buf(D.nor, 1, 3, gl.BYTE, true); buf(D.id, 2, 1, gl.UNSIGNED_BYTE, false, true); buf(D.ao, 3, 1, gl.UNSIGNED_BYTE, true); buf(D.bd, 4, 1, gl.UNSIGNED_BYTE, true);
+    var corV = new Uint8Array(D.nV * 4), cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, corV, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, D.idx, gl.STATIC_DRAW);
+    var tipoIdx = D.idx instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;
+    var cy = (D.ymin + D.ymax) / 2, alt = D.ymax - D.ymin;
+    var S = { yaw: opc.yaw || 0, pitch: opc.pitch || 0.05, dist: alt * 2.15, ty: cy, dim: 1 };
+    var fb = null, fbT = null, fbR = null, fbW = 0, fbH = 0, VP = null, olho = null;
+    function tamanho() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+      if (opc.w) { w = opc.w; h = opc.h; }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    }
+    function camara() {
+      var cp = Math.cos(S.pitch); olho = [Math.sin(S.yaw) * cp * S.dist, S.ty + Math.sin(S.pitch) * S.dist, Math.cos(S.yaw) * cp * S.dist];
+      VP = b3Mat(b3Persp(0.52, cv.width / cv.height, 0.05, 20), b3Olhar(olho, [0, S.ty, 0]));
+    }
+    function usar(p) {
+      gl.useProgram(p); gl.uniformMatrix4fv(gl.getUniformLocation(p, 'uVP'), false, VP);
+      gl.uniform3fv(gl.getUniformLocation(p, 'uC'), D.c); gl.uniform1f(gl.getUniformLocation(p, 'uEsc'), D.esc);
+    }
+    function desenhar() {
+      tamanho(); camara(); gl.viewport(0, 0, cv.width, cv.height);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      usar(P); gl.uniform3fv(gl.getUniformLocation(P, 'uOlho'), olho); gl.uniform1f(gl.getUniformLocation(P, 'uDim'), S.dim);
+      gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, D.nF * 3, tipoIdx, 0);
+    }
+    function niveis(porId) {      // porId: id (parte*2+lado) -> 0..4; a cor vai por vértice (bordas suaves), o fogo sobe da base de cada parte
+      var algum = false, FO = [255, 122, 40];
+      for (var i = 0; i < D.nV; i++) {
+        var k = D.id[i], n = porId[k] || 0, o = i * 4;
+        if (!n) { corV[o] = corV[o + 1] = corV[o + 2] = corV[o + 3] = 0; continue; }
+        algum = true; var C = MAPA_RGB[n], r = C[0], g = C[1], b = C[2];
+        if (n === 4) { var y = D.pos[i * 3 + 1] / 32767 * D.esc + D.c[1], u = 1 - (y - D.y0[k]) / Math.max(D.y1[k] - D.y0[k], 0.001), m = Math.pow(u < 0 ? 0 : u > 1 ? 1 : u, 1.6) * 0.8; r = r * (1 - m) + FO[0] * m; g = g * (1 - m) + FO[1] * m; b = b * (1 - m) + FO[2] * m; }
+        corV[o] = r; corV[o + 1] = g; corV[o + 2] = b; corV[o + 3] = 255;
+      }
+      S.dim = algum ? 0.72 : 1; gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, corV);
+    }
+    function ids() {               // desenha as partes (cada uma com o seu id) num buffer escondido
+      tamanho(); camara();
+      if (!fb || fbW !== cv.width || fbH !== cv.height) {
+        fbW = cv.width; fbH = cv.height; fb = gl.createFramebuffer(); fbT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, fbT);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fbW, fbH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        fbR = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, fbR); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, fbW, fbH);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbT, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fbR);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, fbW, fbH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      usar(Pid); gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, D.nF * 3, tipoIdx, 0);
+      var px = new Uint8Array(fbW * fbH * 4); gl.readPixels(0, 0, fbW, fbH, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      var r = cv.width / Math.max(cv.clientWidth, 1);
+      return function (x, y, raio) {        // id no ponto (x, y em píxeis CSS), procurando à volta até ao raio
+        var cx = Math.round(x * r), cy = Math.round(fbH - 1 - y * r), R = Math.round((raio || 0) * r), lista = {};
+        for (var b = -R; b <= R; b += Math.max(1, Math.round(R / 3))) for (var a = -R; a <= R; a += Math.max(1, Math.round(R / 3))) {
+          var xx = cx + a, yy = cy + b; if (xx < 0 || yy < 0 || xx >= fbW || yy >= fbH) continue;
+          var o = (yy * fbW + xx) * 4; if (px[o + 3] && px[o]) lista[px[o]] = (lista[px[o]] || 0) + 1 / (1 + Math.abs(a) + Math.abs(b));
+        }
+        return lista;
+      };
+    }
+    function tocar(x, y) {         // x, y em píxeis do canvas (CSS); devolve o id da parte ou 0
+      var l = ids()(x, y, 12), melhor = 0, m = 0; Object.keys(l).forEach(function (k) { if (l[k] > m) { m = l[k]; melhor = +k; } });
+      desenhar(); return melhor;
+    }
+    function projetar(p) {         // ponto 3D -> píxeis CSS do canvas (e se está virado para nós)
+      var v = [p[0], p[1], p[2], 1], o = [0, 0, 0, 0];
+      for (var i = 0; i < 4; i++) o[i] = VP[i] * v[0] + VP[4 + i] * v[1] + VP[8 + i] * v[2] + VP[12 + i];
+      if (o[3] <= 0) return null;
+      var vis = p.length > 3 ? ((olho[0] - p[0]) * p[3] + (olho[1] - p[1]) * p[4] + (olho[2] - p[2]) * p[5]) / Math.hypot(olho[0] - p[0], olho[1] - p[1], olho[2] - p[2]) : 1;
+      return { x: (o[0] / o[3] * 0.5 + 0.5) * cv.clientWidth, y: (0.5 - o[1] / o[3] * 0.5) * cv.clientHeight, vis: vis };
+    }
+    return { canvas: cv, S: S, desenhar: desenhar, niveis: niveis, tocar: tocar, ids: ids, projetar: projetar, alt: alt, cy: cy,
+      liberta: function () { var e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } };
+  }
 
   var DSEM = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
   function saudacao() { var h = new Date().getHours(); return (h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite') + ', Alexandre'; }
@@ -2963,7 +3046,7 @@ var INICIAL = null;
   desenhar();
   if (!EST) atualizar(true);
 
-  window.__app = { mapa: { abrir: function (m, o) { abrirMapa(m, o); }, volume: function (m) { return mapaVolume(mapaSessoes(m)); }, ui: function () { return MAPA_UI; }, img: function () { return !!MAPA_IMG; } }, estado: function () { return EST; }, treino: function () { return EST_T; }, resumo: function () { var c = contasInicio(); delete c.razao; delete c.cumpre; return c; }, temResumo: function () { return !!RES; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
+  window.__app = { mapa: { abrir: function (m, o) { abrirMapa(m, o); }, volume: function (m) { return mapaVolume(mapaSessoes(m)); }, ui: function () { return MAPA_UI; }, b3: function () { return !!B3_DADOS; }, anc: function () { return MAPA_ANC; }, partes: function () { return MAPA_D.partes; } }, estado: function () { return EST; }, treino: function () { return EST_T; }, resumo: function () { var c = contasInicio(); delete c.razao; delete c.cumpre; return c; }, temResumo: function () { return !!RES; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
     exercicios: function () { return { sub: SUB, ex: EX, zoom: ZOOM ? ZOOM.i : -1 }; } };   // para os testes
 })();
 </script>
