@@ -439,6 +439,59 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .bm[data-v="✗"][aria-pressed="true"] { background: #7B2E35; border-color: #7B2E35; color: #F2D9D3; }
 .bm[data-v="N/A"][aria-pressed="true"] { background: #4E463E; border-color: #4E463E; color: #D9CFC2; }
 
+
+/* ---------- mapa muscular (app-v8) ---------- */
+.ini-mus { display: flex; gap: 12px; align-items: center; padding: 14px; cursor: pointer; }
+.ini-mus-b { display: flex; gap: 2px; flex: none; }
+.ini-mus-b canvas { width: 62px; height: 139px; display: block; }
+.ini-mus-l { flex: 1; min-width: 0; font-size: 14px; }
+.ini-mus-l > div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--linha); }
+.ini-mus-l > div:first-child { border-top: 0; }
+.ini-mus-l b { text-align: right; }
+.ini-mus-ir { color: #D6A84C; font-weight: 750; text-align: right; padding-top: 6px; }
+.mapa-m { position: fixed; inset: 0; z-index: 66; background: var(--fundo); display: flex; flex-direction: column; padding: calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); animation: mapaEntra .28s ease; overflow: hidden; }
+@keyframes mapaEntra { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.mapa-cab { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.mapa-volta { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; color: var(--texto); font-size: 30px; line-height: 1; flex: none; }
+.mapa-cab h2 { font-family: 'Ortus Serif', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.05; margin: 0; }
+.mapa-ctl { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+.mapa-ctl button { height: 34px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--linha); background: none; color: var(--suave); font-weight: 700; font-size: 13px; }
+.mapa-ctl button.on { background: #D6A84C; border-color: #D6A84C; color: #1C1710; }
+.mapa-ctl button:disabled { opacity: .35; }
+.mapa-ctl .mapa-seg { margin-left: auto; display: flex; border: 1px solid var(--linha); border-radius: 99px; }
+.mapa-ctl .mapa-seg button { border: 0; padding: 0 11px; }
+.mapa-jan { position: relative; flex: 1; min-height: 260px; border-radius: 18px; overflow: hidden; background: var(--cartao, #221E1A); border: 1px solid var(--linha); touch-action: none; }
+.mapa-palco { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.mapa-palco canvas { position: absolute; display: block; }
+.mapa-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.mapa-et { position: absolute; z-index: 4; padding: 5px 9px; border-radius: 10px; background: rgba(23, 20, 15, .92); border: 1.5px solid #DDB262; color: #DDB262; font-size: 12.5px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.mapa-et.n1 { border-color: #8C744A; color: #B79C6A; } .mapa-et.n2 { border-color: #A0803E; color: #C9A45A; } .mapa-et.n4 { border-color: #FFB347; color: #FFD9A0; }
+.mapa-tog { position: absolute; right: 10px; top: 10px; z-index: 5; display: flex; align-items: center; gap: 7px; padding: 6px 8px 6px 11px; border-radius: 99px; background: rgba(23, 20, 15, .9); border: 1px solid var(--linha); color: var(--texto); font-size: 12.5px; font-weight: 700; }
+.mapa-sw { width: 34px; height: 20px; border-radius: 99px; background: #3A332B; position: relative; transition: background .2s; }
+.mapa-sw i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #F2ECE2; transition: left .2s; }
+.mapa-tog.on .mapa-sw { background: #D6A84C; } .mapa-tog.on .mapa-sw i { left: 16px; }
+.mapa-aviso { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--suave); font-size: 14px; }
+.mapa-pe { margin: 10px 0 0; padding: 12px 14px; }
+.mapa-leg { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--suave); }
+.mapa-leg span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.mapa-leg i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.mapa-pe-l { display: flex; justify-content: space-between; margin-top: 9px; font-size: 13.5px; }
+.mapa-tick { margin-top: 6px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 20px; }
+.mapa-fundo { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); z-index: 8; animation: mapaFade .2s ease; }
+@keyframes mapaFade { from { opacity: 0; } }
+.mapa-folha { position: absolute; left: 0; right: 0; bottom: 0; max-height: 72%; overflow-y: auto; z-index: 9; background: var(--cartao, #221E1A); border-top: 1px solid var(--linha); border-radius: 24px 24px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); animation: mapaSobe .28s ease; }
+@keyframes mapaSobe { from { transform: translateY(100%); } }
+.mapa-folha .pega { width: 44px; height: 5px; border-radius: 9px; background: #4E463E; margin: 0 auto 12px; }
+.mapa-folha h3 { font-family: 'Ortus Serif', Georgia, serif; font-weight: 400; font-size: 28px; margin: 2px 0 6px; }
+.mapa-tot { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.mapa-tot b { font-size: 26px; color: var(--ouro2, #F0C86E); }
+.mapa-chip { margin-left: auto; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; background: rgba(221, 178, 98, .16); color: #DDB262; }
+.mapa-fl { display: grid; grid-template-columns: 50px 1fr auto; gap: 4px 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linha); font-size: 13.5px; }
+.mapa-fl span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mapa-fl .bar { grid-column: 2 / 4; height: 6px; border-radius: 9px; background: #3A332B; overflow: hidden; }
+.mapa-fl .bar i { display: block; height: 100%; background: linear-gradient(90deg, #A0803E, #FFE6A6); }
+.fim-mus { width: 100%; margin-top: 14px; }
+.ini-mus-l b.mal { color: #E39B8C; }
 </style>
 </head>
 <body>
@@ -566,6 +619,8 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
       <h3 class="ini-h2">A tua semana</h3>
       <div class="ini-carrossel" id="iniCarrossel"></div>
       <div class="ini-pontinhos" id="iniPontinhos"></div>
+      <h3 class="ini-h2">Músculos esta semana</h3>
+      <div class="cartao ini-mus" id="iniMusculos" role="button" tabindex="0" aria-label="Abrir o mapa muscular"></div>
       <h3 class="ini-h2" id="iniSeqTit">Sequência</h3>
       <div class="cartao ini-cal" id="iniCalendario"></div>
       <p class="ini-nota suave">Um dia ganha fogo (e conta para a sequência) quando cumpres pelo menos 70% das tarefas que marcaste (as N/A não contam). Semana inteira com fogo: acende-se toda.</p>
@@ -1076,6 +1131,340 @@ var INICIAL = null;
   //  O histórico vem do appResumo (Diário + Treino); o dia de hoje vem do que a app já tem.
   // ------------------------------------------------------------------
   var RES = null, RES_T = 0, A_RES = false, RES_FALHOU = 0, RES_ERRO = '';
+  /* ---------- mapa muscular (app-v8) ----------
+     Cada exercício do plano trabalha partes dos músculos com um peso (1 principal, ½ secundário, ¼ ajuda).
+     Séries efetivas de uma parte = séries feitas × peso, somadas no período (hoje, semana, 30 dias).
+     As cores são as do calendário da sequência: o nível é a percentagem do objetivo do período. */
+  var MAPA_EX = {"A1":{"peito_sup":1,"peito_med":0.5,"delt_ant":0.5,"triceps_lat":0.25,"triceps_medial":0.25,"triceps_longo":0},"A2":{"peito_med":1,"peito_sup":0.5,"peito_inf":0.5,"delt_ant":0.5,"triceps_lat":0.5,"triceps_medial":0.5,"triceps_longo":0.25},"A3":{"peito_inf":1,"peito_med":1,"peito_sup":0.25,"delt_ant":0.25},"A4":{"delt_ant":1,"delt_lat":0.5,"peito_sup":0.25,"trap_sup":0.25,"serratil":0.25,"triceps_lat":0.5,"triceps_medial":0.5,"triceps_longo":0.25},"A5":{"delt_lat":1,"delt_ant":0.25,"delt_post":0.25,"trap_sup":0.25},"A6":{"delt_post":1,"trap_med":0.5,"infra":0.5,"redondo_menor":0.25,"delt_lat":0.25},"A7":{"triceps_lat":0.75,"triceps_medial":0.75,"triceps_longo":1},"A8":{"anconeo":0.25,"triceps_lat":1,"triceps_medial":1,"triceps_longo":0.5},"A9":{"anconeo":0.25,"triceps_lat":1,"triceps_medial":1,"triceps_longo":0.5},"A10":{"infra":1,"redondo_menor":1,"delt_post":0.25},"B1":{"dorsal":1,"redondo_maior":1,"trap_inf":0.5,"delt_post":0.25,"braquial":0.5,"braquiorradial":0.25,"flexores":0.25,"biceps_longo":0.5,"biceps_curto":0.5},"B2":{"dorsal":1,"trap_med":1,"delt_post":0.5,"redondo_maior":0.5,"infra":0.25,"braquial":0.5,"braquiorradial":0.5,"lombar":0.25,"flexores":0.25,"biceps_longo":0.5,"biceps_curto":0.5},"B3":{"trap_med":1,"delt_post":1,"dorsal":0.5,"redondo_maior":0.5,"infra":0.5,"redondo_menor":0.25,"trap_inf":0.25,"braquial":0.5,"braquiorradial":0.25,"biceps_longo":0.25,"biceps_curto":0.25},"B4":{"delt_post":1,"infra":1,"redondo_menor":0.5,"trap_med":0.5,"trap_inf":0.5,"trap_sup":0.25,"delt_lat":0.25},"B5":{"trap_sup":1,"trap_med":0.25,"flexores":0.5},"B6":{"lombar":1,"gluteo_max":0.5,"biceps_femoral":0.5,"semitendinoso":0.5,"semimembranoso":0.5},"B7":{"braquial":0.5,"braquiorradial":0.25,"biceps_longo":1,"biceps_curto":0.5},"B8":{"braquial":1,"braquiorradial":0.25,"biceps_longo":0.5,"biceps_curto":1},"B9":{"braquial":1,"braquiorradial":1,"ext_radiais":0.25,"biceps_longo":0.5,"biceps_curto":0.25},"B10":{"infra":1,"redondo_menor":1,"delt_post":0.25},"C1-1":{"gluteo_medio":0.25,"recto_femoral":0.25,"gluteo_max":0.5,"adutores":0.5,"vasto_externo":1,"vasto_interno":1},"C1-2":{"gluteo_medio":0.25,"recto_femoral":0.25,"gluteo_max":0.5,"adutores":0.5,"vasto_externo":1,"vasto_interno":1},"C1-3":{"biceps_fem_curta":1,"gemeo_ext":0.25,"gemeo_int":0.25,"biceps_femoral":1,"semitendinoso":1,"semimembranoso":1},"C1-4":{"gluteo_medio":0.25,"gluteo_max":1,"adutores":0.5,"lombar":0.5,"trap_sup":0.25,"flexores":0.25,"biceps_femoral":1,"semitendinoso":1,"semimembranoso":1},"C1-5":{"gluteo_max":1,"gluteo_medio":0.5,"biceps_femoral":0.25,"semitendinoso":0.25,"semimembranoso":0.25,"vasto_externo":0.25,"vasto_interno":0.25},"C1-6":{"recto_femoral":1,"vasto_externo":1,"vasto_interno":1},"C1-7":{"gemeo_ext":1,"gemeo_int":1,"solhar":0.5},"C1-8":{"solhar":1,"gemeo_ext":0.25,"gemeo_int":0.25},"C1-9":{"adutores":1},"C1-10":{"obliquo":0.5,"abd1":1,"abd2":1,"abd3":1,"abd4":1},"C1-11":{"abd1":0.5,"abd2":0.5,"abd3":1,"abd4":1,"obliquo":0.5,"recto_femoral":0.25,"tfl":0.25,"flexores":0.5,"dorsal":0.25},"C1-12":{"obliquo":1,"abd1":0.25,"abd2":0.25,"abd3":0.25,"abd4":0.25},"P1":{"gluteo_medio":0.25,"gluteo_max":1,"lombar":1,"adutores":0.5,"trap_sup":0.5,"trap_med":0.25,"flexores":0.5,"dorsal":0.25,"biceps_femoral":0.5,"semitendinoso":0.5,"semimembranoso":0.5,"vasto_externo":0.5,"vasto_interno":0.5},"P2":{"gluteo_medio":0.25,"recto_femoral":0.25,"gluteo_max":0.5,"adutores":0.5,"lombar":0.5,"vasto_externo":1,"vasto_interno":1},"P3":{"gemeo_ext":1,"gemeo_int":1,"solhar":0.5},"P4":{"gluteo_max":0.5,"gemeo_ext":0.5,"gemeo_int":0.5,"solhar":0.25,"lombar":0.25,"trap_sup":0.25,"vasto_externo":0.5,"vasto_interno":0.5}};
+  var MAPA_D = {"w":720,"h":1617,"partes":["peito_sup","peito_med","peito_inf","abd1","abd2","abd3","abd4","obliquo","serratil","pescoco","trap_sup","trap_med","trap_inf","infra","redondo_menor","redondo_maior","dorsal","lombar","gluteo_medio","gluteo_max","delt_ant","delt_lat","delt_post","biceps_longo","biceps_curto","braquial","triceps_lat","triceps_longo","triceps_medial","braquiorradial","ext_radiais","ext_dedos","ext_cubital","anconeo","flexores","tfl","recto_femoral","vasto_externo","vasto_interno","costureiro","adutores","biceps_femoral","biceps_fem_curta","semitendinoso","semimembranoso","tibial","ext_dedos_pe","peroneais","gemeo_ext","gemeo_int","solhar"],"nomes":{"peito_sup":"Peito superior","peito_med":"Peito médio","peito_inf":"Peito inferior","abd1":"Abdominal (cima)","abd2":"Abdominal","abd3":"Abdominal (baixo)","abd4":"Abdominal inferior","obliquo":"Oblíquos","serratil":"Serrátil","pescoco":"Pescoço","trap_sup":"Trapézio superior","trap_med":"Trapézio médio","trap_inf":"Trapézio inferior","infra":"Infraespinhoso","redondo_menor":"Redondo menor","redondo_maior":"Redondo maior","dorsal":"Dorsal","lombar":"Lombar","gluteo_medio":"Glúteo médio","gluteo_max":"Glúteo máximo","delt_ant":"Ombro frente","delt_lat":"Ombro lado","delt_post":"Ombro trás","biceps_longo":"Bíceps longo","biceps_curto":"Bíceps curto","braquial":"Braquial","triceps_lat":"Tríceps lateral","triceps_longo":"Tríceps longo","triceps_medial":"Tríceps medial","braquiorradial":"Braquiorradial","ext_radiais":"Extensores do antebraço","ext_dedos":"Extensor dos dedos","ext_cubital":"Extensor cubital","anconeo":"Ancóneo","flexores":"Flexores do antebraço","tfl":"Flexor da anca","recto_femoral":"Reto femoral","vasto_externo":"Vasto lateral","vasto_interno":"Vasto medial","costureiro":"Costureiro","adutores":"Adutores","biceps_femoral":"Bíceps femoral","biceps_fem_curta":"Bíceps femoral (curta)","semitendinoso":"Semitendinoso","semimembranoso":"Semimembranoso","tibial":"Tibial (canela)","ext_dedos_pe":"Extensor dos dedos do pé","peroneais":"Peroneais","gemeo_ext":"Gémeo lateral","gemeo_int":"Gémeo medial","solhar":"Solhar"},"ancoras":{"frente":{"peito_sup":[0.3861,0.1967],"peito_med":[0.4264,0.2437],"peito_inf":[0.4764,0.2925],"abd1":[0.4833,0.3135],"abd2":[0.4819,0.3432],"abd3":[0.4806,0.3711],"abd4":[0.5569,0.4032],"obliquo":[0.3792,0.3847],"serratil":[0.3389,0.2938],"pescoco":[0.4708,0.1453],"dorsal":[0.3236,0.3265],"delt_ant":[0.2569,0.2115],"delt_lat":[0.1736,0.2146],"biceps_longo":[0.1944,0.2993],"biceps_curto":[0.775,0.2925],"braquial":[0.1528,0.3043],"triceps_lat":[0.1444,0.2709],"triceps_longo":[0.7208,0.2968],"triceps_medial":[0.7417,0.3173],"braquiorradial":[0.1806,0.3358],"ext_radiais":[0.1292,0.3599],"ext_dedos":[0.1181,0.4168],"flexores":[0.7875,0.384],"recto_femoral":[0.6903,0.5405],"vasto_externo":[0.3514,0.5417],"vasto_interno":[0.6181,0.624],"costureiro":[0.3514,0.4502],"adutores":[0.5583,0.5108],"biceps_femoral":[0.4667,0.5028],"tibial":[0.3222,0.757],"ext_dedos_pe":[0.2847,0.7631],"peroneais":[0.2722,0.7248],"gemeo_ext":[0.2847,0.692],"gemeo_int":[0.5944,0.7396],"solhar":[0.6319,0.8077]},"costas":{"obliquo":[0.6625,0.3995],"trap_sup":[0.5389,0.1534],"trap_med":[0.4389,0.1979],"trap_inf":[0.4514,0.2387],"infra":[0.6236,0.2307],"redondo_menor":[0.6819,0.24],"redondo_maior":[0.6806,0.2591],"dorsal":[0.6069,0.3185],"lombar":[0.4431,0.4045],"gluteo_medio":[0.6319,0.4348],"gluteo_max":[0.5653,0.4712],"delt_lat":[0.8361,0.2189],"delt_post":[0.7514,0.2059],"braquial":[0.8583,0.3228],"triceps_lat":[0.8222,0.2529],"triceps_longo":[0.7444,0.2616],"triceps_medial":[0.2319,0.3222],"ext_radiais":[0.8764,0.3531],"ext_dedos":[0.8611,0.3636],"ext_cubital":[0.8458,0.3828],"anconeo":[0.8264,0.3494],"flexores":[0.1986,0.3976],"tfl":[0.6847,0.4657],"vasto_externo":[0.7083,0.5257],"costureiro":[0.4333,0.6586],"adutores":[0.4625,0.5207],"biceps_femoral":[0.6486,0.5714],"biceps_fem_curta":[0.6736,0.6246],"semitendinoso":[0.5903,0.5306],"semimembranoso":[0.4181,0.5912],"peroneais":[0.7458,0.7551],"gemeo_ext":[0.6875,0.7322],"gemeo_int":[0.3778,0.7452],"solhar":[0.7069,0.8207]}}};
+  var MAPA_ALVO = { hoje: 4, semana: 10, mes: 40 };
+  var MAPA_RGB = [null, [107, 84, 48], [160, 128, 62], [221, 178, 98], [255, 230, 166]];
+  var MAPA_FOGO = [255, 122, 40];
+  var MAPA_NIVEL = ['', 'pouco', 'médio', 'bom', 'muito'];
+  var MAPA_PRINC = ['peito_sup', 'peito_med', 'delt_ant', 'delt_lat', 'delt_post', 'biceps_longo', 'triceps_lat', 'triceps_longo', 'dorsal', 'trap_med', 'lombar',
+    'gluteo_max', 'gluteo_medio', 'vasto_externo', 'recto_femoral', 'biceps_femoral', 'gemeo_int', 'abd2', 'obliquo'];
+  var MAPA_IMG = null, MAPA_A_CARREGAR = null, MAPA_UI = null, MAPA_MINI = '';
+  function mapaEtiq() { try { return localStorage.getItem('app:mapaEtiq') === '1'; } catch (e) { return false; } }
+  function mapaGuardaEtiq(v) { try { localStorage.setItem('app:mapaEtiq', v ? '1' : '0'); } catch (e) {} }
+  function mapaCarregar() {
+    if (MAPA_IMG) return Promise.resolve(MAPA_IMG);
+    if (MAPA_A_CARREGAR) return MAPA_A_CARREGAR;
+    MAPA_A_CARREGAR = Promise.all(['frente', 'costas'].map(function (l) {
+      return new Promise(function (ok, mal) {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+            var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+            ok(mapaPrep(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height));
+          } catch (e) { mal(e); }
+        };
+        im.onerror = function () { mal(new Error('sem imagem')); };
+        im.src = 'mapa_' + l + '.webp';
+      });
+    })).then(function (r) { MAPA_IMG = { frente: r[0], costas: r[1] }; return MAPA_IMG; }, function (e) { MAPA_A_CARREGAR = null; throw e; });
+    return MAPA_A_CARREGAR;
+  }
+  function mapaPrep(d, w, h) {
+    var n = w * h, lum = new Uint8Array(n), id = new Uint8Array(n), mk = new Uint8Array(n), y0 = new Int16Array(256), y1 = new Int16Array(256);
+    for (var q = 0; q < 256; q++) { y0[q] = 32767; y1[q] = -1; }
+    for (var i = 0, p = 0; i < n; i++, p += 4) {
+      lum[i] = d[p]; id[i] = d[p + 1]; mk[i] = d[p + 2];
+      var v = d[p + 1]; if (v) { var y = (i / w) | 0; if (y < y0[v]) y0[v] = y; if (y > y1[v]) y1[v] = y; }
+    }
+    return { w: w, h: h, lum: lum, id: id, mk: mk, y0: y0, y1: y1 };
+  }
+  function mapaParte(v) { var i = (v >> 1) - 1; return i >= 0 && i < MAPA_D.partes.length ? MAPA_D.partes[i] : null; }
+  // sessões do período: as da folha (resumo) e a do ecrã do Treino, que é a mais recente
+  function mapaSessoes(modo) {
+    var hoje = EST && EST.dia, todas = RES && RES.treino ? RES.treino.sessoes : [];
+    if (!hoje) return [];
+    var ini = modo === 'hoje' ? hoje : modo === 'semana' ? hoje - dowS(hoje) : hoje - 29;
+    var lista = todas.filter(function (x) { return x.s >= ini && x.s <= hoje; }).map(function (x) { return { t: x.t, k: x.k, ex: x.ex }; });
+    var T = EST_T;
+    if (T && T.exercicios && T.exercicios.length) {
+      var ex = {}, alguma = false;
+      T.exercicios.forEach(function (e) {
+        if (!e.codigo) return;
+        var se = e.series.map(function (s, j) { var v = serieDe(e, j); return [numV(v.reps), numV(v.kg)]; });
+        if (se.some(function (q) { return q[0] !== null || q[1] !== null; })) { ex[e.codigo] = se; alguma = true; }
+      });
+      var ja = todas.filter(function (x) { return x.t === T.treino && x.k === T.sessao; })[0];
+      if (alguma && (!ja || ja.s === hoje)) {
+        lista = lista.filter(function (x) { return !(x.t === T.treino && x.k === T.sessao); });
+        lista.push({ t: T.treino, k: T.sessao, ex: ex });
+      }
+    }
+    return lista;
+  }
+  function mapaVolume(lista, so) {
+    var v = {}, de = {};
+    lista.forEach(function (x) {
+      Object.keys(x.ex || {}).forEach(function (c) {
+        var m = MAPA_EX[c]; if (!m || (so && so.indexOf(c) < 0)) return;
+        var n = x.ex[c].filter(function (q) { return q && (q[0] !== null || q[1] !== null); }).length; if (!n) return;
+        Object.keys(m).forEach(function (p) { var a = n * m[p]; if (!a) return; v[p] = (v[p] || 0) + a; de[p] = de[p] || {}; de[p][c] = (de[p][c] || 0) + a; });
+      });
+    });
+    return { v: v, de: de };
+  }
+  function mapaNivel(v, alvo) { if (!v) return 0; var r = v / alvo; return r < 0.4 ? 1 : r < 0.7 ? 2 : r < 0.9 ? 3 : 4; }
+  function mapaNiveis(V, alvo) { var o = {}; MAPA_D.partes.forEach(function (p, i) { o[i] = mapaNivel(V.v[p], alvo); }); return o; }
+  function mapaFmt(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+  function mapaNomeEx(c) {
+    var n = RES && RES.treino && RES.treino.nomes ? RES.treino.nomes[c] : null;
+    if (!n && EST_T && EST_T.exercicios) EST_T.exercicios.forEach(function (e) { if (e.codigo === c) n = nomeSemCodigo(e); });
+    return n || c;
+  }
+  // pinta um lado do boneco num canvas (tamanho das imagens); niv: índice da parte -> 0..4
+  function mapaPintar(cv, lado, niv) {
+    var L = MAPA_IMG[lado], w = L.w, h = L.h, n = w * h;
+    if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h;
+    var lv = new Uint8Array(256), algum = false;
+    for (var v = 2; v < 256; v++) { var pi = (v >> 1) - 1; lv[v] = pi < MAPA_D.partes.length ? (niv[pi] || 0) : 0; if (lv[v]) algum = true; }
+    var corpo = document.createElement('canvas'); corpo.width = w; corpo.height = h;
+    var cx = corpo.getContext('2d'), img = cx.createImageData(w, h), o = img.data;
+    var gw = Math.ceil(w / 4), gh = Math.ceil(h / 4), gl = document.createElement('canvas'); gl.width = gw; gl.height = gh;
+    var gx = gl.getContext('2d'), gimg = gx.createImageData(gw, gh), go = gimg.data;
+    var esc = algum ? 0.62 : 1;
+    for (var i = 0, p = 0; i < n; i++, p += 4) {
+      var a = L.mk[i]; if (!a) continue;
+      var t = (L.lum[i] - 60) / 190; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var k = lv[L.id[i]], r, g, b;
+      if (!k) { r = (22 + 70 * t) * esc; g = (19 + 63 * t) * esc; b = (16 + 56 * t) * esc; }
+      else {
+        var C = MAPA_RGB[k], f1 = 0.55 + 0.6 * t;
+        r = C[0] * f1; g = C[1] * f1; b = C[2] * f1;
+        if (k === 4) {                                  // muito: o fogo do calendário sobe da base de cada parte
+          var id = L.id[i], y = (i / w) | 0, hh = L.y1[id] - L.y0[id] || 1, u = (y - L.y0[id]) / hh, m = Math.pow(u < 0 ? 0 : u > 1 ? 1 : u, 1.6) * 0.8;
+          r = r * (1 - m) + MAPA_FOGO[0] * f1 * m; g = g * (1 - m) + MAPA_FOGO[1] * f1 * m; b = b * (1 - m) + MAPA_FOGO[2] * f1 * m;
+        }
+        var gi = ((((i / w) | 0) >> 2) * gw + ((i % w) >> 2)) * 4; go[gi] = 213; go[gi + 1] = 156; go[gi + 2] = 58; go[gi + 3] = 255;
+      }
+      o[p] = r > 255 ? 255 : r; o[p + 1] = g > 255 ? 255 : g; o[p + 2] = b > 255 ? 255 : b; o[p + 3] = a;
+    }
+    cx.putImageData(img, 0, 0);
+    var x = cv.getContext('2d'); x.clearRect(0, 0, w, h);
+    if (algum) {
+      gx.putImageData(gimg, 0, 0);
+      try { x.filter = 'blur(' + Math.round(w / 30) + 'px)'; } catch (e) {}
+      x.globalAlpha = 0.55; x.drawImage(gl, 0, 0, w, h); x.globalAlpha = 1;
+      try { x.filter = 'none'; } catch (e) {}
+    }
+    x.drawImage(corpo, 0, 0);
+  }
+  function mapaResumo(modo) { var V = mapaVolume(mapaSessoes(modo)); return { V: V, n: Object.keys(V.v).length }; }
+  // ---------- cartão no Início ----------
+  function desenharCartaoMusculos() {
+    var box = $('iniMusculos'); if (!box) return;
+    var R = mapaResumo('semana'), V = R.V, top = null, esq = null;
+    Object.keys(V.v).forEach(function (p) { if (!top || V.v[p] > V.v[top]) top = p; });
+    MAPA_PRINC.forEach(function (p) { if (!esq || (V.v[p] || 0) < (V.v[esq] || 0)) esq = p; });
+    var chave = JSON.stringify(V.v) + (MAPA_IMG ? 1 : 0);
+    if (box.dataset.k === chave) return;
+    box.dataset.k = chave; limpar(box);
+    var cf = el('canvas', { 'aria-hidden': 'true' }), cc = el('canvas', { 'aria-hidden': 'true' });
+    box.appendChild(el('div', { classe: 'ini-mus-b' }, [cf, cc]));
+    var linha = function (a, b, cl) { return el('div', null, [el('span', { texto: a }), el('b', { classe: cl || '', texto: b })]); };
+    box.appendChild(el('div', { classe: 'ini-mus-l' }, [
+      linha('Mais treinado', top ? MAPA_D.nomes[top] : '–', 'ouro2'), linha('Esquecido', esq ? MAPA_D.nomes[esq] : '–', 'mal'),
+      linha('Partes treinadas', R.n + ' de ' + MAPA_D.partes.length), el('div', { classe: 'ini-mus-ir', texto: 'Abrir mapa ›' })]));
+    var pinta = function () {
+      if (!document.body.contains(cf)) return;
+      var niv = mapaNiveis(V, MAPA_ALVO.semana);
+      [[cf, 'frente'], [cc, 'costas']].forEach(function (q) {
+        var big = document.createElement('canvas'); mapaPintar(big, q[1], niv);
+        q[0].width = 186; q[0].height = Math.round(186 * big.height / big.width); q[0].getContext('2d').drawImage(big, 0, 0, q[0].width, q[0].height);
+      });
+    };
+    if (MAPA_IMG) pinta(); else mapaCarregar().then(function () { box.dataset.k = ''; desenharCartaoMusculos(); }, function () {});
+  }
+  // ---------- ecrã do mapa ----------
+  function abrirMapa(modo, opc) {
+    fecharMapa();
+    opc = opc || {};
+    var U = MAPA_UI = { modo: modo || 'semana', lado: 'frente', etiq: mapaEtiq(), s: 1, tx: 0, ty: 0, so: null, cvs: {} };
+    var sub = el('div', { classe: 'eyebrow' });
+    var bF = el('button', { texto: 'Frente', onclick: function () { U.lado = 'frente'; mapaDesenhar(); } });
+    var bC = el('button', { texto: 'Costas', onclick: function () { U.lado = 'costas'; mapaDesenhar(); } });
+    var seg = {};
+    ['hoje', 'semana', 'mes'].forEach(function (m) { seg[m] = el('button', { texto: m === 'hoje' ? 'Hoje' : m === 'semana' ? 'Semana' : 'Mês', onclick: function () { pararAnim(); U.so = null; U.modo = m; mapaZoom(1, 0, 0); mapaDesenhar(); } }); });
+    var palco = el('div', { classe: 'mapa-palco' }), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mapa-svg');
+    var tog = el('button', { classe: 'mapa-tog', type: 'button', 'aria-label': 'Etiquetas', onclick: function () { U.etiq = !U.etiq; mapaGuardaEtiq(U.etiq); mapaDesenhar(); vibrar(); } },
+      [el('span', { texto: '🏷 Etiquetas' }), el('span', { classe: 'mapa-sw' }, [el('i')])]);
+    var ets = el('div'), aviso = el('div', { classe: 'mapa-aviso', texto: 'A preparar o boneco…' });
+    var jan = el('div', { classe: 'mapa-jan' }, [palco, svg, ets, tog, aviso]);
+    var pe = el('div', { classe: 'cartao mapa-pe' });
+    var raiz = el('div', { classe: 'mapa-m', role: 'dialog', 'aria-label': 'Mapa muscular' }, [
+      el('div', { classe: 'mapa-cab' }, [el('button', { classe: 'mapa-volta', 'aria-label': 'Voltar', texto: '‹', onclick: fecharMapa }), el('div', null, [sub, el('h2', { texto: 'Mapa muscular' })])]),
+      el('div', { classe: 'mapa-ctl' }, [bF, bC, el('div', { classe: 'mapa-seg' }, [seg.hoje, seg.semana, seg.mes])]), jan, pe]);
+    document.body.appendChild(raiz);
+    U.el = { raiz: raiz, sub: sub, bF: bF, bC: bC, seg: seg, palco: palco, svg: svg, tog: tog, ets: ets, jan: jan, pe: pe, aviso: aviso };
+    mapaToque(U);
+    var pararAnim = function () { if (U.anim) { clearInterval(U.anim); U.anim = 0; } };
+    U.pararAnim = pararAnim;
+    mapaCarregar().then(function () {
+      if (MAPA_UI !== U) return;
+      aviso.style.display = 'none';
+      if (opc.animar && U.modo === 'hoje') mapaAnimarHoje(U); else mapaDesenhar();
+    }, function () { aviso.textContent = 'Não consegui carregar o boneco. Verifica a ligação e abre outra vez.'; mapaDesenhar(true); });
+    mapaDesenhar(true);
+  }
+  function fecharMapa() {
+    if (MAPA_UI && MAPA_UI.anim) clearInterval(MAPA_UI.anim);
+    document.querySelectorAll('.mapa-m').forEach(function (e) { e.remove(); });
+    MAPA_UI = null;
+  }
+  function mapaAnimarHoje(U) {
+    var T = EST_T, cods = [];
+    if (T && T.exercicios) T.exercicios.forEach(function (e) { if (e.codigo && MAPA_EX[e.codigo] && e.series.some(function (s, j) { var v = serieDe(e, j); return numV(v.reps) !== null || numV(v.kg) !== null; })) cods.push(e.codigo); });
+    if (!cods.length) { mapaDesenhar(); return; }
+    var k = 0; U.so = []; U.tick = 'A acender o que trabalhaste…'; mapaDesenhar();
+    U.anim = setInterval(function () {
+      if (MAPA_UI !== U) { clearInterval(U.anim); return; }
+      if (k >= cods.length) { clearInterval(U.anim); U.anim = 0; U.so = null; U.tick = null; mapaDesenhar(); return; }
+      U.so.push(cods[k]); U.tick = '✓ ' + cods[k] + ' · ' + mapaNomeEx(cods[k]); k++; mapaDesenhar();
+    }, 600);
+  }
+  function mapaDesenhar(semImg) {
+    var U = MAPA_UI; if (!U) return;
+    var E_ = U.el, modo = U.modo, alvo = MAPA_ALVO[modo], par = modo === 'hoje';
+    E_.sub.textContent = modo === 'hoje' ? 'Hoje' + (EST_T ? ' · Treino ' + EST_T.treino : '') : modo === 'semana' ? 'Esta semana' : 'Últimos 30 dias';
+    E_.bF.className = !par && U.lado === 'frente' ? 'on' : ''; E_.bC.className = !par && U.lado === 'costas' ? 'on' : '';
+    E_.bF.disabled = E_.bC.disabled = par;
+    Object.keys(E_.seg).forEach(function (m) { E_.seg[m].className = m === modo ? 'on' : ''; });
+    E_.tog.style.display = par ? 'none' : ''; E_.tog.className = 'mapa-tog' + (U.etiq ? ' on' : '');
+    var V = mapaVolume(mapaSessoes(modo), U.so); U.V = V;
+    // pé: legenda (ou o treino de hoje)
+    limpar(E_.pe);
+    var faixa = function (a, b) { return a === null ? 'menos de ' + mapaFmt(b) : b === null ? mapaFmt(a) + ' ou mais' : mapaFmt(a) + ' a ' + mapaFmt(b); };
+    var lim = [0.4 * alvo, 0.7 * alvo, 0.9 * alvo];
+    E_.pe.appendChild(el('div', { classe: 'mapa-leg' }, [1, 2, 3, 4].map(function (n) {
+      var i_ = el('i'); i_.style.background = 'rgb(' + MAPA_RGB[n].join(',') + ')';
+      return el('span', null, [i_, el('span', { texto: n === 1 ? faixa(null, lim[0]) : n === 4 ? faixa(lim[2], null) : faixa(lim[n - 2], lim[n - 1]) })]);
+    })));
+    var nP = Object.keys(V.v).length;
+    if (par && U.tick !== undefined && U.tick !== null) E_.pe.appendChild(el('div', { classe: 'mapa-tick', texto: U.tick }));
+    E_.pe.appendChild(el('div', { classe: 'mapa-pe-l' }, [el('span', { classe: 'suave', texto: 'Partes treinadas' }), el('b', { classe: 'ouro2', texto: nP + ' de ' + MAPA_D.partes.length })]));
+    if (semImg || !MAPA_IMG) return;
+    // boneco(s)
+    var jw = E_.jan.clientWidth, jh = E_.jan.clientHeight, ar = MAPA_IMG.frente.w / MAPA_IMG.frente.h, niv = mapaNiveis(V, alvo);
+    var lados = par ? ['frente', 'costas'] : [U.lado];
+    limpar(E_.palco); U.cvs = {};
+    var hh = jh - 16, ww = hh * ar;
+    if (par && ww * 2 + 24 > jw) { ww = (jw - 24) / 2; hh = ww / ar; }
+    lados.forEach(function (l, j) {
+      var cv = document.createElement('canvas'); mapaPintar(cv, l, niv);
+      var x0 = par ? (jw - (ww * 2 + 8)) / 2 + j * (ww + 8) : (jw - ww) / 2;
+      cv.style.left = x0 + 'px'; cv.style.top = (jh - hh) / 2 + 'px'; cv.style.width = ww + 'px'; cv.style.height = hh + 'px';
+      E_.palco.appendChild(cv); U.cvs[l] = cv;
+    });
+    mapaEtiquetas();
+  }
+  function mapaZoom(s, tx, ty) {
+    var U = MAPA_UI; if (!U) return;
+    U.s = s; U.tx = s <= 1.001 ? 0 : tx; U.ty = s <= 1.001 ? 0 : ty;
+    U.el.palco.style.transform = 'translate(' + U.tx + 'px,' + U.ty + 'px) scale(' + U.s + ')';
+    mapaEtiquetas();
+  }
+  function mapaEtiquetas() {
+    var U = MAPA_UI; if (!U) return;
+    var E_ = U.el; limpar(E_.ets); E_.svg.innerHTML = '';
+    if (!U.etiq || U.modo === 'hoje' || !U.cvs[U.lado] || !U.V) return;
+    var cv = U.cvs[U.lado], jr = E_.jan.getBoundingClientRect(), cr = cv.getBoundingClientRect(), A = MAPA_D.ancoras[U.lado], alvo = MAPA_ALVO[U.modo];
+    var lista = Object.keys(U.V.v).filter(function (p) { return A[p]; }).sort(function (a, b) { return U.V.v[b] - U.V.v[a]; }).slice(0, 7);
+    var col = { E: [], D: [] };
+    lista.forEach(function (p) {
+      var ax = cr.left - jr.left + A[p][0] * cr.width, ay = cr.top - jr.top + A[p][1] * cr.height;
+      if (ax < 0 || ax > jr.width || ay < 0 || ay > jr.height) return;
+      col[A[p][0] < 0.5 ? 'E' : 'D'].push({ p: p, ax: ax, ay: ay });
+    });
+    var svg = '';
+    ['E', 'D'].forEach(function (lado) {
+      var L = col[lado].sort(function (a, b) { return a.ay - b.ay; }), y = lado === 'D' ? 52 : 10;
+      L.forEach(function (q) {
+        var n = mapaNivel(U.V.v[q.p], alvo), e = el('div', { classe: 'mapa-et n' + n, texto: MAPA_D.nomes[q.p] + ' · ' + mapaFmt(U.V.v[q.p]) });
+        E_.ets.appendChild(e);
+        var w = e.offsetWidth, h = e.offsetHeight, by = Math.max(y, Math.min(q.ay - h / 2, jr.height - h - 8)); y = by + h + 8;
+        var bx = lado === 'E' ? 8 : jr.width - 8 - w; e.style.left = bx + 'px'; e.style.top = by + 'px';
+        var c = ['#8C744A', '#8C744A', '#A0803E', '#DDB262', '#FFB347'][n], ex = lado === 'E' ? bx + w : bx;
+        svg += '<line x1="' + q.ax.toFixed(1) + '" y1="' + q.ay.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + (by + h / 2).toFixed(1) + '" stroke="' + c + '" stroke-width="1.5"/><circle cx="' + q.ax.toFixed(1) + '" cy="' + q.ay.toFixed(1) + '" r="3.5" fill="' + c + '"/>';
+      });
+    });
+    E_.svg.innerHTML = svg;
+  }
+  // toque: tocar numa parte abre o detalhe; dois dedos aproximam; um dedo arrasta quando aproximado
+  function mapaToque(U) {
+    var jan = U.el.jan, P = {}, g = null;
+    var pts = function () { return Object.keys(P).map(function (k) { return P[k]; }); };
+    jan.addEventListener('pointerdown', function (e) {
+      if (e.target.closest && e.target.closest('.mapa-tog')) return;
+      P[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: Date.now() };
+      try { jan.setPointerCapture(e.pointerId); } catch (er) {}
+      var q = pts();
+      if (q.length === 2) { var d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y) || 1; g = { d: d, s: U.s, tx: U.tx, ty: U.ty, mx: (q[0].x + q[1].x) / 2, my: (q[0].y + q[1].y) / 2, duplo: true }; }
+      else g = { s: U.s, tx: U.tx, ty: U.ty, mx: e.clientX, my: e.clientY };
+    });
+    jan.addEventListener('pointermove', function (e) {
+      var p = P[e.pointerId]; if (!p || U.modo === 'hoje') { if (p) { p.x = e.clientX; p.y = e.clientY; } return; }
+      p.x = e.clientX; p.y = e.clientY; var q = pts(), jr = jan.getBoundingClientRect();
+      if (q.length === 2 && g && g.duplo) {
+        var d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), s = Math.max(1, Math.min(3, g.s * d / g.d));
+        var mx = (q[0].x + q[1].x) / 2 - jr.left, my = (q[0].y + q[1].y) / 2 - jr.top, m0x = g.mx - jr.left, m0y = g.my - jr.top;
+        var px = (m0x - g.tx) / g.s, py = (m0y - g.ty) / g.s;
+        mapaZoom(s, mx - px * s, my - py * s);
+      } else if (q.length === 1 && g && !g.duplo && U.s > 1) mapaZoom(U.s, g.tx + e.clientX - g.mx, g.ty + e.clientY - g.my);
+    });
+    var fim = function (e) {
+      var p = P[e.pointerId]; delete P[e.pointerId];
+      if (!p) return;
+      var parado = Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 9 && Date.now() - p.t0 < 450;
+      if (parado && !Object.keys(P).length && !(g && g.duplo)) mapaTocar(e.clientX, e.clientY);
+      if (!Object.keys(P).length) g = null;
+    };
+    jan.addEventListener('pointerup', fim); jan.addEventListener('pointercancel', function (e) { delete P[e.pointerId]; g = null; });
+  }
+  function mapaTocar(x, y) {
+    var U = MAPA_UI; if (!U || !MAPA_IMG) return;
+    Object.keys(U.cvs).forEach(function (l) {
+      var cv = U.cvs[l], r = cv.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+      var L = MAPA_IMG[l], ix = Math.floor((x - r.left) / r.width * L.w), iy = Math.floor((y - r.top) / r.height * L.h), best = null;
+      for (var dy = -6; dy <= 6 && !best; dy += 3) for (var dx = -6; dx <= 6 && !best; dx += 3) {          // perdoa toques um pouco ao lado
+        var xx = ix + dx, yy = iy + dy; if (xx < 0 || yy < 0 || xx >= L.w || yy >= L.h) continue;
+        var p = mapaParte(L.id[yy * L.w + xx]); if (p) best = p;
+      }
+      if (best) mapaFolha(best);
+    });
+  }
+  function mapaFolha(p) {
+    var U = MAPA_UI; if (!U) return;
+    U.el.raiz.querySelectorAll('.mapa-fundo,.mapa-folha').forEach(function (e) { e.remove(); });
+    var V = U.so ? mapaVolume(mapaSessoes(U.modo)) : U.V, tot = V.v[p] || 0, alvo = MAPA_ALVO[U.modo], n = mapaNivel(tot, alvo);
+    var quando = U.modo === 'hoje' ? 'hoje' : U.modo === 'semana' ? 'esta semana' : 'nos últimos 30 dias';
+    var fecha = function () { U.el.raiz.querySelectorAll('.mapa-fundo,.mapa-folha').forEach(function (e) { e.remove(); }); };
+    var corpo = [el('div', { classe: 'pega' }), el('div', { classe: 'eyebrow', texto: quando.charAt(0).toUpperCase() + quando.slice(1) }), el('h3', { texto: MAPA_D.nomes[p] })];
+    if (tot) {
+      var de = V.de[p] || {}, cods = Object.keys(de).sort(function (a, b) { return de[b] - de[a]; }), mx = de[cods[0]] || 1;
+      corpo.push(el('div', { classe: 'mapa-tot' }, [el('b', { texto: mapaFmt(tot) }), el('span', { classe: 'suave t13', texto: 'séries efetivas · ' + Math.round(100 * tot / alvo) + '% do objetivo (' + alvo + ')' }), el('span', { classe: 'mapa-chip', texto: MAPA_NIVEL[n] })]));
+      corpo.push(el('div', { classe: 'suave t12', texto: 'De onde vêm (séries × peso do exercício)' }));
+      cods.forEach(function (c) {
+        var bar = el('i'); bar.style.width = Math.round(100 * de[c] / mx) + '%';
+        corpo.push(el('div', { classe: 'mapa-fl' }, [el('b', { classe: 'ouro2', texto: c }), el('span', { texto: mapaNomeEx(c) }), el('b', { texto: mapaFmt(de[c]) }), el('div', { classe: 'bar' }, [bar])]));
+      });
+    } else {
+      var trab = Object.keys(MAPA_EX).filter(function (c) { return (MAPA_EX[c][p] || 0) >= 0.5; }).sort(function (a, b) { return MAPA_EX[b][p] - MAPA_EX[a][p]; });
+      corpo.push(el('p', { classe: 'suave t14', texto: 'Ainda não treinaste esta parte ' + quando + '.' }));
+      if (trab.length) {
+        corpo.push(el('div', { classe: 'suave t12', texto: 'Exercícios do teu plano que a trabalham' }));
+        trab.slice(0, 6).forEach(function (c) { corpo.push(el('div', { classe: 'mapa-fl' }, [el('b', { classe: 'ouro2', texto: c }), el('span', { texto: mapaNomeEx(c) }), el('b', { texto: MAPA_EX[c][p] >= 1 ? 'principal' : 'secundário' })])); });
+      } else corpo.push(el('p', { classe: 'suave t14', texto: 'Nenhum exercício do teu plano trabalha esta parte.' }));
+    }
+    U.el.raiz.appendChild(el('div', { classe: 'mapa-fundo', onclick: fecha }));
+    U.el.raiz.appendChild(el('div', { classe: 'mapa-folha', role: 'dialog', 'aria-label': MAPA_D.nomes[p] }, corpo));
+    vibrar();
+  }
+  window.addEventListener('resize', function () { if (MAPA_UI && MAPA_IMG) { mapaZoom(1, 0, 0); mapaDesenhar(); } });
+
   var DSEM = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
   function saudacao() { var h = new Date().getHours(); return (h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite') + ', Alexandre'; }
   function dowS(s) { return ((s - 2) % 7 + 7) % 7; }                 // 0 = segunda
@@ -1264,6 +1653,7 @@ var INICIAL = null;
     mo.appendChild(mosaico('Último treino', C.ultimo ? '+' + C.ultimo.sobe : '–', C.ultimo ? (C.ultimo.sobe === 1 ? 'carga a subir' : 'cargas a subir') + ' · ' + C.ultimo.t + ', ' + dataS(C.ultimo.s) : C.temRes ? 'ainda sem treinos' : 'a carregar…'));
     // a tua semana (cartões a deslizar)
     desenharCarrossel(C);
+    desenharCartaoMusculos();
     // sequência (calendário de 4 semanas)
     $('iniSeqTit').textContent = 'Sequência · ' + C.seq + (C.seq === 1 ? ' dia' : ' dias') + ' 🔥';
     var cal = $('iniCalendario'); limpar(cal);
@@ -1977,7 +2367,8 @@ var INICIAL = null;
       subiu.length ? el('div', { classe: 'cartao fim-lista' }, [el('div', { classe: 'suave t12', texto: 'O que subiu (vs sessão ' + ant.k + ')' })].concat(subiu.slice(0, 6).map(function (x) {
         return el('div', { classe: 'fim-l' }, [el('span', { texto: x[0] }), el('span', { classe: 'ok b', texto: x[1] })]); }))) :
         el('div', { classe: 'cartao suave t14', texto: ant ? 'Hoje mantiveste as cargas da sessão ' + ant.k + '. Na próxima, tenta subir uma.' : 'Primeira vez deste treino: na próxima já vês o que subiu.' }),
-      el('button', { classe: 'bt-principal fim-bt', texto: 'Fechar', onclick: function () { fecharFimTreino(); } })]);
+      el('button', { classe: 'bt-principal fim-mus', texto: '💪 Ver músculos trabalhados', onclick: function () { fecharFimTreino(); abrirMapa('hoje', { animar: true }); } }),
+      el('button', { classe: 'bt-contorno fim-bt', texto: 'Fechar', onclick: function () { fecharFimTreino(); } })]);
     document.body.appendChild(fim);
     vibrar([40, 60, 40]);
   }
@@ -2522,6 +2913,8 @@ var INICIAL = null;
   });
   $('btIrMarcar').addEventListener('click', function () { irPara('marcar'); });
   $('btIrTreino').addEventListener('click', function () { irPara('treino'); });
+  $('iniMusculos').addEventListener('click', function () { abrirMapa('semana'); });
+  $('iniMusculos').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirMapa('semana'); } });
   Array.prototype.forEach.call(document.querySelectorAll('#subEx button'), function (b) {
     b.addEventListener('click', function () { escolherSub(b.getAttribute('data-t')); });
   });
@@ -2569,7 +2962,8 @@ var INICIAL = null;
   if (INICIAL && INICIAL.folha) FOLHA_ID = INICIAL.folha;
   desenhar();
   if (!EST) atualizar(true);
-  window.__app = { estado: function () { return EST; }, treino: function () { return EST_T; }, resumo: function () { var c = contasInicio(); delete c.razao; delete c.cumpre; return c; }, temResumo: function () { return !!RES; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
+
+  window.__app = { mapa: { abrir: function (m, o) { abrirMapa(m, o); }, volume: function (m) { return mapaVolume(mapaSessoes(m)); }, ui: function () { return MAPA_UI; }, img: function () { return !!MAPA_IMG; } }, estado: function () { return EST; }, treino: function () { return EST_T; }, resumo: function () { var c = contasInicio(); delete c.razao; delete c.cumpre; return c; }, temResumo: function () { return !!RES; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
     exercicios: function () { return { sub: SUB, ex: EX, zoom: ZOOM ? ZOOM.i : -1 }; } };   // para os testes
 })();
 </script>
