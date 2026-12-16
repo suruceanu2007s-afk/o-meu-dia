@@ -252,6 +252,20 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .bt-salto:disabled { opacity: .45; }
 .ex-grelha { display: grid; grid-template-columns: 42px repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; align-items: center; }
 .g-cab { font-size: 12px; font-weight: 650; color: var(--suave); text-align: center; }
+/* pirâmide: o papel de cada série (máximo, máximo, recuo) por baixo do "1ª série" */
+.g-cab .g-papel { display: block; font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--verde); margin-top: 1px; }
+.g-cab .g-papel.recuo { color: #b9822a; }
+.ex-forma { border: none; background: none; color: var(--verde); font-weight: 700; font-size: 14px; height: 40px; padding: 0 2px; margin-top: 4px;
+  display: inline-flex; align-items: center; gap: 6px; }
+.ex-forma.espera { animation: piscar 1s ease-in-out infinite; }
+.ex-forma:disabled { opacity: .45; }
+/* sugestão de semana leve */
+.sug-leve { border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid rgba(214, 168, 76, .45); background: rgba(214, 168, 76, .10); }
+.sug-leve b { display: block; font-size: 15px; margin-bottom: 4px; }
+.sug-leve p { margin: 0 0 10px; font-size: 14px; line-height: 1.4; }
+.sug-leve .bts { display: flex; gap: 8px; flex-wrap: wrap; }
+.sug-leve button { height: 44px; border-radius: 12px; padding: 0 14px; font-weight: 700; font-size: 14px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); }
+.sug-leve button.pri { background: var(--verde); border-color: var(--verde); color: #fff; }
 .g-rot { font-size: 12px; color: var(--suave); line-height: 1.15; }
 .g-val { font-size: 13px; text-align: center; white-space: pre-line; line-height: 1.2; overflow-wrap: anywhere; }
 .g-meta { font-weight: 750; }
@@ -2070,6 +2084,7 @@ var INICIAL = null;
     $('tNota').textContent = T.nota || '';
     $('tNota').hidden = !T.nota;
     avisosTreino(av, T);
+    var sl = cartaoSugLeve(T); if (sl) av.appendChild(sl);
     desenharOpcoesT();
     // os exercícios (como os blocos do "Hoje")
     limpar(lista);
@@ -2132,7 +2147,11 @@ var INICIAL = null;
     ]));
     var g = el('div', { classe: 'ex-grelha' });
     g.appendChild(el('span'));
-    ex.series.forEach(function (s, k) { g.appendChild(el('span', { classe: 'g-cab', texto: s.cab || (k + 1) + 'ª série' })); });
+    var pap = papeisSeries(ex);
+    ex.series.forEach(function (s, k) {
+      g.appendChild(el('span', { classe: 'g-cab' }, [document.createTextNode(s.cab || (k + 1) + 'ª série'),
+        pap[k] ? el('small', { classe: 'g-papel' + (pap[k] === 'recuo' ? ' recuo' : ''), texto: pap[k] }) : null]));
+    });
     // Última vez, Meta de hoje e O que mudar (uma linha sem nada, só "–", não aparece)
     [['Última vez', 'ultima', 'g-ultima'], ['Meta de hoje', 'meta', 'g-meta'], ['O que mudar', 'mudar', 'g-mudar']].forEach(function (r) {
       if (!ex.series.some(function (s) { return s[r[1]] && s[r[1]] !== '–'; })) return;
@@ -2158,6 +2177,12 @@ var INICIAL = null;
     }
     if (ex.codigo && !nota) acoes.push(el('button', { classe: 'ex-notabt', type: 'button', 'aria-label': ex.codigo + ': escrever uma nota da máquina', onclick: function () { abrirNota(ex.b); } },
       [document.createTextNode('📝 Nota da máquina')]));
+    if (ex.codigo && EST_T && EST_T.formas) {
+      var fm = formaDe(ex), pir = fm === 'Pirâmide';
+      acoes.push(el('button', { classe: 'ex-forma' + (OTIM['tm' + ex.codigo] ? ' espera' : ''), type: 'button', disabled: A_MUDAR_T,
+        'aria-label': ex.codigo + ': séries ' + (pir ? 'em pirâmide (máximo, máximo, recuo)' : 'retas (o mesmo peso)') + '. Toca para mudar para ' + (pir ? 'retas' : 'pirâmide'),
+        onclick: function () { mudarForma(ex.b); } }, [document.createTextNode(pir ? '🔺 Pirâmide' : '▤ Séries retas')]));
+    }
     if (acoes.length) card.appendChild(el('div', { classe: 'ex-acoes' }, acoes));
     return card;
   }
@@ -2349,6 +2374,72 @@ var INICIAL = null;
     enfileirar(pedidoT('passo', { codigo: cod, valor: n }), 'tp' + cod, n, antes === null ? null : function () {
       enfileirar(pedidoT('passo', { codigo: cod, valor: antes }), 'tp' + cod, antes, null);
     });
+  }
+
+  // A forma das séries (folha Metas, coluna J): "Pirâmide" = máximo, máximo e um salto abaixo (recuo)
+  function formaDe(ex) {
+    var o = OTIM['tm' + ex.codigo];
+    if (o) return o.valor;
+    return ex.forma === 'Pirâmide' ? 'Pirâmide' : 'Retas';
+  }
+  function papeisSeries(ex) {
+    var n = ex.series.length;
+    if (!ex.codigo || !EST_T || !EST_T.formas || EST_T.leve || n < 2 || formaDe(ex) !== 'Pirâmide') return [];
+    return ex.series.map(function (s, k) { return k === n - 1 ? 'recuo' : 'máximo'; });
+  }
+  function mudarForma(b) {
+    var ex = exPorB(b); if (!ex || !EST_T || A_MUDAR_T || !ex.codigo || !EST_T.formas) return;
+    var cod = ex.codigo, antes = formaDe(ex), novo = antes === 'Pirâmide' ? 'Retas' : 'Pirâmide';
+    vibrar();
+    enfileirar(pedidoT('forma', { codigo: cod, valor: novo }), 'tm' + cod, novo, function () {
+      enfileirar(pedidoT('forma', { codigo: cod, valor: antes }), 'tm' + cod, antes, null);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  //  SEMANA LEVE: sugere (não decide) quando a força estimada não sobe há 2 sessões
+  //  em 3 ou mais exercícios deste treino. Força estimada (Brzycki): kg × 36 / (37 − reps).
+  // ------------------------------------------------------------------
+  function forcaEst(se) {
+    var m = null;
+    (se || []).forEach(function (x) {
+      if (typeof x[0] !== 'number' || typeof x[1] !== 'number' || x[0] <= 0 || x[1] <= 0) return;
+      var e = x[1] * 36 / (37 - Math.min(x[0], 30));
+      if (m === null || e > m) m = e;
+    });
+    return m;
+  }
+  function sugestaoLeve(T) {
+    if (!T || T.leve || !RES || !RES.treino) return null;
+    var ses = RES.treino.sessoes.filter(function (x) { return x.t === T.treino && x.k < T.sessao; });
+    // houve uma semana leve há pouco (em qualquer treino)? então não
+    var hoje = EST && EST.dia;
+    if (RES.treino.sessoes.some(function (x) { return x.leve && typeof hoje === 'number' && x.s >= hoje - 21; })) return null;
+    ses = ses.filter(function (x) { return !x.leve; }).sort(function (a, b) { return a.k - b.k; });
+    var parados = [];
+    T.exercicios.forEach(function (ex) {
+      if (!ex.codigo) return;
+      var v = ses.map(function (x) { return forcaEst(x.ex[ex.codigo]); }).filter(function (e) { return e !== null; }).slice(-3);
+      if (v.length < 3) return;
+      // não subiu duas vezes seguidas e, pelo menos uma vez, desceu
+      if (v[1] <= v[0] * 1.005 && v[2] <= v[1] * 1.005 && (v[1] < v[0] * 0.995 || v[2] < v[1] * 0.995)) parados.push(ex.codigo);
+    });
+    if (parados.length < 3) return null;
+    var chave = T.treino + ':' + T.sessao;
+    try { if (localStorage.getItem('app:leveDispensa') === chave) return null; } catch (e) {}
+    return { codigos: parados, chave: chave };
+  }
+  function cartaoSugLeve(T) {
+    var s = sugestaoLeve(T); if (!s) return null;
+    var lista = s.codigos.length > 4 ? s.codigos.slice(0, 4).join(', ') + ' e mais ' + (s.codigos.length - 4) : s.codigos.join(', ');
+    return el('div', { classe: 'sug-leve', role: 'status' }, [
+      el('b', { texto: '😮‍💨 Talvez seja altura de uma semana leve' }),
+      el('p', { texto: 'Em ' + s.codigos.length + ' exercícios (' + lista + ') a força não subiu nas últimas 2 sessões. Uma semana leve ajuda a recuperar: o mesmo peso, menos 1 série e paras com 3 a 4 reps de reserva.' }),
+      el('div', { classe: 'bts' }, [
+        el('button', { classe: 'pri', texto: 'Fazer semana leve', disabled: A_MUDAR_T, onclick: function () { leveT(true); } }),
+        el('button', { texto: 'Agora não', onclick: function () { try { localStorage.setItem('app:leveDispensa', s.chave); } catch (e) {} desenhar(); } })
+      ])
+    ]);
   }
 
   // ------------------------------------------------------------------
