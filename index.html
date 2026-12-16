@@ -299,6 +299,18 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .gx-foto.vazia { font-size: 12px; text-align: center; padding: 6px; line-height: 1.25; }
 .gx-foto.a-carregar { animation: piscar 1.2s ease-in-out infinite; }
 .gx-txt { flex: 1; min-width: 0; }
+.gx-mini { display: flex; gap: 2px; margin-top: 8px; }
+.gx-mini img { width: 46px; height: 103px; display: block; }
+.gx-mini img:not([src]) { visibility: hidden; }
+.gx-mini.g2 { align-items: center; gap: 12px; margin-top: 10px; padding: 8px 10px; border-radius: 14px; background: var(--fundo); border: 1px solid var(--linha); }
+.gx-mini-f { display: flex; gap: 0; flex: none; }
+.gx-mini.g2 .gx-mini-f img { width: 62px; height: 139px; }
+.gx-mini-leg { display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.3; min-width: 0; }
+.gx-mini-leg > div { display: grid; grid-template-columns: 12px 1fr; column-gap: 8px; }
+.gx-mini-leg i { width: 10px; height: 10px; border-radius: 3px; margin-top: 3px; grid-row: span 2; }
+.gx-mini-leg i.n4 { background: #FFE6A6; box-shadow: 0 0 8px rgba(255, 200, 100, .7); } .gx-mini-leg i.n2 { background: #A0803E; }
+.gx-mini-leg b { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.gx-mini-leg span { color: var(--texto); }
 .gx-cod { font-size: 12px; font-weight: 750; letter-spacing: .05em; color: var(--verde); text-transform: uppercase; }
 .gx-nome { font-size: 16px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; margin-top: 1px; }
 .gx-plano { font-size: 13px; color: var(--suave); margin-top: 6px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -3023,6 +3035,60 @@ var INICIAL = null;
   }
 
   var ROTULO_CLASSE = { 'Evita': 'evita', 'Deves sentir': 'sentir' };
+  // ---------- mini boneco de cada exercício: principal aceso, os que ajudam mais fracos ----------
+  var MINI_IMG = {};                   // código → [frente, costas] (imagens já desenhadas)
+  function nivelPeso(w) { return w >= 1 ? 4 : w >= 0.75 ? 3 : w >= 0.5 ? 2 : w > 0 ? 1 : 0; }
+  var MINI_ESTILO = 2;
+  var TEM_GL2 = null;
+  function temGL2() {
+    if (TEM_GL2 === null) { try { var c = document.createElement('canvas'), g = c.getContext('webgl2'); TEM_GL2 = !!g; if (g && g.getExtension('WEBGL_lose_context')) g.getExtension('WEBGL_lose_context').loseContext(); } catch (e) { TEM_GL2 = false; } }
+    return TEM_GL2;
+  }
+  function miniBoneco(cod, estilo) {
+    var m = MAPA_EX[cod]; if (!m || MAPA_SEM3D || !temGL2()) return null;
+    var cf = el('img', { alt: '' }), cc = el('img', { alt: '' });
+    var grupo = function (f) { var vistos = {}; return Object.keys(m).filter(function (p) { return f(m[p]); }).sort(function (a, b) { return m[b] - m[a]; })
+      .map(function (p) { return MAPA_D.nomes[p].replace(/ \(.*\)$/, ''); }).filter(function (n) { if (vistos[n]) return false; vistos[n] = 1; return true; }); };
+    var nomes = grupo(function (w) { return w >= 1; }), ajuda = grupo(function (w) { return w > 0 && w < 1; });
+    var caixa;
+    if (estilo === 2) {
+      var leg = el('div', { classe: 'gx-mini-leg' }, [
+        el('div', null, [el('i', { classe: 'n4' }), el('b', { texto: 'Principal' }), el('span', { texto: nomes.join(', ') })]),
+        ajuda.length ? el('div', null, [el('i', { classe: 'n2' }), el('b', { texto: 'Também trabalha' }), el('span', { texto: ajuda.join(', ') })]) : null]);
+      caixa = el('div', { classe: 'gx-mini g2', role: 'img', 'aria-label': 'Músculos: ' + nomes.join(', ') + (ajuda.length ? '; também: ' + ajuda.join(', ') : '') }, [el('div', { classe: 'gx-mini-f' }, [cf, cc]), leg]);
+    } else caixa = el('div', { classe: 'gx-mini', role: 'img', 'aria-label': 'Músculos: ' + nomes.join(', ') }, [cf, cc]);
+    var pinta = function () {
+      try {
+        if (!MINI_IMG[cod]) {
+          if (!MAPA_MINI_R) { var off = document.createElement('canvas'); MAPA_MINI_R = b3Criar(off, B3_DADOS, { foto: true, w: 186, h: 418 }); }
+          var r = MAPA_MINI_R, o = {};
+          Object.keys(m).forEach(function (p) { var i = MAPA_D.partes.indexOf(p), n = nivelPeso(m[p]); if (i >= 0 && n) { o[(i + 1) * 2] = n; o[(i + 1) * 2 + 1] = n; } });
+          r.niveis(o); r.S.pitch = 0.05;
+          MINI_IMG[cod] = [0, Math.PI].map(function (yaw) { r.S.yaw = yaw; r.desenhar(); return r.canvas.toDataURL('image/png'); });
+        }
+        cf.src = MINI_IMG[cod][0]; cc.src = MINI_IMG[cod][1];
+      } catch (e) { MAPA_SEM3D = true; caixa.remove(); }
+    };
+    // só desenha quando o cartão aparece no ecrã, um boneco de cada vez (não prende o telemóvel)
+    var pedir = function () { if (MINI_IMG[cod]) { pinta(); return; } MINI_FILA.push(pinta); correrMiniFila(); };
+    if ('IntersectionObserver' in window) {
+      var ob = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { ob.disconnect(); pedir(); } }, { rootMargin: '300px' });
+      setTimeout(function () { ob.observe(caixa); }, 0);
+    } else setTimeout(pedir, 0);
+    return caixa;
+  }
+  var MINI_FILA = [], MINI_A_CORRER = false;
+  function correrMiniFila() {
+    if (MINI_A_CORRER || !MINI_FILA.length) return;
+    MINI_A_CORRER = true;
+    var seguinte = function () {
+      var f = MINI_FILA.shift();
+      if (!f) { MINI_A_CORRER = false; return; }
+      var faz = function () { f(); setTimeout(seguinte, 30); };
+      if (B3_DADOS) faz(); else b3Carregar().then(faz, function () { MINI_FILA = []; MINI_A_CORRER = false; });
+    };
+    seguinte();
+  }
   function cartaoGuia(ex, fotos, saiu) {
     var E = EX[SUB], chave = SUB + '|' + ex.titulo, aberto = !!ABERTOS[chave];
     var src = E.im ? E.im[ex.titulo] : null;
@@ -3044,8 +3110,10 @@ var INICIAL = null;
     card.appendChild(el('div', { classe: 'gx-topo' }, [foto, el('div', { classe: 'gx-txt' }, [
       el('div', { classe: 'gx-cod', texto: saiu ? (ex.era ? 'Era o ' + ex.era : 'Saiu do plano') : (ex.codigo === 'Aq' ? 'Aquecimento' : ex.codigo) }),
       el('div', { classe: 'gx-nome', texto: ex.nome }),
-      plano ? el('div', { classe: 'gx-plano', texto: plano }) : null
+      plano ? el('div', { classe: 'gx-plano', texto: plano }) : null,
+      MINI_ESTILO === 1 && !saiu && ex.codigo ? miniBoneco(ex.codigo, 1) : null
     ])]));
+    if (MINI_ESTILO === 2 && !saiu && ex.codigo) { var mb = miniBoneco(ex.codigo, 2); if (mb) card.appendChild(mb); }
     if (campos.length) {
       var corpo = el('div', { classe: 'gx-campos', hidden: !aberto });
       if (!saiu && ex.codigo && ex.codigo !== 'Aq') corpo.appendChild(graficoExercicio(ex.codigo));
