@@ -217,6 +217,7 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .toast.ver { transform: none; opacity: 1; pointer-events: auto; }
 .toast.aviso { background: var(--ambar-claro); color: var(--ambar); }
 .toast.erro { background: var(--vermelho); color: #fff; }
+.toast.recorde { background: #3A2F17; color: var(--ouro2); border: 1px solid rgba(214,168,76,.45); }
 .toast-txt { flex: 1; min-width: 0; }
 .toast button { border: none; border-radius: 12px; height: 40px; padding: 0 12px; background: rgba(255,255,255,.18); color: inherit; font-weight: 700; flex: none; }
 .toast.aviso button { background: var(--cartao); }
@@ -715,6 +716,7 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
       <div class="ini-pills" id="iniOntem"></div>
       <h3 class="ini-h2">Hoje</h3>
       <div class="ini-mosaico" id="iniMosaico"></div>
+      <div id="iniFalhas" hidden></div>
       <h3 class="ini-h2">A tua semana</h3>
       <div class="ini-car-caixa"><div class="ini-carrossel" id="iniCarrossel"></div>
         <button type="button" class="ini-car-seta ant" id="iniCarAnt" aria-label="Cartão anterior">‹</button><button type="button" class="ini-car-seta seg" id="iniCarSeg" aria-label="Cartão seguinte">›</button></div>
@@ -1055,6 +1057,7 @@ var INICIAL = null;
 
   function atualizar(calado) {
     if (!calado && ABA === 'exercicios' && SUB) carregarEx(SUB, true);
+    if (SEM_REDE) { TENTATIVAS = 0; tentarReenvio(); return Promise.resolve(); }
     if (A_ENVIAR || FILA.length) return Promise.resolve();
     $('btAtualizar').classList.add('a-rodar');
     return servidor('appEstado').then(function (r) {
@@ -1063,7 +1066,7 @@ var INICIAL = null;
     }).catch(function (e) {
       if (!calado || !EST) toast('⚠ Não consegui atualizar: ' + textoErro(e), 'erro', 'Tentar', function () { atualizar(); });   // sem nada no ecrã: avisa sempre
       mostrarSync('Sem ligação', true);
-    }).then(function () { $('btAtualizar').classList.remove('a-rodar'); desenhar(); });
+    }).then(function () { $('btAtualizar').classList.remove('a-rodar'); desenhar(); restaurarFila(); });
   }
 
   // Põe um pedido na fila. "chave" diz o que muda no ecrã já (ex.: 't17' = tarefa da coluna 17).
@@ -1071,10 +1074,66 @@ var INICIAL = null;
   function enfileirar(pedido, chave, valorMostrado, desfazer, msg) {
     var id = ++CONTADOR;
     pedido.id = id;
+    if (chave && ['tarefa', 'feito', 'passo', 'forma', 'nota', 'peso'].indexOf(pedido.tipo) >= 0) {
+      FILA = FILA.filter(function (f) {                 // à espera: só o último toque de cada coisa fica
+        return !(f.chave === chave && f.pedido.tipo === pedido.tipo && f.pedido.fn === pedido.fn && f.pedido.dia === pedido.dia &&
+          f.pedido.treino === pedido.treino && f.pedido.sessao === pedido.sessao);
+      });
+    }
     if (chave) OTIM[chave] = { valor: valorMostrado, id: id };
-    FILA.push({ pedido: pedido, chave: chave, desfazer: desfazer, msg: msg || '' });
+    FILA.push({ pedido: pedido, chave: chave, desfazer: desfazer, msg: msg || '', valor: valorMostrado, t: Date.now() });
+    guardarFila();
     desenhar();
+    if (SEM_REDE) { SEM_REDE = false; clearTimeout(REENVIO); }   // um toque novo: tenta logo outra vez
     enviarProximo();
+  }
+
+  // --- Sem rede: a fila fica guardada no telemóvel e segue sozinha quando a rede voltar.
+  // (Mudar de treino, sessão ou semana leve precisa de rede na hora e não fica guardado.)
+  var CHAVE_FILA = 'app:fila', ENVIANDO = null, SEM_REDE = false, REENVIO = 0, TENTATIVAS = 0, REDE_AVISADA = false, FILA_RESTAURADA = false;
+  function eRede(e) {
+    var t = String((e && e.message) || e || '');
+    return (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+      /sem liga[cç][aã]o|tempo esgotado|failed to fetch|networkerror|network request|load failed|offline/i.test(t);
+  }
+  function guardavel(f) { return f && f.pedido && f.pedido.tipo !== 'dia' && !f.pedido.cabeca; }
+  function guardarFila() {
+    if (!FILA_RESTAURADA) return;                      // enquanto não li o que ficou da última vez, não escrevo por cima
+    try {
+      var l = (ENVIANDO ? [ENVIANDO] : []).concat(FILA).filter(guardavel)
+        .map(function (f) { return { pedido: f.pedido, chave: f.chave, valor: f.valor, t: f.t || Date.now() }; });
+      if (l.length) localStorage.setItem(CHAVE_FILA, JSON.stringify(l)); else localStorage.removeItem(CHAVE_FILA);
+    } catch (e) {}
+  }
+  function agendarReenvio() {
+    clearTimeout(REENVIO);
+    REENVIO = setTimeout(tentarReenvio, Math.min(30000, 3000 * Math.pow(2, Math.min(TENTATIVAS++, 3))));
+  }
+  function tentarReenvio() {
+    clearTimeout(REENVIO);
+    if (!SEM_REDE || A_ENVIAR) return;
+    SEM_REDE = false;
+    enviarProximo();
+  }
+  window.addEventListener('online', function () { TENTATIVAS = 0; tentarReenvio(); });
+  function restaurarFila() {
+    if (FILA_RESTAURADA || !EST) return;
+    FILA_RESTAURADA = true;
+    var l; try { l = JSON.parse(localStorage.getItem(CHAVE_FILA) || '[]'); } catch (e) { l = []; }
+    var ate = Date.now() - 12 * 3600e3, velhos = [], ignorados = 0;
+    (Array.isArray(l) ? l : []).forEach(function (q) {
+      if (!q || !q.pedido || typeof q.pedido.tipo !== 'string' || !(q.t > ate)) { ignorados++; return; }
+      var vale = q.pedido.fn === 'appTreino' ? (!!EST_T && q.pedido.treino === EST_T.treino && q.pedido.sessao === EST_T.sessao) : q.pedido.dia === EST.dia;
+      if (!vale) { ignorados++; return; }
+      q.pedido.id = ++CONTADOR;
+      if (q.chave) OTIM[q.chave] = { valor: q.valor, id: q.pedido.id };
+      velhos.push({ pedido: q.pedido, chave: q.chave || null, desfazer: null, msg: '', valor: q.valor, t: q.t });
+    });
+    FILA = velhos.concat(FILA);
+    guardarFila();
+    if (!velhos.length) return;
+    toast(velhos.length + (velhos.length === 1 ? ' registo por enviar' : ' registos por enviar') + ' da última vez: a enviar…' + (ignorados ? ' (' + ignorados + ' antigos ignorados)' : ''), 'aviso');
+    desenhar(); enviarProximo();
   }
 
   // só os campos que o servidor conhece (sem o id e as marcas da fila)
@@ -1085,13 +1144,16 @@ var INICIAL = null;
   }
 
   function enviarProximo() {
+    if (SEM_REDE) { mostrarSync(FILA.length ? 'Sem rede · ' + FILA.length + ' por enviar' : '', true); return; }
     if (A_ENVIAR || !FILA.length) { mostrarSync(FILA.length ? 'A guardar…' : ''); return; }
     A_ENVIAR = true;
     mostrarSync('A guardar…');
     var item = FILA.shift();
+    ENVIANDO = item;
     var p = item.pedido, treino = p.fn === 'appTreino';
     var envio = treino ? envioTreino(p) : { tipo: p.tipo, dia: p.dia, col: p.col, valor: p.valor };
     servidor(treino ? 'appTreino' : 'appAcao', envio).then(function (r) {
+      SEM_REDE = false; TENTATIVAS = 0; REDE_AVISADA = false;
       var E = treino ? receberTreino(r) : receber(r);
       if (item.chave && OTIM[item.chave] && OTIM[item.chave].id === p.id) delete OTIM[item.chave];
       if (!E.gravou && E.aviso) {
@@ -1102,18 +1164,32 @@ var INICIAL = null;
         mostrarMensagem(item, E);
       }
       if (p.tipo === 'dia' && !treino) A_MUDAR_DIA = false;
-    }).catch(function (e) {
-      // sem ligação: nada foi guardado; desfaz o que mostrámos e esvazia a fila
+    }, function (e) {
+      if (eRede(e) && guardavel(item)) {
+        // sem rede: o pedido volta ao início da fila e nada se perde (o ecrã continua a mostrá-lo)
+        FILA.unshift(item);
+        SEM_REDE = true;
+        if (!REDE_AVISADA) { REDE_AVISADA = true; toast('Sem rede: o que marcares fica guardado no telemóvel e segue sozinho.', 'aviso'); }
+        agendarReenvio();
+        return;
+      }
+      // a folha respondeu com um erro (ou mudar de treino sem rede): nada foi guardado; desfaz o que mostrámos
       Object.keys(OTIM).forEach(function (k) { delete OTIM[k]; });
       FILA = [];
       A_MUDAR_DIA = false;
       toast('⚠ Não guardei (' + textoErro(e) + '). Toca outra vez.', 'erro');
       mostrarSync('Sem ligação', true);
+    }).catch(function (e) {
+      toast('⚠ ' + textoErro(e), 'erro');
     }).then(function () {
+      ENVIANDO = null;
+      guardarFila();
       A_MUDAR_T = FILA.some(function (f) { return f.pedido.cabeca; });
       A_ENVIAR = false;
       desenhar();
-      if (FILA.length) enviarProximo(); else if (!$('sync').classList.contains('erro')) mostrarSync('Guardado ✓', false, 1500);
+      if (SEM_REDE) mostrarSync('Sem rede · ' + FILA.length + ' por enviar', true);
+      else if (FILA.length) enviarProximo();
+      else if (!$('sync').classList.contains('erro')) mostrarSync('Guardado ✓', false, 1500);
     });
   }
 
@@ -1127,6 +1203,7 @@ var INICIAL = null;
       if (!vale && f.chave) delete OTIM[f.chave];
       return vale;
     });
+    guardarFila();
   }
 
   // a mensagem que o script deixou na folha (a mesma da linha 2 do Marcar ou do A10 do Hoje)
@@ -1693,16 +1770,25 @@ var INICIAL = null;
     var hoje = EST.dia, seg = hoje - dowS(hoje), D = RES && RES.diario, TR = RES && RES.treino;
     var dias = {}, tarefas = D ? D.tarefas : [];
     if (D) D.dias.forEach(function (d) {
-      var ok = 0, x = 0, falhas = [];
-      for (var i = 0; i < d.m.length; i++) { if (d.m[i] === 'v') ok++; else if (d.m[i] === 'x') { x++; falhas.push(tarefas[i]); } }
-      dias[d.s] = { ok: ok, x: x, p: d.p, peso: d.peso, m: d.m, falhas: falhas };
+      var ok = 0, x = 0, falhas = [], feitas = [], na = [];
+      for (var i = 0; i < d.m.length; i++) {
+        if (d.m[i] === 'v') { ok++; feitas.push(tarefas[i]); }
+        else if (d.m[i] === 'x') { x++; falhas.push(tarefas[i]); }
+        else if (d.m[i] === 'n') na.push(tarefas[i]);
+      }
+      dias[d.s] = { ok: ok, x: x, p: d.p, peso: d.peso, m: d.m, falhas: falhas, feitas: feitas, na: na, t: d.t };
     });
     // hoje: o que a app tem agora (mais certo do que a folha)
     if (EST.modo === 'Hoje') {
-      var okH = 0, xH = 0, mH = {};
-      EST.tarefas.forEach(function (t) { var m = marcaDe(t); if (m === '✓') { okH++; mH[t.nome] = 'v'; } else if (m === '✗') xH++; });
+      var okH = 0, xH = 0, mH = {}, feH = [], faH = [], naH = [];
+      EST.tarefas.forEach(function (t) {
+        var m = marcaDe(t);
+        if (m === '✓') { okH++; mH[t.nome] = 'v'; feH.push(t.nome); }
+        else if (m === '✗') { xH++; faH.push(t.nome); }
+        else if (m === 'N/A') naH.push(t.nome);
+      });
       var dh = dias[hoje] || { m: '', falhas: [] };
-      dias[hoje] = { ok: okH, x: xH, p: typeof EST.pontos === 'number' ? EST.pontos : dh.p, peso: dh.peso, m: dh.m, falhas: [], vivos: mH };
+      dias[hoje] = { ok: okH, x: xH, p: typeof EST.pontos === 'number' ? EST.pontos : dh.p, peso: dh.peso, m: dh.m, falhas: [], falhasHoje: faH, feitas: feH, na: naH, t: dh.t, vivos: mH };
     }
     var razao = function (s) { var d = dias[s]; return d && d.ok + d.x > 0 ? d.ok / (d.ok + d.x) : null; };
     var cumpre = function (s) { var r = razao(s); return r !== null && r >= 0.7 && dias[s].ok > 0; };
@@ -1855,6 +1941,7 @@ var INICIAL = null;
     // a tua semana (cartões a deslizar)
     desenharCarrossel(C);
     desenharCartaoMusculos();
+    desenharFalhas();
     // sequência (calendário do mês, com setas para os outros meses)
     desenharCalendario(C);
     // conquistas
@@ -1870,6 +1957,78 @@ var INICIAL = null;
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var CAL_MES = 0;                     // 0 = este mês, −1 = o anterior…
   function serieDeUTC(ms) { return Math.round((ms - Date.UTC(1899, 11, 30)) / 864e5); }
+  // Tocar num dia do calendário: o que fizeste, falhaste e não contou nesse dia (só leitura)
+  function fecharDia() { document.querySelectorAll('.dia-fundo, .dia-folha').forEach(function (e) { e.remove(); }); }
+  function abrirDia(s, C) {
+    fecharDia();
+    var d = C.dias[s], falhas = d ? (d.falhasHoje || d.falhas || []) : [];
+    var vazio = !d || (d.ok + d.x === 0 && !(d.na && d.na.length) && !d.t && typeof d.p !== 'number' && typeof d.peso !== 'number');
+    var titulo = DSEM[dowS(s)] + ' ' + dataS(s) + (s === C.hoje ? ' · hoje' : s === C.hoje - 1 ? ' · ontem' : '');
+    var corpo = [el('div', { classe: 'pega' }),
+      el('div', { classe: 'folha-cab' }, [el('h2', { texto: titulo }), el('button', { classe: 'bt-icone', type: 'button', 'aria-label': 'Fechar', texto: '✕', onclick: fecharDia })])];
+    if (vazio) corpo.push(el('p', { classe: 'suave', texto: 'Sem registos neste dia.' }));
+    else {
+      var tot = d.ok + d.x, linhas = [];
+      if (tot) linhas.push(['Tarefas', d.ok + ' de ' + tot + ' (' + Math.round(100 * d.ok / tot) + '%)' + (C.cumpre(s) ? ' · 🔥' : '')]);
+      if (typeof d.p === 'number') linhas.push(['Pontos', fmtP(d.p)]);
+      if (d.t) linhas.push(['Treino', d.t]);
+      if (typeof d.peso === 'number') linhas.push(['Peso', d.peso.toFixed(1).replace('.', ',') + ' kg']);
+      corpo.push(el('div', { classe: 'fim-lista' }, linhas.map(function (l) {
+        return el('div', { classe: 'fim-l' }, [el('span', { classe: 'suave', texto: l[0] }), el('b', { texto: l[1] })]);
+      })));
+      var grupo = function (rot, lista, tipo) {
+        if (!lista || !lista.length) return;
+        corpo.push(el('div', { classe: 'rot-pequeno', texto: rot }));
+        corpo.push(el('div', { classe: 'ini-pills' }, lista.map(function (n) { return pilula(n, tipo); })));
+      };
+      grupo('Feitas', d.feitas, 'sobe'); grupo('Falhadas', falhas, 'desce'); grupo('Não contaram (N/A)', d.na, '');
+    }
+    document.body.appendChild(el('div', { classe: 'fundo-escuro ver dia-fundo', onclick: fecharDia }));
+    document.body.appendChild(el('div', { classe: 'folha ver dia-folha', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dia ' + titulo, style: 'max-height:80vh;overflow-y:auto' }, corpo));
+    vibrar();
+  }
+
+  // A tarefa que mais falhou nos últimos 30 dias (sem contar hoje), para a revisão de domingo
+  var DIAS_LONGO = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
+  var FALHAS_IGNORAR = ['Folga de reserva', 'Protocolo de recaída'];
+  function tarefaMaisFalhada() {
+    var D = RES && RES.diario; if (!D || !EST || typeof EST.dia !== 'number') return null;
+    var hoje = EST.dia, n = D.tarefas.length, c = [], i, extras = {};
+    (EST.tarefas || []).forEach(function (t) { if (t.nivel === 'X') extras[t.nome] = true; });
+    for (i = 0; i < n; i++) c.push({ nome: D.tarefas[i], x: 0, v: 0, sem: [0, 0, 0, 0, 0, 0, 0], ultima: null });
+    D.dias.forEach(function (d) {
+      if (d.s >= hoje || d.s < hoje - 30) return;
+      for (var j = 0; j < n; j++) {
+        var ch = d.m.charAt(j);
+        if (ch === 'x') { c[j].x++; c[j].sem[dowS(d.s)]++; if (c[j].ultima === null || d.s > c[j].ultima) c[j].ultima = d.s; }
+        else if (ch === 'v') c[j].v++;
+      }
+    });
+    c = c.filter(function (q) { return q.x >= 3 && FALHAS_IGNORAR.indexOf(q.nome) < 0 && !extras[q.nome]; })
+      .sort(function (a, b) { return b.x - a.x || (b.x / (b.x + b.v)) - (a.x / (a.x + a.v)); });
+    if (!c.length) return null;
+    var q = c[0], dm = 0;
+    q.sem.forEach(function (k, j) { if (k > q.sem[dm]) dm = j; });
+    q.dia = q.sem[dm] >= 2 && q.sem[dm] >= 0.4 * q.x ? DIAS_LONGO[dm] : null;
+    q.taxa = Math.round(100 * q.x / (q.x + q.v));
+    return q;
+  }
+  function desenharFalhas() {
+    var box = $('iniFalhas'); if (!box) return; limpar(box);
+    var ate = 0; try { ate = Number(localStorage.getItem('app:falhasAte') || 0); } catch (e) {}
+    var f = RES && EST && !(ate > EST.dia) ? tarefaMaisFalhada() : null;
+    box.hidden = !f;
+    if (!f) return;
+    box.appendChild(el('div', { classe: 'cartao' }, [
+      el('div', { classe: 'eyebrow', texto: 'Nos últimos 30 dias' }),
+      el('div', { classe: 'b ini-mis-tit', texto: 'Mais falhada: ' + f.nome }),
+      el('div', { classe: 'suave t13', texto: f.x + ' falhas em ' + (f.x + f.v) + ' dias marcados (' + f.taxa + '%)' + (f.dia ? ' · pior dia: ' + f.dia : '') }),
+      f.ultima !== null ? el('div', { classe: 'suave t13', texto: 'Última falha: ' + dataS(f.ultima) + '. Na revisão de domingo: foi tempo, energia, a deixa ou vontade?' }) : null,
+      el('div', { classe: 'ini-bts', style: 'margin-top:12px' }, [
+        el('button', { classe: 'bt-contorno', type: 'button', texto: 'Ver no Marcar', onclick: function () { irPara('marcar'); } }),
+        el('button', { classe: 'bt-secundario', type: 'button', texto: 'Dispensar 7 dias', onclick: function () { try { localStorage.setItem('app:falhasAte', String(EST.dia + 7)); } catch (e) {} desenharFalhas(); } })])]));
+  }
+
   function desenharCalendario(C) {
     $('iniSeqTit').textContent = 'Sequência · ' + C.seq + (C.seq === 1 ? ' dia' : ' dias') + ' 🔥';
     var cal = $('iniCalendario'); limpar(cal);
@@ -1904,6 +2063,13 @@ var INICIAL = null;
           cara.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#221E1A" opacity=".9"/></svg>';
           FOGOS.push({ fx: fx, k: s % 97, nivel: nivel });
         } else cara.appendChild(el('span', { classe: 'ini-dia-n', texto: String(s - ini + 1) }));
+        if (s <= C.hoje) {
+          cel.setAttribute('role', 'button'); cel.setAttribute('tabindex', '0'); cel.setAttribute('aria-label', 'Ver o dia ' + dataS(s)); cel.style.cursor = 'pointer';
+          (function (sd, c0) {
+            c0.addEventListener('click', function () { abrirDia(sd, C); });
+            c0.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirDia(sd, C); } });
+          })(s, cel);
+        }
         cel.appendChild(cara);
         gr.appendChild(cel);
       }
@@ -2857,6 +3023,44 @@ var INICIAL = null;
     mostrarRecorde(ex.codigo + ' · ' + nomeSemCodigo(ex), fmtKg(n) + ' kg' + (numV(reps) ? ' × ' + numV(reps) : ''),
       'O teu melhor era ' + fmtKg(antes.kg) + ' kg' + (antes.reps ? ' × ' + antes.reps : '') + (dias === null ? '' : dias <= 0 ? ' · hoje' : dias === 1 ? ' · ontem' : ' · há ' + dias + ' dias'));
   }
+  // Recorde de reps: com a mesma carga, mais reps do que alguma vez. É o caminho normal da progressão,
+  // por isso é um aviso pequeno (o confete fica para os recordes de carga).
+  function melhorRepsDe(codigo, kg, foraT, foraK) {
+    var r = null, ses = RES && RES.treino ? RES.treino.sessoes : [];
+    ses.forEach(function (x) {
+      if (x.t === foraT && x.k === foraK) return;
+      (x.ex[codigo] || []).forEach(function (q) {
+        if (typeof q[0] === 'number' && typeof q[1] === 'number' && Math.abs(q[1] - kg) < 0.01 && (r === null || q[0] > r.reps)) r = { reps: q[0], s: x.s };
+      });
+    });
+    return r;
+  }
+  function verRecordeReps(ex, k, kg, reps) {
+    if (document.querySelector('.rec-cartao')) return;            // acabou de sair um recorde de carga
+    var T = EST_T, n = numV(kg), r = numV(reps);
+    if (!T || !RES || n === null || r === null || n <= 0 || r <= 0 || ex.unidade === 'seg') return;
+    var antes = melhorRepsDe(ex.codigo, n, T.treino, T.sessao);
+    if (!antes) return;                                          // nunca fizeste esta carga: não há recorde a bater
+    var max = antes.reps;
+    ex.series.forEach(function (x, j) {
+      if (j === k) return;
+      var v = serieDe(ex, j), kj = numV(v.kg), rj = numV(v.reps);
+      if (kj !== null && rj !== null && Math.abs(kj - n) < 0.01 && rj > max) max = rj;
+    });
+    var chave = T.treino + ':' + T.sessao + ':' + ex.codigo + ':r:' + n + ':' + r;
+    if (r <= max || RECORDES_VISTOS[chave]) return;
+    RECORDES_VISTOS[chave] = true;
+    vibrar([20, 40, 20]);
+    toastDepois('🏅 Recorde de reps: ' + r + ' × ' + fmtKg(n) + ' kg (o teu melhor era ' + antes.reps + ')', 'recorde', 3500);
+  }
+  // mostra o aviso quando a fila acabar (senão o "✔ guardado" da folha tapava-o)
+  function toastDepois(texto, tipo, ms) {
+    var ate = Date.now() + 15000;
+    (function espera() {
+      if ((A_ENVIAR || FILA.length) && !SEM_REDE && Date.now() < ate) { setTimeout(espera, 150); return; }
+      toast(texto, tipo, null, null, ms);
+    })();
+  }
   function mostrarRecorde(exTxt, valor, antes) {
     fecharRecorde();
     var f = el('div', { classe: 'rec-fundo', onclick: function () { fecharRecorde(); } });
@@ -2958,33 +3162,69 @@ var INICIAL = null;
   function fecharFimTreino() { document.querySelectorAll('.fim-treino').forEach(function (e) { e.remove(); }); }
 
   // gráfico da carga de um exercício ao longo das sessões (no "Como fazer")
-  function graficoExercicio(codigo) {
+  // Gráfico do "Como fazer": Carga (o kg mais alto de cada sessão) ou Força estimada
+  // (Brzycki: kg × 36 ÷ (37 − reps), a melhor série de cada sessão, só séries até 12 reps)
+  var GRAF_MODO = 'carga';
+  try { GRAF_MODO = localStorage.getItem('app:grafModo') === 'forca' ? 'forca' : 'carga'; } catch (e) {}
+  function valorGraf(se, modo) {
+    if (modo === 'carga') return maxKg(se);
+    var m = null;
+    (se || []).forEach(function (x) {
+      var r = numV(x[0]), kg = numV(x[1]);
+      if (r === null || kg === null || r <= 0 || r > 12 || kg <= 0) return;
+      var e = kg * 36 / (37 - r);
+      if (m === null || e > m) m = e;
+    });
+    return m;
+  }
+  function pontosGraf(codigo, modo) {
     var pts = [], T = EST_T;
     (RES && RES.treino ? RES.treino.sessoes : []).forEach(function (x) {
       if (T && x.t === T.treino && x.k === T.sessao) return;               // a de hoje vem do ecrã (mais recente)
-      var m = maxKg(x.ex[codigo]); if (m !== null) pts.push([x.s, m]);
+      var v = valorGraf(x.ex[codigo], modo); if (v !== null) pts.push([x.s, v]);
     });
     if (T) T.exercicios.forEach(function (ex) {
       if (ex.codigo !== codigo) return;
-      var m = null; ex.series.forEach(function (q, j) { var v = numV(serieDe(ex, j).kg); if (v !== null && (m === null || v > m)) m = v; });
-      if (m !== null) pts.push([EST && typeof EST.dia === 'number' ? EST.dia : 99999, m]);
+      var se = ex.series.map(function (q, j) { var v = serieDe(ex, j); return [numV(v.reps), numV(v.kg)]; });
+      var v = valorGraf(se, modo);
+      if (v !== null) pts.push([EST && typeof EST.dia === 'number' ? EST.dia : 99999, v]);
     });
     pts.sort(function (a, b) { return a[0] - b[0]; });
-    var g = el('div', { classe: 'gx-graf cartao-forte' });
-    if (!RES) { g.appendChild(el('div', { classe: 'suave t13', texto: RES_ERRO ? 'Não consegui ler o histórico para o gráfico.' : 'A carregar o gráfico…' })); return g; }
-    if (pts.length < 2) { g.appendChild(el('div', { classe: 'suave t13', texto: 'O gráfico da tua carga aparece quando tiveres 2 sessões com este exercício.' })); return g; }
-    var vals = pts.map(function (p) { return p[1]; }), d = vals[vals.length - 1] - vals[0];
-    var cab = el('div', { classe: 'ini-car-cab' }, [el('div', {}, [el('div', { classe: 'suave t12', texto: 'A tua carga neste exercício' }), el('div', { classe: 'ini-num', texto: fmtKg(vals[vals.length - 1]) + ' kg' })]),
-      pilula((d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= ') + fmtKg(Math.abs(d)) + ' kg em ' + pts.length + ' sessões', d > 0 ? 'sobe' : d < 0 ? 'desce' : '')]);
-    g.appendChild(cab);
+    return pts;
+  }
+  function pintarGraf(g, codigo, seg) {
+    limpar(g);
+    var forca = GRAF_MODO === 'forca' && !seg;
+    if (!seg) g.appendChild(el('div', { classe: 'ini-sw', role: 'group', 'aria-label': 'O que mostrar no gráfico' }, [['carga', 'Carga'], ['forca', 'Força estimada']].map(function (q) {
+      var on = (q[0] === 'forca') === forca;
+      return el('button', { type: 'button', classe: on ? 'on' : '', 'aria-pressed': on ? 'true' : 'false', texto: q[1], onclick: function () {
+        GRAF_MODO = q[0]; try { localStorage.setItem('app:grafModo', q[0]); } catch (e) {} pintarGraf(g, codigo, seg); } });
+    })));
+    if (!RES) { g.appendChild(el('div', { classe: 'suave t13', texto: RES_ERRO ? 'Não consegui ler o histórico para o gráfico.' : 'A carregar o gráfico…' })); return; }
+    var pts = pontosGraf(codigo, forca ? 'forca' : 'carga');
+    if (pts.length < 2) {
+      g.appendChild(el('div', { classe: 'suave t13', texto: forca ? 'A força estimada aparece quando tiveres 2 sessões com séries de 12 reps ou menos.' : 'O gráfico da tua carga aparece quando tiveres 2 sessões com este exercício.' }));
+      return;
+    }
+    var vals = pts.map(function (p) { return p[1]; }), n = vals.length, d = vals[n - 1] - vals[0];
+    var fmt = forca ? function (x) { return fmtKg(Math.round(x * 10) / 10); } : fmtKg;
+    g.appendChild(el('div', { classe: 'ini-car-cab' }, [
+      el('div', {}, [el('div', { classe: 'suave t12', texto: forca ? 'Força estimada (máximo para 1 repetição)' : 'A tua carga neste exercício' }), el('div', { classe: 'ini-num', texto: fmt(vals[n - 1]) + ' kg' })]),
+      pilula((d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= ') + fmt(Math.abs(d)) + ' kg em ' + n + ' sessões', d > 0 ? 'sobe' : d < 0 ? 'desce' : '')]));
     var gr = el('div', { classe: 'ini-graf' });
-    var w = 300, h = 80, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), n = vals.length;
+    var w = 300, h = 80, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
     var P = vals.map(function (v, i) { return [i * w / (n - 1), h - 8 - (v - mn) / ((mx - mn) || 1) * (h - 18)]; });
     var dd = 'M' + P.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' L');
     gr.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + (h + 18) + '" width="100%"><path d="' + dd + ' L' + w + ',' + h + ' L0,' + h + ' Z" fill="rgba(214,168,76,.18)"/><path d="' + dd + '" fill="none" stroke="var(--verde)" stroke-width="2.5" stroke-linejoin="round"/>' +
       P.map(function (q, i) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (i === n - 1 ? 5 : 3) + '" fill="' + (i === n - 1 ? 'var(--ouro2)' : 'var(--verde)') + '"/>'; }).join('') +
       '<text x="0" y="' + (h + 15) + '" fill="var(--suave)" font-size="11">' + dataS(pts[0][0]) + '</text><text x="' + w + '" y="' + (h + 15) + '" fill="var(--suave)" font-size="11" text-anchor="end">' + (pts[n - 1][0] === (EST && EST.dia) ? 'hoje' : dataS(pts[n - 1][0])) + '</text></svg>';
     g.appendChild(gr);
+    if (forca) g.appendChild(el('div', { classe: 'suave t12', style: 'margin-top:6px', texto: 'Estimativa a partir de séries até 12 reps. Sobe quando fazes mais reps com o mesmo peso.' }));
+  }
+  function graficoExercicio(codigo) {
+    var g = el('div', { classe: 'gx-graf cartao-forte' }), seg = false;
+    if (EST_T) EST_T.exercicios.forEach(function (ex) { if (ex.codigo === codigo && ex.unidade === 'seg') seg = true; });
+    pintarGraf(g, codigo, seg);
     return g;
   }
 
@@ -3012,6 +3252,7 @@ var INICIAL = null;
     if (nova) iniciarDescanso(ex, k);
     marcarTempo(T);
     verRecorde(ex, k, mostrar.kg !== undefined ? mostrar.kg : atual.kg, mostrar.reps !== undefined ? mostrar.reps : atual.reps);
+    verRecordeReps(ex, k, mostrar.kg !== undefined ? mostrar.kg : atual.kg, mostrar.reps !== undefined ? mostrar.reps : atual.reps);
   }
 
   // mudar o treino, a sessão, a semana leve, ▶ Começar e 🔄 Verificar: os exercícios esperam pela folha
@@ -3590,6 +3831,7 @@ var INICIAL = null;
     e.preventDefault();
   });
   document.addEventListener('visibilitychange', function () {   // voltas à app: vê se a folha mudou
+    if (document.visibilityState === 'visible' && SEM_REDE) { TENTATIVAS = 0; tentarReenvio(); return; }
     if (document.visibilityState === 'visible' && Date.now() - ULTIMA > 20000) atualizar(true);
   });
 
@@ -3601,7 +3843,7 @@ var INICIAL = null;
   }
   if (INICIAL && INICIAL.folha) FOLHA_ID = INICIAL.folha;
   desenhar();
-  if (!EST) atualizar(true);
+  if (!EST) atualizar(true); else restaurarFila();
 
   window.__app = { mapa: { abrir: function (m, o) { abrirMapa(m, o); }, volume: function (m) { return mapaVolume(mapaSessoes(m)); }, ui: function () { return MAPA_UI; }, b3: function () { return !!B3_DADOS; }, anc: function () { return MAPA_ANC; }, partes: function () { return MAPA_D.partes; } }, estado: function () { return EST; }, treino: function () { return EST_T; }, resumo: function () { var c = contasInicio(); delete c.razao; delete c.cumpre; return c; }, temResumo: function () { return !!RES; }, fila: function () { return FILA.length + (A_ENVIAR ? 1 : 0); },
     exercicios: function () { return { sub: SUB, ex: EX, zoom: ZOOM ? ZOOM.i : -1 }; } };   // para os testes
