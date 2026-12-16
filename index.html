@@ -722,9 +722,8 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 
     <!-- MARCAR -->
     <section class="aba" id="aba-marcar" aria-label="Marcar" hidden>
-      <div class="segmento tres" role="group" aria-label="Dia ou progresso">
+      <div class="segmento" role="group" aria-label="Tarefas ou progresso">
         <button id="btHoje" aria-pressed="true">Hoje</button>
-        <button id="btOntem" aria-pressed="false">Ontem</button>
         <button id="btProg" aria-pressed="false">Progresso</button>
       </div>
       <div id="avisosMarcar"></div>
@@ -2020,9 +2019,8 @@ var INICIAL = null;
   function desenharMarcar() {
     var prog = VISTA_M === 'progresso';
     $('btHoje').setAttribute('aria-pressed', !prog && EST.modo === 'Hoje' ? 'true' : 'false');
-    $('btOntem').setAttribute('aria-pressed', !prog && EST.modo === 'Ontem' ? 'true' : 'false');
     $('btProg').setAttribute('aria-pressed', prog ? 'true' : 'false');
-    $('btHoje').disabled = $('btOntem').disabled = A_MUDAR_DIA;
+    $('btHoje').disabled = A_MUDAR_DIA;
     $('resumoMarcarCx').hidden = $('listaTarefas').hidden = prog;
     $('progressoMarcar').hidden = !prog;
     pedirResumo();
@@ -3504,7 +3502,6 @@ var INICIAL = null;
   ligarZoom();
   $('btAtualizar').addEventListener('click', function () { atualizar(); });
   $('btHoje').addEventListener('click', function () { verLista('Hoje'); });
-  $('btOntem').addEventListener('click', function () { verLista('Ontem'); });
   $('btProg').addEventListener('click', function () { if (VISTA_M === 'progresso' || !EST) return; VISTA_M = 'progresso'; vibrar(); desenharMarcar(); });
   $('tOpcoesBt').addEventListener('click', alternarOpcoesT);
   $('tBtSessao').addEventListener('click', abrirSessaoT);
