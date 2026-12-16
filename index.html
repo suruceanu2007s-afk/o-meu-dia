@@ -2048,6 +2048,7 @@ var INICIAL = null;
     var sub = t.pontos;
     if (t.bloqueada) sub = 'folga: hoje não conta';
     else if (t.estado === 'já usada') sub = 'já usada esta semana';
+    else if (/^gin[aá]sio$/i.test(t.nome) && !m) sub += ' · dia de descanso do ciclo? N/A';
     var valores = t.nivel === 'X' ? ['✓'] : ['✓', '✗', 'N/A'];
     var rotulo = { '✓': 'Feito', '✗': 'Falhou', 'N/A': 'Não conta' };
     var botoes = el('div', { classe: 'botoes' }, valores.map(function (v) {
