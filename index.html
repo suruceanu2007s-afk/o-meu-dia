@@ -582,6 +582,15 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .mapa-fl .bar i { display: block; height: 100%; background: linear-gradient(90deg, #A0803E, #FFE6A6); }
 .fim-mus { width: 100%; margin-top: 14px; }
 .ini-mus-l b.mal { color: #E39B8C; }
+.ponto-voa { position: fixed; z-index: 40; pointer-events: none; font-weight: 800; font-size: 22px; color: var(--ouro2);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45); animation: pontoVoa .9s ease-out forwards; will-change: transform, opacity; }
+.ponto-voa.grande { font-size: 32px; }
+@keyframes pontoVoa {
+  0% { transform: translate(-50%, 0) scale(.6); opacity: 0; }
+  15% { transform: translate(-50%, -8px) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -64px) scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ponto-voa { display: none; } }
 </style>
 </head>
 <body>
@@ -1059,11 +1068,11 @@ var INICIAL = null;
 
   // Põe um pedido na fila. "chave" diz o que muda no ecrã já (ex.: 't17' = tarefa da coluna 17).
   // pedido.fn: 'appTreino' para o treino; sem fn é o Marcar (appAcao).
-  function enfileirar(pedido, chave, valorMostrado, desfazer) {
+  function enfileirar(pedido, chave, valorMostrado, desfazer, msg) {
     var id = ++CONTADOR;
     pedido.id = id;
     if (chave) OTIM[chave] = { valor: valorMostrado, id: id };
-    FILA.push({ pedido: pedido, chave: chave, desfazer: desfazer });
+    FILA.push({ pedido: pedido, chave: chave, desfazer: desfazer, msg: msg || '' });
     desenhar();
     enviarProximo();
   }
@@ -1125,6 +1134,9 @@ var INICIAL = null;
     E = E || EST;
     var m = E.mensagem || {};
     var recente = m.texto && m.quando && Math.abs(E.agora - m.quando) < 20000;
+    if (item && item.msg && !(recente && m.texto.charAt(0) === '⚠')) {   // texto próprio (ex.: Ginásio marcado sozinho)
+      toast(item.msg, '', item.desfazer ? 'Desfazer' : null, item.desfazer || null, 5000); return;
+    }
     if (!recente) return;
     var aviso = m.texto.charAt(0) === '⚠';
     var bt = null, acao = null;
@@ -2057,7 +2069,7 @@ var INICIAL = null;
         classe: 'bm' + (v === 'N/A' ? ' na' : '') + (on && espera ? ' espera' : ''), 'data-v': v,
         'aria-pressed': on ? 'true' : 'false', 'aria-label': t.nome + ': ' + rotulo[v],
         disabled: A_MUDAR_DIA || (t.bloqueada && !on), texto: v,
-        onclick: function () { tocarTarefa(t.col, v); }
+        onclick: function (ev) { tocarTarefa(t.col, v, ev && ev.currentTarget); }
       });
     }));
     return el('div', { classe: 'tarefa' + (m === '✓' ? ' feita' : '') + (t.bloqueada ? ' bloq' : '') }, [
@@ -2392,18 +2404,65 @@ var INICIAL = null;
   // ------------------------------------------------------------------
   function tarefaPorCol(col) { for (var i = 0; i < EST.tarefas.length; i++) if (EST.tarefas[i].col === col) return EST.tarefas[i]; return null; }
 
-  function tocarTarefa(col, v) {
+  // pontos que um ✓ nesta tarefa vai dar (0 se for sem pontos ou se a meta da semana já estiver cheia)
+  function pontosDe(t) {
+    var txt = String(t.pontos || ''), m = txt.match(/^\s*\+\s*(\d+(?:[.,]\d+)?)/);
+    if (!m) return 0;
+    var q = txt.match(/(\d+)\s*\/\s*(\d+)\s*$/);
+    if (q && Number(q[1]) >= Number(q[2])) return 0;
+    return Number(m[1].replace(',', '.'));
+  }
+  // o "+3" dourado que sobe do botão (vive no body: não desaparece quando a lista se redesenha)
+  function voarPontos(alvo, pts) {
+    if (!alvo || !pts || !alvo.getBoundingClientRect) return;
+    var r = alvo.getBoundingClientRect(), n = document.createElement('div');
+    n.className = 'ponto-voa' + (pts >= 10 ? ' grande' : '');
+    n.setAttribute('aria-hidden', 'true');
+    n.textContent = '+' + String(pts).replace('.', ',');
+    n.style.left = (r.left + r.width / 2) + 'px';
+    n.style.top = (r.top - 6) + 'px';
+    document.body.appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1000);
+  }
+
+  function tocarTarefa(col, v, alvo) {
     var t = tarefaPorCol(col); if (!t || A_MUDAR_DIA) return;
     var atual = marcaDe(t);
     if (t.bloqueada && v !== atual) { toast('Hoje usaste a folga: ' + t.nome + ' não conta (só as âncoras).', 'aviso'); return; }
     if (t.estado === 'já usada' && v === '✓' && atual !== '✓') { toast('Já usaste a folga de reserva esta semana.', 'aviso'); return; }
     var novo = v === atual ? 'Apagar' : v;                     // tocar outra vez no mesmo = apagar
-    vibrar();
-    var antes = atual;
-    enfileirar({ tipo: 'tarefa', col: col, valor: novo, dia: EST.dia }, 't' + col, novo === 'Apagar' ? '' : novo, function () {
-      var t2 = tarefaPorCol(col); if (!t2) return;
-      enfileirar({ tipo: 'tarefa', col: col, valor: antes || 'Apagar', dia: EST.dia }, 't' + col, antes || '', null);
+    var antes = atual, dia = EST.dia, pts = novo === '✓' ? pontosDe(t) : 0;
+    if (pts) { voarPontos(alvo, pts); vibrar(pts >= 10 ? [30, 50, 30] : 8); } else vibrar();
+    enfileirar({ tipo: 'tarefa', col: col, valor: novo, dia: dia }, 't' + col, novo === 'Apagar' ? '' : novo, function () {
+      if (!tarefaPorCol(col) || !EST || EST.dia !== dia) return;
+      enfileirar({ tipo: 'tarefa', col: col, valor: antes || 'Apagar', dia: dia }, 't' + col, antes || '', null);
     });
+  }
+
+  // Ginásio ✓ sozinho quando o treino de hoje chega a 70% dos exercícios feitos (50% na semana leve).
+  // Só hoje, só se o Ginásio estiver vazio, e só uma vez por dia (se desfizeres, não volta a marcar).
+  var GIN_LIMITE = 0.7, GIN_LIMITE_LEVE = 0.5, AUTO_GIN = {};
+  function verificarGinasio() {
+    if (!EST || !EST.noDiario || EST.modo !== 'Hoje' || !EST_T || !EST_T.exercicios || !EST_T.exercicios.length) return;
+    if (EST_T.dia && EST_T.hoje && EST_T.dia !== EST_T.hoje) return;
+    if (EST_T.dataSessao && EST_T.hoje && EST_T.dataSessao !== EST_T.hoje) return;
+    var chave = 'app:autoGin:' + EST.dia;
+    if (AUTO_GIN[EST.dia]) return;
+    try { if (localStorage.getItem(chave)) return; } catch (e) {}
+    var n = EST_T.exercicios.length, feitos = EST_T.exercicios.filter(function (ex) { return feitoDe(ex); }).length;
+    if (feitos < Math.ceil((EST_T.leve ? GIN_LIMITE_LEVE : GIN_LIMITE) * n)) return;
+    var t = EST.tarefas.filter(function (x) { return /^gin[aá]sio$/i.test(String(x.nome).trim()); })[0];
+    if (!t || t.bloqueada || marcaDe(t)) return;
+    AUTO_GIN[EST.dia] = true;
+    try { localStorage.setItem(chave, '1'); } catch (e) {}
+    var col = t.col, dia = EST.dia;
+    var desfazer = function () {
+      if (!EST || EST.dia !== dia) return;
+      enfileirar({ tipo: 'tarefa', col: col, valor: 'Apagar', dia: dia }, 't' + col, '', null);
+    };
+    vibrar([40, 60, 40]);
+    enfileirar({ tipo: 'tarefa', col: col, valor: '✓', dia: dia }, 't' + col, '✓', desfazer,
+      'Ginásio marcado ✓ (' + feitos + ' de ' + n + ' exercícios)');
   }
 
   function tocarTreino(x, atual) {
@@ -2451,6 +2510,7 @@ var INICIAL = null;
       if (!mesmoEcra(T) || bloqueioT()) return;
       enfileirar(pedidoT('feito', { bloco: b, valor: antes }), 'tf' + b, antes, null);
     });
+    if (novo) verificarGinasio();
   }
 
   // Abre o teclado de uma série: kg e reps lado a lado, com sugestões (Meta de hoje,
