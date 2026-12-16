@@ -127,6 +127,42 @@ main { flex: 1; overflow-y: auto; padding: 4px 16px calc(96px + env(safe-area-in
 .segmento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--chip); border-radius: 16px; padding: 4px; gap: 4px; }
 .segmento button { height: 44px; border: none; border-radius: 12px; background: transparent; font-weight: 650; color: var(--suave); }
 .segmento button[aria-pressed="true"] { background: var(--cartao); color: var(--texto); box-shadow: var(--sombra); }
+.segmento.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* ---------- progresso das tarefas (separador "Progresso") ---------- */
+.pg { background: var(--cartao); border-radius: 20px; padding: 16px; box-shadow: var(--sombra); margin-bottom: 14px; }
+.pg-ey { font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--suave); }
+.pg-h { font-family: 'Ortus Serif', Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1; color: var(--ouro2); margin: 6px 0 2px; }
+.pg-frase { font-family: 'Ortus Serif', Georgia, serif; font-style: italic; font-size: 17px; line-height: 1.3; margin: 12px 0 14px; }
+.pg-linha { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--suave); margin-top: 10px; } .pg-linha b { color: var(--texto); }
+.pg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.pg-mes-t { font-family: 'Ortus Serif', Georgia, serif; font-size: 24px; line-height: 1.1; }
+.pg-tot { text-align: right; white-space: nowrap; } .pg-tot b { display: block; font-size: 22px; font-weight: 800; } .pg-tot span { font-size: 12px; color: var(--suave); }
+.pg-nav { display: flex; gap: 6px; }
+.pg-nav button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--linha); background: none; color: var(--texto); font-size: 22px; line-height: 1; }
+.pg-nav button:disabled { opacity: .3; }
+.pg-mes { display: grid; gap: 2px; align-items: center; }
+.pg-mes .nm { font-size: 10.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
+.pg-mes .d { font-size: 8px; color: var(--suave); text-align: center; font-variant-numeric: tabular-nums; }
+.pg-mes .d.hoje { color: var(--ouro2); font-weight: 800; }
+.pg-c { aspect-ratio: 1; border-radius: 2px; background: var(--chip); opacity: .4; }
+.pg-c.v { background: #4C8F64; opacity: 1; } .pg-c.x { background: #C0584A; opacity: .85; } .pg-c.n { background: var(--cinza); opacity: .55; }
+.pg-c.fut { opacity: .12; } .pg-c.h { outline: 1.5px solid var(--ouro2); opacity: 1; }
+.pg-sub { font-size: 12px; font-weight: 700; color: var(--suave); margin: 16px 0 6px; display: flex; justify-content: space-between; }
+.pg-leg { display: flex; gap: 12px; font-size: 11px; color: var(--suave); margin-top: 10px; align-items: center; }
+.pg-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.pg-big { font-family: 'Ortus Serif', Georgia, serif; font-size: 26px; line-height: 1.1; margin-top: 6px; } .pg-big b { color: var(--ouro2); font-weight: 400; }
+.pg-hab { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pg-hab .pg { margin: 0; padding: 12px; }
+.pg-hn { font-size: 13px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-hs { font-size: 11px; color: var(--suave); margin: 2px 0 8px; } .pg-hs b { color: var(--ouro2); }
+.pg-heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+.pg-heat i { aspect-ratio: 1; border-radius: 2px; background: var(--chip); }
+.pg-heat i.v { background: var(--k); } .pg-heat i.fut { visibility: hidden; } .pg-heat i.h { outline: 1.5px solid var(--ouro2); }
+.pg-vazio { font-size: 13px; color: var(--suave); margin-top: 8px; }
+.t-tira { display: flex; align-items: center; gap: 3px; margin-top: 5px; }
+.t-tira i { width: 9px; height: 9px; border-radius: 3px; background: var(--chip); }
+.t-tira i.v { background: #4C8F64; } .t-tira i.x { background: #C0584A; opacity: .85; } .t-tira i.n { background: var(--cinza); opacity: .55; } .t-tira i.h { outline: 1.5px solid var(--ouro2); }
+.t-tira span { font-size: 11px; color: var(--suave); margin-left: 5px; font-variant-numeric: tabular-nums; }
 .resumo-marcar { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
 .seccao { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); margin: 8px 4px -4px; }
 .lista { background: var(--cartao); border-radius: 20px; box-shadow: var(--sombra); padding: 2px 12px; }
@@ -686,13 +722,15 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 
     <!-- MARCAR -->
     <section class="aba" id="aba-marcar" aria-label="Marcar" hidden>
-      <div class="segmento" role="group" aria-label="Dia">
+      <div class="segmento tres" role="group" aria-label="Dia ou progresso">
         <button id="btHoje" aria-pressed="true">Hoje</button>
         <button id="btOntem" aria-pressed="false">Ontem</button>
+        <button id="btProg" aria-pressed="false">Progresso</button>
       </div>
       <div id="avisosMarcar"></div>
-      <div class="resumo-marcar"><span class="suave" id="resumoMarcar"></span><span class="suave" id="pontosMarcar"></span></div>
+      <div class="resumo-marcar" id="resumoMarcarCx"><span class="suave" id="resumoMarcar"></span><span class="suave" id="pontosMarcar"></span></div>
       <div id="listaTarefas"></div>
+      <div id="progressoMarcar" hidden></div>
     </section>
 
     <!-- DINHEIRO / TREINO (ainda na folha) -->
@@ -1634,6 +1672,7 @@ var INICIAL = null;
       A_RES = false;
       if (ABA === 'inicio' && EST) desenharInicio();
       if (ABA === 'exercicios') desenharExercicios();
+      if (ABA === 'marcar' && EST) desenharMarcar();
     });
   }
   function maxKg(se) { var m = null; (se || []).forEach(function (x) { if (typeof x[1] === 'number' && (m === null || x[1] > m)) m = x[1]; }); return m; }
@@ -1979,9 +2018,15 @@ var INICIAL = null;
   })();
 
   function desenharMarcar() {
-    $('btHoje').setAttribute('aria-pressed', EST.modo === 'Hoje' ? 'true' : 'false');
-    $('btOntem').setAttribute('aria-pressed', EST.modo === 'Ontem' ? 'true' : 'false');
+    var prog = VISTA_M === 'progresso';
+    $('btHoje').setAttribute('aria-pressed', !prog && EST.modo === 'Hoje' ? 'true' : 'false');
+    $('btOntem').setAttribute('aria-pressed', !prog && EST.modo === 'Ontem' ? 'true' : 'false');
+    $('btProg').setAttribute('aria-pressed', prog ? 'true' : 'false');
     $('btHoje').disabled = $('btOntem').disabled = A_MUDAR_DIA;
+    $('resumoMarcarCx').hidden = $('listaTarefas').hidden = prog;
+    $('progressoMarcar').hidden = !prog;
+    pedirResumo();
+    if (prog) { desenharProgresso(); return; }
     var c = contas();
     $('resumoMarcar').textContent = A_MUDAR_DIA ? 'A mudar o dia…' : c.feitas + ' de ' + c.total + ' feitas';
     $('pontosMarcar').textContent = EST.pontos === null || EST.pontos === undefined ? '' : String(EST.pontos).replace('.', ',') + ' pontos';
@@ -2017,9 +2062,151 @@ var INICIAL = null;
       });
     }));
     return el('div', { classe: 'tarefa' + (m === '✓' ? ' feita' : '') + (t.bloqueada ? ' bloq' : '') }, [
-      el('div', { classe: 'tarefa-txt' }, [el('div', { classe: 'tarefa-nome', texto: t.nome }), el('div', { classe: 'tarefa-sub', texto: sub })]),
+      el('div', { classe: 'tarefa-txt' }, [el('div', { classe: 'tarefa-nome', texto: t.nome }), el('div', { classe: 'tarefa-sub', texto: sub }), tiraTarefa(t)]),
       botoes
     ]);
+  }
+
+  // ------------------------------------------------------------------
+  //  PROGRESSO DAS TAREFAS (separador "Progresso" do Marcar): o desafio do mês ("Dia N" + frase),
+  //  a página do mês (✓/✗ por tarefa e dia, com os pontos) e uma grelha de 17 semanas por hábito.
+  //  O histórico vem do appResumo (Diário, 120 dias); o dia que estás a marcar vem do que a app tem agora.
+  // ------------------------------------------------------------------
+  var VISTA_M = 'lista', PG_MES = 0;
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var FRASES = ['Cumpre as promessas que fazes a ti próprio.', 'Não precisas de ser perfeito, precisas de aparecer.', 'Um dia mau não apaga uma semana boa.',
+    'Pequenas vitórias, todos os dias.', 'Recomeçar não é começar do zero.', 'O que fazes hoje é quem és amanhã.', 'A disciplina é escolher o que queres mais em vez do que queres agora.',
+    'Feito é melhor do que perfeito.', '1% melhor do que ontem.', 'A motivação vai e vem. O hábito fica.', 'Não quebres a corrente.',
+    'Ninguém vê o treino, todos veem o resultado.', 'Faz hoje o que o teu eu do futuro vai agradecer.', 'Devagar também se chega, desde que não pares.',
+    'Começa pequeno, mas começa.', 'A versão nova de ti constrói-se nos dias aborrecidos.', 'Cada ✓ é um voto na pessoa que queres ser.', 'Não contes os dias, faz os dias contar.',
+    'Se falhaste ontem, hoje é o dia de voltar.', 'O conforto não constrói nada.', 'Foco no processo, o resultado vem.', 'Ganha o dia, um passo de cada vez.',
+    'Tu contra tu de ontem.', 'Promessa feita, promessa cumprida.', 'Consistência ganha à intensidade.', 'O difícil hoje é o normal amanhã.',
+    'Menos desculpas, mais ✓.', 'Acaba o que começaste.', 'Mantém o padrão, mesmo nos dias fracos.', 'Hoje conta.', 'Fecha o mês em força.'];
+  var CORES_HAB = ['#5B8FD6', '#4C8F64', '#B07ADB', '#E0A23C', '#3FB3A8', '#D46A8C'];
+  function verLista(modo) {
+    if (!EST) return;
+    var mudou = VISTA_M !== 'lista'; VISTA_M = 'lista';
+    if (EST.modo !== modo) { mudarDia(modo); if (mudou) desenharMarcar(); }
+    else if (mudou) { vibrar(); desenharMarcar(); }
+  }
+  function ymdS(s) { var d = new Date(Date.UTC(1899, 11, 30) + s * 864e5); return { a: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() }; }
+  function serieYMD(a, m, d) { return Math.round((Date.UTC(a, m, d) - Date.UTC(1899, 11, 30)) / 864e5); }
+  // histórico das tarefas: { nomes, alvo (o dia que estás a marcar), hoje, marca(nome, s) → 'v'|'x'|'n'|'', pontos(s) }
+  function histTarefas() {
+    if (!EST || typeof EST.dia !== 'number') return null;
+    var hoje = EST.dia, alvo = EST.modo === 'Ontem' ? hoje - 1 : hoje, D = RES && RES.diario, porDia = {}, pts = {};
+    if (D) D.dias.forEach(function (d) {
+      var mm = {}; for (var i = 0; i < D.tarefas.length; i++) mm[D.tarefas[i]] = d.m[i] === '-' ? '' : (d.m[i] || '');
+      porDia[d.s] = mm; pts[d.s] = d.p;
+    });
+    var vivo = {};
+    EST.tarefas.forEach(function (t) { var m = marcaDe(t); vivo[t.nome] = m === '✓' ? 'v' : m === '✗' ? 'x' : m === 'N/A' ? 'n' : ''; });
+    porDia[alvo] = vivo;
+    if (typeof EST.pontos === 'number') pts[alvo] = EST.pontos;
+    var nomes = EST.tarefas.filter(function (t) { return t.nivel !== 'X'; }).map(function (t) { return t.nome; });
+    return { nomes: nomes, alvo: alvo, hoje: hoje, temHist: !!(D && D.dias.length),
+      marca: function (n, s) { var d = porDia[s]; return d && d[n] ? d[n] : ''; },
+      pontos: function (s) { return typeof pts[s] === 'number' ? pts[s] : null; } };
+  }
+  // tira dos últimos 14 dias por baixo de cada tarefa
+  function tiraTarefa(t) {
+    var H = histTarefas(); if (!H || !H.temHist || t.nivel === 'X') return null;
+    var cel = [], ok = 0;
+    for (var s = H.alvo - 13; s <= H.alvo; s++) { var m = H.marca(t.nome, s); if (m === 'v') ok++; cel.push(el('i', { classe: m + (s === H.alvo ? ' h' : '') })); }
+    cel.push(el('span', { texto: ok + '/14' }));
+    return el('div', { classe: 't-tira', 'aria-label': t.nome + ': feita em ' + ok + ' dos últimos 14 dias' }, cel);
+  }
+  function cumpreDia(H, s) {
+    var ok = 0, x = 0; H.nomes.forEach(function (n) { var m = H.marca(n, s); if (m === 'v') ok++; else if (m === 'x') x++; });
+    return ok > 0 && ok / (ok + x) >= 0.7;
+  }
+  function desenharProgresso() {
+    var cx = $('progressoMarcar'); limpar(cx);
+    var H = histTarefas(); if (!H) return;
+    var y = ymdS(H.hoje), c = contas();
+    // 1) desafio do mês
+    var seq = 0; for (var s = H.alvo - 1; cumpreDia(H, s); s--) seq++;
+    if (cumpreDia(H, H.alvo)) seq++;
+    var pc = c.total ? Math.round(100 * c.feitas / c.total) : 0;
+    cx.appendChild(el('div', { classe: 'pg', id: 'pgDesafio' }, [
+      el('div', { classe: 'pg-ey', texto: MESES[y.m] + ' · desafio do mês' }),
+      el('div', { classe: 'pg-h', texto: 'Dia ' + y.d }),
+      el('div', { classe: 'pg-frase', texto: '«' + FRASES[(y.d - 1) % FRASES.length] + '»' }),
+      el('div', { classe: 'barra-ouro', role: 'progressbar', 'aria-valuenow': pc, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': 'Tarefas feitas ' + (EST.modo === 'Ontem' ? 'ontem' : 'hoje') }, [el('i', { style: 'width:' + pc + '%' })]),
+      el('div', { classe: 'pg-linha' }, [
+        el('span', {}, [el('b', { texto: c.feitas + '/' + c.total }), document.createTextNode(EST.modo === 'Ontem' ? ' ontem' : ' hoje')]),
+        el('span', {}, [document.createTextNode('🔥 '), el('b', { texto: seq + (seq === 1 ? ' dia' : ' dias') }), document.createTextNode(' seguidos com 70% ou mais')])
+      ])
+    ]));
+    // 2) página do mês
+    var mesIdx = y.a * 12 + y.m + PG_MES, ma = Math.floor(mesIdx / 12), mm = mesIdx % 12;
+    var s1 = serieYMD(ma, mm, 1), nd = new Date(Date.UTC(ma, mm + 1, 0)).getUTCDate(), sN = s1 + nd - 1;
+    var minMes = ymdS(H.hoje - 119), podeAnt = ma * 12 + mm > minMes.a * 12 + minMes.m;
+    var tot = 0, grelha = el('div', { classe: 'pg-mes', style: 'grid-template-columns: 82px repeat(' + nd + ', 1fr)' }, [el('div', { classe: 'nm' })]);
+    for (var d = 1; d <= nd; d++) grelha.appendChild(el('div', { classe: 'd' + (s1 + d - 1 === H.hoje ? ' hoje' : ''), texto: d === 1 || d % 5 === 0 || s1 + d - 1 === H.hoje ? String(d) : '' }));
+    H.nomes.forEach(function (n) {
+      grelha.appendChild(el('div', { classe: 'nm', texto: n }));
+      for (var d2 = 1; d2 <= nd; d2++) {
+        var sd = s1 + d2 - 1, m = sd > H.hoje ? '' : H.marca(n, sd);
+        if (m === 'v') tot++;
+        grelha.appendChild(el('div', { classe: 'pg-c ' + m + (sd > H.hoje ? ' fut' : '') + (sd === H.hoje ? ' h' : '') }));
+      }
+    });
+    var serie = []; for (var d3 = 1; d3 <= nd; d3++) { var sp = s1 + d3 - 1; if (sp <= H.hoje) serie.push([d3, H.pontos(sp)]); }
+    var comP = serie.filter(function (q) { return q[1] !== null; });
+    var graf;
+    if (comP.length) {
+      var W = 320, Hh = 74, mx = Math.max.apply(null, comP.map(function (q) { return q[1]; }).concat([1])), mn = Math.min.apply(null, comP.map(function (q) { return q[1]; }).concat([0]));
+      var X = function (dd) { return ((dd - 1) * (W - 8) / Math.max(1, nd - 1) + 4).toFixed(1); }, Y = function (v) { return (Hh - 6 - (v - mn) / Math.max(1, mx - mn) * (Hh - 16)).toFixed(1); };
+      var cam = '', ant = false;
+      serie.forEach(function (q) { if (q[1] === null) { ant = false; return; } cam += (ant ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1]) + ' '; ant = true; });
+      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.setAttribute('width', '100%'); svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Pontos por dia em ' + MESES[mm] + ': ' + comP.map(function (q) { return q[0] + ' ' + fmtV(q[1]); }).join(', '));
+      var add = function (tag, at) { var e = document.createElementNS(ns, tag); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); svg.appendChild(e); };
+      add('line', { x1: 0, x2: W, y1: Y(Math.max(mn, 0)), y2: Y(Math.max(mn, 0)), stroke: 'var(--linha)' });
+      add('path', { d: cam, fill: 'none', stroke: '#F0C86E', 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      comP.forEach(function (q) { add('circle', { cx: X(q[0]), cy: Y(q[1]), r: s1 + q[0] - 1 === H.alvo ? 4 : 2.2, fill: '#F0C86E' }); });
+      graf = svg;
+    } else graf = el('div', { classe: 'pg-vazio', texto: 'Ainda sem pontos neste mês.' });
+    var nomeMes = MESES[mm].charAt(0).toUpperCase() + MESES[mm].slice(1);
+    cx.appendChild(el('div', { classe: 'pg', id: 'pgMes' }, [
+      el('div', { classe: 'pg-top' }, [
+        el('div', {}, [el('div', { classe: 'pg-ey', texto: 'Página do mês' }), el('div', { classe: 'pg-mes-t', texto: nomeMes + ' ' + ma })]),
+        el('div', { classe: 'pg-tot' }, [el('b', { texto: tot + ' ✓' }), el('span', { texto: 'neste mês' })]),
+        el('div', { classe: 'pg-nav' }, [
+          el('button', { type: 'button', 'aria-label': 'Mês anterior', texto: '‹', disabled: !podeAnt, onclick: function () { PG_MES--; desenharProgresso(); } }),
+          el('button', { type: 'button', 'aria-label': 'Mês seguinte', texto: '›', disabled: PG_MES >= 0, onclick: function () { PG_MES++; desenharProgresso(); } })
+        ])
+      ]),
+      grelha,
+      el('div', { classe: 'pg-leg' }, [el('span', {}, [el('i', { style: 'background:#4C8F64' }), document.createTextNode('feita')]),
+        el('span', {}, [el('i', { style: 'background:#C0584A' }), document.createTextNode('falhou')]),
+        el('span', {}, [el('i', { style: 'background:var(--cinza)' }), document.createTextNode('não conta')])]),
+      el('div', { classe: 'pg-sub' }, [el('span', { texto: 'Pontos por dia' }), comP.length ? el('span', { texto: 'máx. ' + fmtV(mx) }) : null]),
+      graf
+    ]));
+    // 3) grelhas de 17 semanas por hábito (colunas = semanas, de segunda a domingo; a última é esta semana)
+    var fimSem = H.hoje - dowS(H.hoje) + 6, ini = fimSem - 7 * 17 + 1, totHab = 0, cards = [];
+    H.nomes.forEach(function (n, i) {
+      var cel = [], ok = 0;
+      for (var s2 = ini; s2 <= fimSem; s2++) {
+        var m2 = s2 > H.hoje ? '' : H.marca(n, s2); if (m2 === 'v') ok++;
+        cel.push(el('i', { classe: (m2 === 'v' ? 'v' : '') + (s2 > H.hoje ? ' fut' : '') + (s2 === H.alvo ? ' h' : '') }));
+      }
+      var st = 0, s3 = H.marca(n, H.alvo) === 'v' ? H.alvo : H.alvo - 1;
+      for (; s3 >= ini; s3--) { var m3 = H.marca(n, s3); if (m3 === 'v') st++; else if (m3 !== 'n') break; }
+      totHab += ok;
+      cards.push(el('div', { classe: 'pg' }, [el('div', { classe: 'pg-hn', texto: n }),
+        el('div', { classe: 'pg-hs' }, [el('b', { texto: String(ok) }), document.createTextNode(ok === 1 ? ' dia · 🔥 ' : ' dias · 🔥 ' ), document.createTextNode(String(st))]),
+        el('div', { classe: 'pg-heat', style: '--k:' + CORES_HAB[i % CORES_HAB.length], role: 'img', 'aria-label': n + ': feita em ' + ok + ' dias nas últimas 17 semanas; ' + st + ' seguidos' }, cel)]));
+    });
+    cx.appendChild(el('div', { classe: 'pg', id: 'pgHabitos' }, [
+      el('div', { classe: 'pg-ey', texto: 'Os teus hábitos · últimas 17 semanas' }),
+      el('div', { classe: 'pg-big' }, [el('b', { texto: H.nomes.length + ' hábitos' }), document.createTextNode(' · ' + totHab + ' dias cumpridos.')]),
+      H.temHist ? null : el('div', { classe: 'pg-vazio', texto: RES_ERRO ? 'Não consegui ler o Diário: ' + RES_ERRO : (A_RES || !RES ? 'A carregar o histórico…' : 'Ainda sem registos no Diário: as grelhas enchem à medida que marcas.') })
+    ]));
+    cx.appendChild(el('div', { classe: 'pg-hab' }, cards));
   }
 
   // ------------------------------------------------------------------
@@ -3316,8 +3503,9 @@ var INICIAL = null;
   });
   ligarZoom();
   $('btAtualizar').addEventListener('click', function () { atualizar(); });
-  $('btHoje').addEventListener('click', function () { mudarDia('Hoje'); });
-  $('btOntem').addEventListener('click', function () { mudarDia('Ontem'); });
+  $('btHoje').addEventListener('click', function () { verLista('Hoje'); });
+  $('btOntem').addEventListener('click', function () { verLista('Ontem'); });
+  $('btProg').addEventListener('click', function () { if (VISTA_M === 'progresso' || !EST) return; VISTA_M = 'progresso'; vibrar(); desenharMarcar(); });
   $('tOpcoesBt').addEventListener('click', alternarOpcoesT);
   $('tBtSessao').addEventListener('click', abrirSessaoT);
   $('tLeveNao').addEventListener('click', function () { leveT(false); });
