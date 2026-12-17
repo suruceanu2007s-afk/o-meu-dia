@@ -3675,7 +3675,7 @@ var INICIAL = null;
   function imagem3d(codigo) {
     var c = IMG3D_IGUAL[codigo] || codigo;
     if (!window.APP_API || IMG3D.indexOf(c) < 0) return null;      // só no site (as imagens vêm com ele)
-    return 'ex/' + encodeURIComponent(c.replace(/ /g, '_')) + '.jpg?v=1';
+    return 'ex/' + encodeURIComponent(c.replace(/ /g, '_')) + '.jpg?v=2';
   }
   function cartaoGuia(ex, fotos, saiu) {
     var E = EX[SUB], chave = SUB + '|' + ex.titulo, aberto = !!ABERTOS[chave];
