@@ -1,6 +1,6 @@
 // Guarda a app no telemóvel: abre logo e funciona sem rede.
 // Os pedidos à folha (POST para o Google) nunca passam por aqui.
-var VERSAO = 'o-meu-dia-95f083e778';
+var VERSAO = 'o-meu-dia-2032491305';
 var FOTOS = 'o-meu-dia-fotos';      // as imagens dos exercícios ficam de uma versão para a outra
 var FICHEIROS = ["./", "manifest.webmanifest", "baskerville.woff", "icone-192.png", "icone-512.png", "icone-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "boneco.bin", "exercicios.json"];
 function eFoto(u) { return /\/ex\/[^\/]+\.jpg$/.test(new URL(u).pathname); }

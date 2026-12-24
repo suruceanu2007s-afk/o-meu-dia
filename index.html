@@ -754,6 +754,7 @@ body.com-desc .pag-corpo, body.com-desc main { padding-bottom: calc(190px + env(
 .chip:disabled { opacity: .4; }
 .tm-pm button:disabled { opacity: .35; }
 .pe-cod { text-align: center; }
+#tNivel { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -1468,6 +1469,8 @@ var INICIAL = null;
       eq: r[8].split('/').map(function (o) { return o.split('+'); }), niv: r[9], forca: !!r[10], img: r[11] || '', alt: r[12].map(function (n) { return 'EX' + ('00' + n).slice(-3); }), zona: r[13] ? r[13].split(' ') : [], uni: !!r[14], busca: r[15] };
     BIB_POR[x.cod] = x; return x;
   });
+  // outros nomes que se usam no ginásio (para a procura encontrar na mesma)
+  [["peck deck, pec deck, voador, borboleta, butterfly",[12,75]],["peck deck invertido, reverse peck deck, voador invertido",[41]],["crossover, cross over, cabos",[5,13,19]],["aberturas, voos",[12,13,14,75,68]],["chest press",[8,72,74]],["dips, mergulhos, paralelas",[22,23,57,88,101]],["barra fixa, elevações na barra",[117,118,119,122,123]],["puxador, polia alta, puxador alto",[109,110,111,112]],["remada baixa, remo, polia baixa",[128,135,131]],["remada cavalinho",[136,137]],["remada unilateral, serrote",[130]],["pulldown com corda",[125]],["overhead, military, desenvolvimento",[26,27,28,29]],["elevações laterais, voos laterais",[36,37,38,39,95]],["deltoide posterior, ombro posterior, pássaro",[41,42,43,67,98]],["coifa dos rotadores, manguito, rotação externa",[104,105]],["rotação interna",[106]],["tríceps testa, skull crusher, testa",[52,99]],["tríceps francês, francês",[50,66,49]],["tríceps corda",[55,49]],["tríceps barra",[54]],["patada de tríceps",[61]],["rosca direta, curl barra ez, curl de bíceps",[176]],["rosca alternada, curl alternado",[175]],["rosca scott, banco scott",[172,173,190]],["rosca martelo, curl martelo",[188,189,191]],["bíceps na polia",[177,178,181]],["leg press, prensa",[214,215,216,217]],["leg extension, extensora, cadeira extensora, quadríceps na máquina",[235]],["leg curl, flexora, mesa flexora, isquiotibiais, femoral",[247,248,249]],["lunges, afundos, avanços, passada",[230,231,228,279,284]],["squat, agachamento livre",[218,219,224]],["pendular",[212]],["búlgaro",[229]],["stiff, romeno, rdl",[240,241,242,243]],["deadlift, terra, levantamento terra",[164,165,234,269,245]],["abdutora, abdutores",[271,273,272]],["adutora, adutores",[280,281]],["elevação pélvica, ponte",[258,259,260,261,262]],["glúteo na polia, kickback",[263,264]],["swing, balanço",[270]],["panturrilha, gémeos em pé, calf",[288,290,292,293]],["panturrilha sentado, gémeos sentado, sóleo, solhar",[295,296]],["hiperextensão, lombares",[161,162,163]],["encolhimento de ombros, trapézios, shrugs",[153,154,155,156]],["farmer walk, passeio do agricultor",[206]],["plank",[335,324]],["oblíquos",[320,321,326,327,332]],["russian twist",[329]],["elevação de pernas, abdominal inferior",[309,310,311,312,313]],["mountain climber",[342]],["flexão de braços, push up",[16,62,60]],["vácuo abdominal",[346]]].forEach(function (q) { q[1].forEach(function (n) { var x = BIB_POR['EX' + ('00' + n).slice(-3)]; if (x) x.busca += ', ' + q[0]; }); });
   SALTOS.forEach(function (r) { var x = { cod: r[0], nome: r[1], grupo: r[2], tipo: r[3], kr: r[4], mov: r[5], mp: r[6].split(' '), ms: r[7].split(' '), eq: [[r[8]]], niv: r[9], forca: false, img: r[11], alt: [], zona: r[13].split(' '), uni: !!r[14], busca: r[15], s: r[16], reps: r[17] }; BIB_POR[x.cod] = x; BIB_L.push(x); });
   // material (os nomes que aparecem) e por onde se arruma
   var MATERIAL = [['Ginásio', [['MAQ', 'Máquinas'], ['POL', 'Polias e cabos'], ['SMI', 'Smith'], ['B45', 'Banco de 45° (lombar)']]],
@@ -3793,7 +3796,7 @@ var INICIAL = null;
     cx.appendChild(el('div', { classe: 'hj-leg' }, [el('i'), el('span', { texto: 'alvo: ' + a[0] + ' a ' + a[1] + ' séries. Os músculos que só ajudam contam meia série' })]));
     V.forEach(function (v) {
       var i = el('i'), u = el('u'); i.style.width = 100 * v.sem / max + '%'; u.style.left = 100 * a[0] / max + '%'; u.style.width = 100 * (a[1] - a[0]) / max + '%';
-      cx.appendChild(el('div', { classe: 'hj-bar' + (v.sem < a[0] - 0.01 ? ' pouco' : ' ok') }, [el('span', { texto: v.n }), el('span', { classe: 'p' }, [u, i]), el('b', { texto: fmtV(Math.round(v.sem)) })]));
+      cx.appendChild(el('div', { classe: 'hj-bar' + (Math.round(v.sem) < a[0] ? ' pouco' : ' ok') }, [el('span', { texto: v.n }), el('span', { classe: 'p' }, [u, i]), el('b', { texto: fmtV(Math.round(v.sem)) })]));
       if (v.sem > 20.4) av.push(v.n + ': ' + fmtV(Math.round(v.sem)) + ' séries por semana. A partir de 20, o ganho extra é pequeno.'); if (v.dia > 11.4) av.push(v.n + ': ' + fmtV(Math.round(v.dia)) + ' séries no mesmo treino. Acima de 11, rende mais dividi-las por dois dias.');
     });
     if (av.length) cx.appendChild(el('ul', { classe: 'gx-pts tm-av' }, av.map(function (t) { return el('li', { texto: t }); })));
