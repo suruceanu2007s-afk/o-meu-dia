@@ -1,12 +1,16 @@
 // Guarda a app no telemóvel: abre logo e funciona sem rede.
 // Os pedidos à folha (POST para o Google) nunca passam por aqui.
-var VERSAO = 'o-meu-dia-2032491305';
+var VERSAO = 'o-meu-dia-9854b96a79';
 var FOTOS = 'o-meu-dia-fotos';      // as imagens dos exercícios ficam de uma versão para a outra
 var FICHEIROS = ["./", "manifest.webmanifest", "baskerville.woff", "icone-192.png", "icone-512.png", "icone-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "boneco.bin", "exercicios.json"];
-function eFoto(u) { return /\/ex\/[^\/]+\.jpg$/.test(new URL(u).pathname); }
+var MUSCULOS = [];      // as imagens dos músculos guardam-se logo, para funcionarem sem rede
+function eFoto(u) { return /\/(ex\/[^\/]+\.jpg|mus\/[^\/]+\.webp)$/.test(new URL(u).pathname); }
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSAO).then(function (c) { return c.addAll(FICHEIROS.map(function (f) { return new Request(f, { cache: 'reload' }); })); })
     .then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(FOTOS).then(function (c) {
+    return Promise.all(MUSCULOS.map(function (f) { var u = new URL(f, self.location.href).href; return c.match(u).then(function (x) { return x || fetch(u, { cache: 'reload' }).then(function (r) { return r.ok && c.put(u, r); }); }).catch(function () {}); }));
+  }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {

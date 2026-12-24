@@ -2508,7 +2508,7 @@ var INICIAL = null;
       if (ABA === 'marcar' && EST) desenharMarcar();
     });
   }
-  function maxKg(se) { var m = null; (se || []).forEach(function (x) { if (typeof x[1] === 'number' && (m === null || x[1] > m)) m = x[1]; }); return m; }
+  function maxKg(se) { var m = null; (se || []).forEach(function (x) { if (x && typeof x[1] === 'number' && (m === null || x[1] > m)) m = x[1]; }); return m; }
   // tudo o que o Início mostra, num objeto (também usado pelos testes)
   function contasInicio() {
     var hoje = EST.dia, seg = hoje - dowS(hoje), D = RES && RES.diario, TR = clona(feitos());
@@ -4267,7 +4267,7 @@ var INICIAL = null;
     if (modo === 'carga') return maxKg(se);
     var m = null;
     (se || []).forEach(function (x) {
-      var r = numV(x[0]), kg = numV(x[1]);
+      if (!x) return; var r = numV(x[0]), kg = numV(x[1]);
       if (r === null || kg === null || r <= 0 || r > 20 || kg <= 0) return;
       var e = kg * 36 / (37 - r);
       if (m === null || e > m) m = e;
