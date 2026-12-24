@@ -755,6 +755,44 @@ body.com-desc .pag-corpo, body.com-desc main { padding-bottom: calc(190px + env(
 .tm-pm button:disabled { opacity: .35; }
 .pe-cod { text-align: center; }
 #tNivel { white-space: nowrap; }
+/* ---------- exercícios por músculo e por parte ---------- */
+.bib-r { display: flex; gap: 8px; }
+.bib-r button { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; border: 1px solid #5A4726; background: linear-gradient(145deg, #3A2E19, #221E1A 62%); color: var(--texto); font-size: 14px; font-weight: 650; padding: 0 6px; white-space: nowrap; }
+.bib-r svg { width: 18px; height: 18px; color: var(--verde); flex: none; }
+.mg-l { padding: 0 12px; }
+.mg { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.mg + .mg { border-top: 1px solid var(--linha2); }
+.mg-i { flex: none; width: 74px; height: 74px; border-radius: 16px; border: 0; padding: 0; overflow: hidden; background: radial-gradient(circle at 50% 38%, #2E2820, #14110D 78%); }
+.mg-i img, .mp-i img, .mp-si img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.mg-t { flex: 1; min-width: 0; }
+.mg-n { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; border: 0; background: none; padding: 0 0 4px; color: var(--texto); text-align: left; }
+.mg-n b { font-size: 17px; line-height: 1.2; }
+.mg-n span { color: var(--suave); font-size: 13.5px; font-variant-numeric: tabular-nums; flex: none; }
+.mg-p { display: flex; flex-wrap: wrap; gap: 6px 5px; }
+.mg-p button { min-height: 38px; padding: 0 8.5px; border-radius: 12px; border: 1px solid #4A3E2A; background: var(--chip); color: var(--texto); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.mg-p button:active, .bib-r button:active { background: #4A3A1E; border-color: var(--verde); }
+.mp-b { position: sticky; top: -6px; z-index: 4; display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: -2px -16px 0; padding: 10px 16px 8px; background: var(--fundo); }
+.mp-b::-webkit-scrollbar { display: none; }
+.mp-b button { flex: none; min-height: 42px; padding: 0 15px; border-radius: 13px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); font-size: 14.5px; font-weight: 650; }
+.mp-b button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: var(--sobre-verde); }
+.mp-c { display: grid; grid-template-columns: 116px 1fr; gap: 0 14px; align-items: center; padding: 10px; }
+.mp-i { width: 116px; height: 116px; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #2E2820, #14110D 78%); }
+.mp-t { min-width: 0; padding-right: 4px; }
+.mp-t b { display: block; font-size: 17px; line-height: 1.2; }
+.mp-t .suave { display: block; font-size: 13px; line-height: 1.3; margin-top: 2px; }
+.mp-t p { margin: 7px 0 0; font-size: 14.5px; line-height: 1.35; }
+.mp-nt { grid-column: 1 / -1; margin-top: 10px; padding: 9px 4px 0; border-top: 1px solid var(--linha2); color: var(--suave); font-size: 13px; line-height: 1.4; }
+.mp-nt a { color: var(--verde); }
+.mp-s { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 6px 4px 0; color: var(--texto); text-align: left; min-height: 52px; }
+.mp-s b { flex: 1; font-size: 17px; }
+.mp-s .suave { font-size: 13.5px; }
+.mp-si { flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #2E2820, #14110D 78%); }
+.mapa-sel { flex-wrap: wrap; }
+.mapa-sel > span { flex: 1 1 100%; }
+.mapa-sel-b { display: flex; gap: 8px; width: 100%; }
+.mapa-sel .mapa-sel-b button { flex: 1; min-height: 44px; border: 1px solid var(--linha); border-radius: 12px; background: var(--chip); color: var(--texto); font-size: 14.5px; font-weight: 700; padding: 0 10px; }
+.mapa-sel .mapa-sel-b button.forte { background: var(--verde); border-color: var(--verde); color: var(--sobre-verde); }
+@media (max-width: 350px) { .bib-r svg { display: none; } }
 </style>
 </head>
 <body>
@@ -1380,7 +1418,7 @@ var INICIAL = null;
       $('topoDia').textContent = diaTreinoTexto(EST_T.hoje);
       $('topoTitulo').textContent = 'Treino';
     } else if (ABA === 'exercicios') {
-      $('topoDia').textContent = BIBS.car ? 'Cardio' : BIBS.g || (BIBS.dia ? 'Treino ' + BIBS.dia : 'Biblioteca');
+      $('topoDia').textContent = rotuloBib();
       $('topoTitulo').textContent = 'Exercícios';
     } else {
       $('topoDia').textContent = EST ? (ontem ? '⏪ Ontem · ' : '') + (EST.diaTexto || '') : '';
@@ -1883,7 +1921,7 @@ var INICIAL = null;
     PROPRIOS = {};
     PLANO.prop.forEach(function (q) {
       if (!q || !q.cod) return;
-      PROPRIOS[q.cod] = { cod: q.cod, nome: q.nome, grupo: q.grupo || 'Outros', tipo: q.tipo || 'i', kr: q.kr || 'i', mov: '', mp: q.mp || [], ms: q.ms || [], eq: [[q.eq || 'MAQ']], niv: 1, forca: false, img: '', alt: [], zona: [], uni: !!q.uni, busca: '', meu: true };
+      PROPRIOS[q.cod] = { cod: q.cod, nome: q.nome, grupo: q.grupo || 'Outros', tipo: q.tipo || 'i', kr: q.kr || 'i', mov: '', mp: q.mp || [], ms: q.ms || [], eq: [[q.eq || 'MAQ']], niv: 1, forca: false, img: '', alt: [], zona: [], uni: !!q.uni, busca: '', meu: true, pt: q.pt || '' };
       delete MAPA_EX[q.cod];
     });
   }
@@ -2232,7 +2270,7 @@ var INICIAL = null;
     var v = U.V.v[U.sel] || 0, n = mapaNivel(v, MAPA_ALVO[U.modo]), p = U.sel;
     box.appendChild(el('div', { classe: 'mapa-sel' }, [
       el('span', null, [el('b', { texto: MAPA_D.nomes[p] }), document.createTextNode(' · ' + (v ? mapaFmt(v) + ' séries · ' + MAPA_NIVEL[n] : 'por treinar'))]),
-      el('button', { type: 'button', texto: 'Detalhes ›', onclick: function () { mapaFolha(p); } })]));
+      el('div', { classe: 'mapa-sel-b' }, [el('button', { type: 'button', texto: 'Detalhes', onclick: function () { mapaFolha(p); } }), BONECO_LUGAR[p] ? el('button', { classe: 'forte', type: 'button', texto: 'Ver exercícios', onclick: function () { var l = BONECO_LUGAR[p].split('.'); fecharMapa(); irMusculo(l[0], l[1]); } }) : null])]));
   }
   function mapaFrame(rapido) { var U = MAPA_UI; if (!U || !U.r) return; U.r.desenhar(); mapaEtiquetas(rapido); }
   function mapaVista(yaw, pitch, dist) {                    // anima até uma vista
@@ -2342,7 +2380,7 @@ var INICIAL = null;
       var nV = dv.getUint32(4, true), nF = dv.getUint32(8, true), c = [dv.getFloat32(12, true), dv.getFloat32(16, true), dv.getFloat32(20, true)], esc = dv.getFloat32(24, true);
       var o = 28, pos = new Int16Array(buf, o, nV * 3); o += nV * 6;
       var nor = new Int8Array(buf, o, nV * 3); o += nV * 3;
-      var id = new Uint8Array(buf, o, nV); o += nV; var ao = new Uint8Array(buf, o, nV); o += nV; var bd = new Uint8Array(buf, o, nV); o += nV;
+      var id = new Uint8Array(buf, o, nV); o += nV; var kD = (MAPA_D.partes.indexOf('dorsal') + 1) * 2, kL = (MAPA_D.partes.indexOf('lombar') + 1) * 2; for (var r = 0; r < nV; r++) if ((id[r] === kD || id[r] === kD + 1) && Math.abs(pos[r * 3] / 32767 * esc + c[0]) < 0.036) id[r] = kL + (id[r] - kD); var ao = new Uint8Array(buf, o, nV); o += nV; var bd = new Uint8Array(buf, o, nV); o += nV;
       o += (4 - o % 4) % 4;
       var idx = nV < 65536 ? new Uint16Array(buf, o, nF * 3) : new Uint32Array(buf, o, nF * 3);
       // altura de cada parte (para o fogo subir da base) e o centro do corpo
@@ -3678,7 +3716,7 @@ var INICIAL = null;
     if (dor) corpo.push(el('p', { classe: 'hj-txt', texto: 'Se a dor é forte, apareceu de repente ou não passa, para o treino e fala com um médico ou fisioterapeuta.' }));
     if (!L.length) corpo.push(el('p', { classe: 'hj-txt', texto: dor ? 'Não há nenhum que poupe essa zona e trabalhe o mesmo músculo com o teu material. Hoje é melhor saltar este exercício.' : 'Não há alternativas com o teu material.' }));
     L.slice(0, 8).forEach(function (a) { corpo.push(linhaExercicio(a.x, { sub: (a.x.mov === X.mov ? 'Mesmo movimento · ' : '') + materialCurto(a.x), tag: a.da ? 'Da pesquisa' : '', fn: function () { decidirTroca(o, a.x.cod); }, ver: true })); });
-    corpo.push(el('button', { classe: 'bt-contorno tm-largo', type: 'button', texto: 'Ver todos: ' + X.grupo.toLowerCase(), onclick: function () { fecharQuadro(); escolherExercicio({ titulo: 'Trocar ' + X.nome, grupo: X.grupo, fora: fora, cb: function (c) { decidirTroca(o, c); } }); } }));
+    corpo.push(el('button', { classe: 'bt-contorno tm-largo', type: 'button', texto: 'Ver todos: ' + (X.kr === 'j' ? 'saltos' : parteTxt(X).toLowerCase()), onclick: function () { fecharQuadro(); escolherExercicio({ titulo: 'Trocar ' + X.nome, de: cod, fora: fora, cb: function (c) { decidirTroca(o, c); } }); } }));
     corpo.push(el('div', { classe: 'tm-duas' }, [el('button', { classe: 'hj-lig', type: 'button', texto: 'Não há no meu ginásio', onclick: function () { PLANO.sem[cod] = 1; guardarPlano(); vibrar(); toast('Não volto a sugerir: ' + X.nome); abrirTrocar(o, dor, aberto); } }), el('button', { classe: 'hj-lig', type: 'button', texto: 'Não gosto deste', onclick: function () { PLANO.nao[cod] = 1; guardarPlano(); vibrar(); toast('Não volto a sugerir: ' + X.nome); abrirTrocar(o, dor, aberto); } })]));
     abrirQuadro('Trocar por outro', (x ? x.titulo : X.nome) + ' · ' + musculosTxt(X.mp).slice(0, 2).join(', ').toLowerCase(), corpo);
   }
@@ -4475,6 +4513,89 @@ var INICIAL = null;
 
   function svg(html) { var s = document.createElement('span'); s.innerHTML = html; return s.firstChild; }
   // ------------------------------------------------------------------
+  //  MÚSCULOS E PARTES: como os exercícios estão arrumados (02.1 e a página de cada exercício)
+  //  grupo: { id, n: nome, z: zona, p: partes }
+  //  parte: { id, b: no botão, n: título, o: onde fica, c: como se treina, nt: nota, ft: fonte, g: grupo da biblioteca, m: códigos (para os que crias) }
+  // ------------------------------------------------------------------
+  var MUSC = [
+    { id: 'peito', n: 'Peito', z: 'Parte de cima', p: [
+      { id: 'cima', b: 'Cima', n: 'Peito de cima', o: 'Por baixo da clavícula', c: 'Empurra para cima: banco inclinado, a cerca de 30°, ou polias de baixo para cima.', g: 'Peito', m: 'PEI-S' },
+      { id: 'meio', b: 'Meio', n: 'Peito do meio', o: 'A parte maior do peito', c: 'Empurra em frente ou junta os braços à frente do peito.', g: 'Peito', m: 'PEI-M' },
+      { id: 'baixo', b: 'Baixo', n: 'Peito de baixo', o: 'A linha de baixo do peito', c: 'Empurra para baixo: banco declinado, fundos ou polias de cima para baixo.', g: 'Peito', m: 'PEI-I' }] },
+    { id: 'costas', n: 'Costas', z: 'Parte de cima', p: [
+      { id: 'dorsal', b: 'Dorsal', n: 'Dorsal', o: 'Os lados das costas', c: 'Puxa para baixo, ou rema com os cotovelos junto ao corpo.', g: 'Costas', m: 'DOR' },
+      { id: 'meio', b: 'Meio', n: 'Meio das costas', o: 'Entre as omoplatas: trapézio do meio e romboides', c: 'Rema com os cotovelos abertos e junta as omoplatas atrás.', g: 'Costas', m: 'TRA-M ROM' },
+      { id: 'lombar', b: 'Lombar', n: 'Lombar', o: 'O fundo das costas, ao lado da coluna', c: 'Estica as costas no banco de 45° ou na máquina, ou levanta peso do chão.', g: 'Lombar', m: 'ERE' },
+      { id: 'trapc', b: 'Trapézio cima', n: 'Trapézio de cima', o: 'Entre o pescoço e os ombros', c: 'Encolhe os ombros para as orelhas.', g: 'Trapézio', m: 'TRA-S' },
+      { id: 'trapb', b: 'Trapézio baixo', n: 'Trapézio de baixo', o: 'Por baixo das omoplatas, junto à coluna', c: 'Levanta os braços em Y, de barriga para baixo, ou baixa os ombros pendurado na barra.', g: 'Costas', m: 'TRA-I' }] },
+    { id: 'ombros', n: 'Ombros', z: 'Parte de cima', p: [
+      { id: 'frente', b: 'Frente', n: 'Ombro da frente', o: 'Deltoide da frente', c: 'Empurra para cima da cabeça ou levanta os braços à frente. Também já trabalha nos supinos.', g: 'Ombros', m: 'OMB-F' },
+      { id: 'lado', b: 'Lado', n: 'Lado do ombro', o: 'Deltoide do lado', c: 'Afasta os braços do corpo, para os lados.', g: 'Ombros', m: 'OMB-L' },
+      { id: 'tras', b: 'Trás', n: 'Trás do ombro', o: 'Deltoide de trás', c: 'Abre os braços para trás ou puxa com os cotovelos abertos.', g: 'Ombros', m: 'OMB-T' },
+      { id: 'rot', b: 'Rotadores', n: 'Rotadores do ombro', o: 'Músculos pequenos que seguram o ombro no sítio', c: 'Roda o braço para fora ou para dentro, com pouco peso.', g: 'Ombros', m: 'COI-I COI-R' }] },
+    { id: 'biceps', n: 'Bíceps', z: 'Parte de cima', nt: 'As duas cabeças trabalham sempre juntas. Nos estudos, o bíceps cresceu parecido com o braço atrás, ao lado ou à frente do corpo.', p: [
+      { id: 'longa', b: 'Cabeça longa', n: 'Bíceps, cabeça longa', o: 'O lado de fora do bíceps', c: 'Braço atrás do corpo, que a estica mais.', nt: 1, g: 'Bíceps', m: 'BIC-L' },
+      { id: 'curta', b: 'Cabeça curta', n: 'Bíceps, cabeça curta', o: 'O lado de dentro do bíceps', c: 'Braço à frente do corpo, como no banco Scott.', nt: 1, g: 'Bíceps', m: 'BIC-C' },
+      { id: 'duas', b: 'As duas', n: 'Bíceps, as duas cabeças', o: 'O bíceps todo', c: 'Braço ao lado do corpo, palma para cima.', g: 'Bíceps', m: 'BIC-L BIC-C' },
+      { id: 'braquial', b: 'Braquial', n: 'Braquial', o: 'Por baixo do bíceps, do lado de fora', c: 'Dobra o cotovelo com o polegar para cima ou a palma para baixo.', g: 'Bíceps', m: 'BRQ ANT-B' }] },
+    { id: 'triceps', n: 'Tríceps', z: 'Parte de cima', p: [
+      { id: 'longa', b: 'Cabeça longa', n: 'Tríceps, cabeça longa', o: 'Atrás do braço, do lado de dentro', c: 'Estica o cotovelo com os braços acima da cabeça ou deitado.', g: 'Tríceps', m: 'TRI-L' },
+      { id: 'lateral', b: 'Lateral e medial', n: 'Tríceps, lateral e medial', o: 'O lado de fora e o fundo, perto do cotovelo', c: 'Empurra para baixo com os braços junto ao corpo.', g: 'Tríceps', m: 'TRI-A TRI-M' }] },
+    { id: 'antebraco', n: 'Antebraço', z: 'Parte de cima', p: [
+      { id: 'dentro', b: 'Dentro', n: 'Antebraço por dentro', o: 'O lado da palma da mão', c: 'Dobra o pulso ou agarra com força.', g: 'Antebraço', m: 'ANT-F' },
+      { id: 'fora', b: 'Fora', n: 'Antebraço por fora', o: 'O lado das costas da mão', c: 'Levanta as costas da mão ou abre os dedos.', g: 'Antebraço', m: 'ANT-R ANT-D ANT-U' },
+      { id: 'braqr', b: 'Braquiorradial', n: 'Braquiorradial', o: 'Em cima, perto do cotovelo', c: 'Dobra o cotovelo com o polegar para cima ou a palma para baixo.', g: 'Bíceps', m: 'ANT-B BRQ' }] },
+    { id: 'quadriceps', n: 'Quadríceps', z: 'Pernas', p: [
+      { id: 'vastos', b: 'Vastos', n: 'Vastos', o: 'Os lados da coxa, com a “gota” por cima do joelho', c: 'Agacha ou empurra a prensa.', g: 'Quadríceps', m: 'QUA-L QUA-M QUA-I' },
+      { id: 'reto', b: 'Reto femoral', n: 'Reto femoral', o: 'O meio da coxa, à frente', c: 'Estica o joelho contra o peso. A agachar ou na prensa cresce pouco ou nada.', g: 'Quadríceps', m: 'QUA-R QUA-L QUA-M QUA-I' }] },
+    { id: 'tras', n: 'Trás da coxa', z: 'Pernas', p: [
+      { id: 'anca', b: 'Pela anca', n: 'Trás da coxa, pela anca', o: 'Os músculos compridos, do glúteo ao joelho', c: 'Dobra-te pela anca com os joelhos quase esticados, como no peso morto romeno.', g: 'Trás da coxa', m: 'ISQ-L ISQ-M ISQ-T' },
+      { id: 'joelho', b: 'Pelo joelho', n: 'Trás da coxa, pelo joelho', o: 'Mais a parte de baixo, perto do joelho', c: 'Dobra o joelho contra o peso. Só assim trabalhas a cabeça curta, que não chega à anca.', ft: 'https://doi.org/10.1519/JSC.0000000000000598', g: 'Trás da coxa', m: 'ISQ-T ISQ-C ISQ-L ISQ-M' }] },
+    { id: 'gluteos', n: 'Glúteos e anca', z: 'Pernas', p: [
+      { id: 'max', b: 'Máximo', n: 'Glúteo máximo', o: 'O maior, atrás', c: 'Empurra com a anca: hip thrust, ponte ou coice.', g: 'Glúteos', m: 'GLU-X' },
+      { id: 'medio', b: 'Médio', n: 'Glúteo médio', o: 'De lado, por cima da anca', c: 'Afasta a perna para o lado.', g: 'Glúteos', m: 'GLU-M GLU-N' },
+      { id: 'adutores', b: 'Interior da coxa', n: 'Interior da coxa', o: 'Os adutores, entre as pernas', c: 'Junta as pernas contra o peso.', g: 'Interior da coxa', m: 'ADU' },
+      { id: 'flexores', b: 'Flexores', n: 'Flexores da anca', o: 'À frente, onde a perna dobra', c: 'Levanta o joelho contra o peso.', g: 'Flexores da anca', m: 'ILP' }] },
+    { id: 'gemeos', n: 'Gémeos e canela', z: 'Pernas', p: [
+      { id: 'gemeos', b: 'Gémeos', n: 'Gémeos', o: 'A barriga da perna, por cima', c: 'Sobe nas pontas dos pés com o joelho esticado.', g: 'Gémeos', m: 'GEM-M GEM-L' },
+      { id: 'solhar', b: 'Solhar', n: 'Solhar', o: 'Por baixo dos gémeos', c: 'Sobe nas pontas dos pés com o joelho dobrado.', g: 'Gémeos', m: 'SOL' },
+      { id: 'canela', b: 'Canela', n: 'Canela', o: 'À frente, por baixo do joelho', c: 'Puxa a ponta do pé para cima.', g: 'Canela', m: 'TIB' }] },
+    { id: 'abdominais', n: 'Abdominais', z: 'Tronco', nt: 'É um só músculo e trabalha sempre todo. Os estudos não mostram bem a separação entre cima e baixo.', p: [
+      { id: 'cima', b: 'Cima', n: 'Abdominais de cima', o: 'Por cima do umbigo', c: 'Enrola o tronco, a aproximar as costelas da bacia.', nt: 1, g: 'Abdominais', m: 'ABD' },
+      { id: 'baixo', b: 'Baixo', n: 'Abdominais de baixo', o: 'Por baixo do umbigo', c: 'Enrola a bacia, a subir os joelhos ou as pernas.', nt: 1, g: 'Abdominais', m: 'ABD' },
+      { id: 'lados', b: 'Lados', n: 'Oblíquos', o: 'Os lados da barriga', c: 'Roda ou inclina o tronco contra o peso.', g: 'Abdominais', m: 'OBE OBI' },
+      { id: 'cinta', b: 'Cinta', n: 'Cinta abdominal', o: 'A barriga toda e o fundo das costas', c: 'Aguenta firme, sem deixar as costas mexer, como na prancha.', g: 'Abdominais', m: 'ABD OBE OBI TRV ERE' }] },
+    { id: 'saltos', n: 'Saltos', z: 'Outros', p: [] }];
+  var MUSC_POR = {}; MUSC.forEach(function (g) { MUSC_POR[g.id] = g; g.por = {}; g.p.forEach(function (p) { g.por[p.id] = p; }); });
+
+  // código do músculo principal → parte
+  var COD_PARTE = { 'PEI-S': 'peito.cima', 'PEI-M': 'peito.meio', 'PEI-I': 'peito.baixo', 'DOR': 'costas.dorsal', 'TRA-M': 'costas.meio', 'ROM': 'costas.meio', 'TRA-S': 'costas.trapc', 'TRA-I': 'costas.trapb', 'ERE': 'costas.lombar',
+    'OMB-F': 'ombros.frente', 'OMB-L': 'ombros.lado', 'OMB-T': 'ombros.tras', 'COI-I': 'ombros.rot', 'COI-R': 'ombros.rot', 'COI-S': 'ombros.rot', 'COI-B': 'ombros.rot', 'BIC-L': 'biceps.duas', 'BIC-C': 'biceps.duas', 'BRQ': 'biceps.braquial', 'ANT-B': 'antebraco.braqr',
+    'TRI-L': 'triceps.longa', 'TRI-A': 'triceps.lateral', 'TRI-M': 'triceps.lateral', 'ANT-F': 'antebraco.dentro', 'ANT-R': 'antebraco.fora', 'ANT-D': 'antebraco.fora', 'ANT-U': 'antebraco.fora', 'QUA-L': 'quadriceps.vastos', 'QUA-M': 'quadriceps.vastos', 'QUA-I': 'quadriceps.vastos', 'QUA-R': 'quadriceps.reto',
+    'ISQ-L': 'tras.anca', 'ISQ-M': 'tras.anca', 'ISQ-T': 'tras.joelho', 'ISQ-C': 'tras.joelho', 'GLU-X': 'gluteos.max', 'GLU-M': 'gluteos.medio', 'GLU-N': 'gluteos.medio', 'ADU': 'gluteos.adutores', 'ILP': 'gluteos.flexores', 'GEM-M': 'gemeos.gemeos', 'GEM-L': 'gemeos.gemeos', 'SOL': 'gemeos.solhar', 'TIB': 'gemeos.canela',
+    'ABD': 'abdominais.cinta', 'OBE': 'abdominais.lados', 'OBI': 'abdominais.lados' };
+  var MOV_PARTE = { 'Enrolar o tronco': 'abdominais.cima', 'Enrolar a bacia': 'abdominais.baixo' };
+  // onde só o código não chega: a posição do braço no bíceps, o lado do antebraço e o trapézio de baixo (vem da página de cada um)
+  var EX_PARTE = {}, EX_TAMBEM = {};
+  [['biceps.longa', [171, 178, 182]], ['biceps.curta', [172, 173, 179, 180, 181, 185]], ['antebraco.fora', [199, 210]], ['costas.trapb', [150, 151]]].forEach(function (q) { q[1].forEach(function (n) { EX_PARTE['EX' + n] = q[0]; }); });
+  // os que servem mesmo para duas partes aparecem nas duas
+  [['antebraco.fora', [204, 209, 211]], ['costas.trapb', [107]], ['costas.meio', [150]], ['ombros.rot', ['044']]].forEach(function (q) { q[1].forEach(function (n) { (EX_TAMBEM['EX' + n] = EX_TAMBEM['EX' + n] || []).push(q[0]); }); });
+  // [grupo, parte] principal e os outros sítios onde também aparece
+  function lugaresDe(x) {
+    if (x._lg) return x._lg; var a;
+    if (x.kr === 'j') a = 'saltos.';
+    else a = x.pt || EX_PARTE[x.cod] || (x.mp[0] === 'ABD' && x.mp.length === 1 && MOV_PARTE[x.mov]) || COD_PARTE[x.mp[0]] || '';
+    var l = [a].concat(EX_TAMBEM[x.cod] || []); if (a === 'biceps.braquial') l.push('antebraco.braqr');
+    return (x._lg = l.map(function (t) { return t.split('.'); }));
+  }
+  function noLugar(x, g, p) { return lugaresDe(x).some(function (l) { return l[0] === g && (!p || l[1] === p); }); }
+  function parteTxt(x) { var l = lugaresDe(x)[0], g = MUSC_POR[l[0]]; return g ? (g.por[l[1]] ? g.por[l[1]].n : g.n) : musculosTxt(x.mp)[0] || ''; }
+  // parte do boneco → sítio na lista
+  var BONECO_LUGAR = { peito_sup: 'peito.cima', peito_med: 'peito.meio', peito_inf: 'peito.baixo', abd1: 'abdominais.cima', abd2: 'abdominais.cima', abd3: 'abdominais.baixo', abd4: 'abdominais.baixo', obliquo: 'abdominais.lados', trap_sup: 'costas.trapc', trap_med: 'costas.meio', trap_inf: 'costas.trapb', infra: 'ombros.rot', redondo_menor: 'ombros.rot',
+    redondo_maior: 'costas.dorsal', dorsal: 'costas.dorsal', lombar: 'costas.lombar', gluteo_medio: 'gluteos.medio', gluteo_max: 'gluteos.max', delt_ant: 'ombros.frente', delt_lat: 'ombros.lado', delt_post: 'ombros.tras', biceps_longo: 'biceps.longa', biceps_curto: 'biceps.curta', braquial: 'biceps.braquial', triceps_lat: 'triceps.lateral', triceps_longo: 'triceps.longa', triceps_medial: 'triceps.lateral',
+    braquiorradial: 'antebraco.braqr', ext_radiais: 'antebraco.fora', ext_dedos: 'antebraco.fora', ext_cubital: 'antebraco.fora', anconeo: 'triceps.lateral', flexores: 'antebraco.dentro', tfl: 'gluteos.flexores', recto_femoral: 'quadriceps.reto', vasto_externo: 'quadriceps.vastos', vasto_interno: 'quadriceps.vastos', adutores: 'gluteos.adutores', biceps_femoral: 'tras.', biceps_fem_curta: 'tras.joelho',
+    semitendinoso: 'tras.', semimembranoso: 'tras.', tibial: 'gemeos.canela', ext_dedos_pe: 'gemeos.canela', gemeo_ext: 'gemeos.gemeos', gemeo_int: 'gemeos.gemeos', solhar: 'gemeos.solhar' };
+  // ------------------------------------------------------------------
   //  PÁGINAS POR CIMA (cada uma volta à anterior)
   // ------------------------------------------------------------------
   var PAGS = [];
@@ -4546,40 +4667,80 @@ var INICIAL = null;
   }
 
   // ---- procurar e filtrar (o separador Exercícios e o "escolher exercício" usam o mesmo)
-  var BIB_ORDEM = [['Parte de cima', ['Peito', 'Costas', 'Ombros', 'Trapézio', 'Bíceps', 'Tríceps', 'Antebraço']], ['Pernas', ['Quadríceps', 'Trás da coxa', 'Glúteos', 'Gémeos', 'Interior da coxa', 'Flexores da anca', 'Canela']], ['Tronco e saltos', ['Abdominais', 'Lombar', 'Saltos']]];
   function semAcento(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function todosEx() { return Object.keys(PROPRIOS).map(function (c) { return PROPRIOS[c]; }).concat(BIB_L); }
+  function serveBib(x, st) { return !(st.fora && st.fora[x.cod]) && !(st.mat && !temMaterial(x, PLANO.eq)); }
   function filtraBib(st) {
     var q = semAcento(st.q || '').split(/\s+/).filter(Boolean), l = todosEx().filter(function (x) {
-      if (st.fora && st.fora[x.cod]) return false; if (st.g && x.grupo !== st.g) return false; if (st.mat && !temMaterial(x, PLANO.eq)) return false;
-      if (!q.length) return true; var t = x._t || (x._t = semAcento([x.nome, x.grupo, x.busca, x.mov, musculosTxt(x.mp).join(' '), materialTxt(x), x.cod].join(' '))); return q.every(function (p) { return t.indexOf(p) >= 0; });
+      if (!serveBib(x, st) || (st.g && !noLugar(x, st.g, st.p))) return false;
+      if (!q.length) return true; var t = x._t || (x._t = semAcento([x.nome, x.grupo, x.busca, x.mov, musculosTxt(x.mp).join(' '), lugaresDe(x).map(function (a) { var g = MUSC_POR[a[0]], p = g && g.por[a[1]]; return (g ? g.n : '') + ' ' + (p ? p.n + ' ' + p.b : ''); }).join(' '), materialTxt(x), x.cod].join(' '))); return q.every(function (p) { return t.indexOf(p) >= 0; });
     });
-    if (q.length) l.sort(function (a, b) { return (semAcento(b.nome).indexOf(q[0]) === 0) - (semAcento(a.nome).indexOf(q[0]) === 0) || a.niv - b.niv; });
+    // quem procura uma parte (“peito de cima”) vê primeiro os dessa parte
+    var naParte = function (x) { if (x._pt === undefined) x._pt = lugaresDe(x).map(function (a) { var p = MUSC_POR[a[0]] && MUSC_POR[a[0]].por[a[1]]; return p ? semAcento(p.n + '|' + MUSC_POR[a[0]].n + ' ' + p.b) : ''; }).join('|'); return x._pt.indexOf(q.join(' ')) >= 0 ? 1 : 0; };
+    if (q.length) l.sort(function (a, b) { return naParte(b) - naParte(a) || (semAcento(b.nome).indexOf(q[0]) === 0) - (semAcento(a.nome).indexOf(q[0]) === 0) || a.niv - b.niv; });
     return l;
   }
+  // dentro de cada parte: primeiro os do teu plano, depois máquinas, pesos, polias, corpo e elásticos; os mais fáceis à frente
+  function ordemMat(x) { var o = x.eq.map(function (l) { l = l.join(); return /MAQ|SMI/.test(l) ? 0 : /HAL|BAR|KET|DIS|HEX/.test(l) ? 1 : /POL/.test(l) ? 2 : /ELA|FIT|ARG/.test(l) ? 4 : 3; }); return o.length ? Math.min.apply(null, o) : 3; }
+  function ordenaParte(l) { var k = {}; l.forEach(function (x, i) { k[x.cod] = [noPlano(x.cod).length ? 0 : x.meu ? 1 : 2, ordemMat(x), x.niv, i]; }); return l.slice().sort(function (a, b) { a = k[a.cod]; b = k[b.cod]; return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; }); }
   function caixaProcura(st, refaz) {
     var i = el('input', { type: 'search', classe: 'bib-q', placeholder: 'Procurar exercício, músculo ou máquina', 'aria-label': 'Procurar exercício', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }); i.value = st.q || '';
     var t = 0; i.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { st.q = i.value; st.n = 40; refaz(); }, 120); }); return i;
   }
+  function linhasBib(l, op) { return el('div', { classe: 'lista lx-lista' }, l.map(function (x) { return linhaExercicio(x, { sub: op.junto ? materialCurto(x) : parteTxt(x) + ' · ' + materialCurto(x), fn: op.fn ? function () { op.fn(x.cod); } : null, ver: !!op.fn, tag: noPlano(x.cod).length ? 'No teu plano' : '' }); })); }
+  function nadaBib(st, op) { return el('div', { classe: 'cartao vazio' }, [document.createTextNode('Não encontrei nenhum. '), el('button', { classe: 'hj-lig', type: 'button', texto: '＋ Criar exercício', onclick: function () { criarExercicio(st.q, op.fn, st); } })]); }
+  // o resultado da procura
   function listaBib(st, op, refaz) {
-    var l = filtraBib(st), n = st.n || 40, o = [el('div', { classe: 'bib-conta suave t13', texto: plural(l.length, 'exercício', 'exercícios') + (st.g ? ' de ' + st.g.toLowerCase() : '') })];
-    if (!l.length) o.push(el('div', { classe: 'cartao vazio' }, [document.createTextNode('Não encontrei nenhum. '), el('button', { classe: 'hj-lig', type: 'button', texto: '＋ Criar exercício', onclick: function () { criarExercicio(st.q, op.fn); } })]));
-    var cx = el('div', { classe: 'lista lx-lista' }); l.slice(0, n).forEach(function (x) { cx.appendChild(linhaExercicio(x, { fn: op.fn ? function () { op.fn(x.cod); } : null, ver: !!op.fn, tag: noPlano(x.cod).length ? 'No teu plano' : '' })); }); if (l.length) o.push(cx);
+    var l = filtraBib(st), n = st.n || 40, o = [el('div', { classe: 'bib-conta suave t13', texto: plural(l.length, 'exercício', 'exercícios') + (st.g ? ' em ' + MUSC_POR[st.g].n.toLowerCase() : '') })];
+    o.push(l.length ? linhasBib(l.slice(0, n), op) : nadaBib(st, op));
     if (l.length > n) o.push(el('button', { classe: 'bt-secundario tm-largo', type: 'button', texto: 'Mostrar mais ' + Math.min(40, l.length - n), onclick: function () { st.n = n + 40; refaz(); } }));
     return o;
   }
-  function gruposBib(st, fn) {
-    var c = {}; todosEx().forEach(function (x) { if (st.fora && st.fora[x.cod]) return; if (st.mat && !temMaterial(x, PLANO.eq)) return; c[x.grupo] = (c[x.grupo] || 0) + 1; });
-    var o = []; BIB_ORDEM.forEach(function (g) { o.push(el('div', { classe: 'seccao', texto: g[0] })); o.push(el('div', { classe: 'bib-g' }, g[1].filter(function (n) { return c[n]; }).map(function (n) { return el('button', { type: 'button', onclick: function () { fn(n); } }, [el('b', { texto: n }), el('span', { texto: String(c[n]) })]); }))); });
+  function imgMusculo(g, p) { return el('img', { src: 'mus/' + g + (p ? '-' + p : '') + '.webp', alt: '', loading: 'lazy', decoding: 'async' }); }
+  // ---- todos os músculos: cada um com as suas partes à mão (um toque)
+  function gruposBib(st, ir) {
+    var L = todosEx().filter(function (x) { return serveBib(x, st); }), o = [];
+    ['Parte de cima', 'Pernas', 'Tronco', 'Outros'].forEach(function (z) {
+      var gs = MUSC.filter(function (g) { return g.z === z; }).map(function (g) {
+        var n = L.filter(function (x) { return noLugar(x, g.id); }).length; if (!n) return null;
+        var abre = function (p) { return function () { vibrar(); ir(g.id, p); }; };
+        return el('div', { classe: 'mg' }, [el('button', { classe: 'mg-i', type: 'button', tabindex: '-1', 'aria-hidden': 'true', onclick: abre('') }, [imgMusculo(g.id)]), el('div', { classe: 'mg-t' }, [
+          el('button', { classe: 'mg-n', type: 'button', 'aria-label': g.n + ', ver os ' + n, onclick: abre('') }, [el('b', { texto: g.n }), el('span', { texto: n + ' ›' })]),
+          g.p.length ? el('div', { classe: 'mg-p' }, g.p.filter(function (p) { return L.some(function (x) { return noLugar(x, g.id, p.id); }); }).map(function (p) { return el('button', { type: 'button', 'aria-label': p.n, texto: p.b, onclick: abre(p.id) }); })) : null])]);
+      }).filter(Boolean);
+      if (gs.length) { o.push(el('div', { classe: 'seccao', texto: z })); o.push(el('div', { classe: 'lista mg-l' }, gs)); }
+    });
+    return o;
+  }
+  // ---- um músculo: as partes em cima, o que é cada uma, e os exercícios dela
+  function vistaMusculo(st, op, refaz) {
+    var g = MUSC_POR[st.g], p = g.por[st.p] || null, L = todosEx().filter(function (x) { return serveBib(x, st) && noLugar(x, g.id); }), o = [];
+    var ps = g.p.filter(function (q) { return L.some(function (x) { return noLugar(x, g.id, q.id); }); }), muda = function (id) { return function () { vibrar(); st.p = id; refaz(true); }; };
+    if (ps.length > 1) o.push(el('div', { classe: 'mp-b', role: 'group', 'aria-label': 'Partes' }, [el('button', { type: 'button', 'aria-pressed': p ? 'false' : 'true', texto: 'Tudo', onclick: muda('') })].concat(ps.map(function (q) { return el('button', { type: 'button', 'aria-pressed': p === q ? 'true' : 'false', texto: q.b, onclick: muda(q.id) }); })))); setTimeout(centraBarra, 0);
+    var cartao = function (q) { return el('div', { classe: 'cartao mp-c' }, [el('span', { classe: 'mp-i' }, [imgMusculo(g.id, q.id)]), el('div', { classe: 'mp-t' }, [el('b', { texto: q.n }), el('span', { classe: 'suave', texto: q.o }), el('p', { texto: q.c })]), q.nt || q.ft ? el('div', { classe: 'mp-nt' }, [document.createTextNode(q.nt ? g.nt : ''), q.ft ? ligacao('Fonte', q.ft) : null]) : null]); };
+    if (p) {
+      var l = ordenaParte(L.filter(function (x) { return noLugar(x, g.id, p.id); }));
+      o.push(cartao(p), interMat(st, refaz), el('div', { classe: 'bib-conta suave t13', texto: plural(l.length, 'exercício', 'exercícios') }), l.length ? linhasBib(l, { fn: op.fn, junto: true }) : nadaBib(st, op)); return o;
+    }
+    o.push(interMat(st, refaz)); if (!L.length) { o.push(nadaBib(st, op)); return o; }
+    // tudo: parte a parte, cada exercício uma só vez
+    (ps.length ? ps : [null]).forEach(function (q) {
+      var l = ordenaParte(L.filter(function (x) { var a = lugaresDe(x).filter(function (t) { return t[0] === g.id; })[0]; return !q || a[1] === q.id; })); if (!l.length) return;
+      if (q && ps.length > 1) o.push(el('button', { classe: 'mp-s', type: 'button', onclick: muda(q.id) }, [el('span', { classe: 'mp-si' }, [imgMusculo(g.id, q.id)]), el('b', { texto: q.n }), el('span', { classe: 'suave', texto: 'Só esta ›' })]));
+      o.push(linhasBib(l, { fn: op.fn, junto: true }));
+    });
     return o;
   }
   function interMat(st, refaz) { return PLANO.eq ? el('label', { classe: 'hj-linha bib-mat' }, [el('span', { classe: 't' }, [el('b', { texto: 'Só com o meu material' })]), interruptor(st.mat, 'Só com o meu material', function (v) { st.mat = v; refaz(); })]) : null; }
 
   // ---- o separador Exercícios
-  var BIBS = { q: '', g: '', dia: '', mat: false, n: 40, car: false };
+  var BIBS = { q: '', g: '', p: '', dia: '', mat: false, n: 40, car: false };
+  function irMusculo(g, p) { BIBS.q = ''; BIBS.dia = ''; BIBS.car = false; BIBS.g = g; BIBS.p = p || ''; if (ABA !== 'exercicios') irPara('exercicios'); $('principal').scrollTop = 0; BIBS.y = 0; desenharExercicios(); }
+  function rotuloBib() { return BIBS.car ? 'Cardio' : BIBS.dia ? 'Treino ' + BIBS.dia : 'Biblioteca'; }
+  function voltarBib() { var y = BIBS.g ? BIBS.y || 0 : 0; BIBS.g = ''; BIBS.p = ''; BIBS.dia = ''; BIBS.car = false; BIBS.n = 40; desenharExercicios(); $('principal').scrollTop = y; }
   function desenharExercicios() {
-    lerMinhas(); carregarTextos().catch(function () {});
-    var cx = $('bibCorpo'), cab = $('bibCab'), st = BIBS, refaz = desenharExercicios;
+    lerMinhas(); carregarTextos().catch(function () {}); if (ABA === 'exercicios') $('topoDia').textContent = rotuloBib();
+    var cx = $('bibCorpo'), cab = $('bibCab'), st = BIBS, refaz = function (topo) { if (topo === true) subirAte(cx, $('principal')); desenharExercicios(); };
     if (!cab.firstChild) cab.appendChild(caixaProcura(st, refaz)); else if (document.activeElement !== cab.firstChild) cab.firstChild.value = st.q;
     limpar(cx); var mete = function (l) { l.forEach(function (n) { if (n) cx.appendChild(n); }); };
     if (st.car && !st.q) { mete([chipVoltar('Cardio', function () { st.car = false; refaz(); })].concat(listaCardio())); return; }
@@ -4587,21 +4748,30 @@ var INICIAL = null;
       var d = diaDe(planoAtivo(), st.dia); if (!d) { st.dia = ''; refaz(); return; } var r = rotulosDe(d.id, d.ex), p = paramsDoDia(d);
       mete([chipVoltar('Treino ' + d.id + ' · ' + d.nome, function () { st.dia = ''; refaz(); }), el('div', { classe: 'lista lx-lista' }, d.ex.map(function (e, i) { var x = exInfo(e.e), q = p(e); return x ? linhaExercicio(x, { nome: r[i] + '. ' + nomeDe(e), sub: q.s + ' × ' + q.a + '–' + q.b + (q.seg ? ' s' : ' reps') + ' · ' + descTxt(q.d) }) : null; }))]); return;
     }
-    if (st.q || st.g) { mete([st.g ? chipVoltar(st.g, function () { st.g = ''; st.n = 40; refaz(); }) : null, interMat(st, refaz)].concat(listaBib(st, {}, refaz))); return; }
+    var volta = st.g ? chipVoltar(MUSC_POR[st.g].n, voltarBib) : null;
+    if (st.q) { mete([volta, interMat(st, refaz)].concat(listaBib(st, {}, refaz))); return; }
+    if (st.g) { mete([volta].concat(vistaMusculo(st, {}, refaz))); return; }
     var pl = planoAtivo();
-    mete([el('div', { classe: 'seccao', texto: 'O teu plano' }), el('div', { classe: 'sub-ex' }, pl.dias.map(function (d) { return el('button', { type: 'button', 'aria-pressed': 'false', onclick: function () { st.dia = d.id; $('principal').scrollTop = 0; refaz(); } }, [document.createTextNode(d.nome), el('small', { texto: 'Treino ' + d.id + ' · ' + plural(d.ex.length, 'exercício', 'exercícios') })]); })),
-      el('button', { classe: 'hj-tempo', type: 'button', onclick: function () { st.car = true; $('principal').scrollTop = 0; refaz(); } }, [el('span', { classe: 'i bib-car' }, [icone('CAR')]), el('span', { classe: 't' }, [el('b', { texto: 'Cardio' }), el('span', { texto: '36 formas, sessões prontas e plano para começar a correr' })]), el('span', { classe: 'm', texto: 'Ver' })]), interMat(st, refaz)]);
-    mete(gruposBib(st, function (g) { st.g = g; st.n = 40; $('principal').scrollTop = 0; refaz(); }));
+    mete([el('div', { classe: 'bib-r' }, pl.dias.map(function (d) { return el('button', { type: 'button', 'aria-label': 'Treino ' + d.id + ', ' + d.nome, texto: 'Treino ' + d.id, onclick: function () { vibrar(); st.dia = d.id; $('principal').scrollTop = 0; refaz(); } }); }).concat([el('button', { type: 'button', onclick: function () { vibrar(); st.car = true; $('principal').scrollTop = 0; refaz(); } }, [icone('CAR'), document.createTextNode('Cardio')])])), interMat(st, refaz)]);
+    mete(gruposBib(st, function (g, p) { st.y = $('principal').scrollTop; st.g = g; st.p = p; st.n = 40; $('principal').scrollTop = 0; refaz(); }));
     mete([el('button', { classe: 'bt-secundario tm-largo', type: 'button', texto: '＋ Criar exercício', onclick: function () { criarExercicio(''); } })]);
   }
+  // ao mudar de parte já com a lista a meio, volta ao princípio dela
+  function centraBarra() { Array.prototype.forEach.call(document.querySelectorAll('.mp-b'), function (b) { var a = b.querySelector('[aria-pressed="true"]'); if (a) b.scrollLeft = a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2; }); }      // a parte escolhida fica sempre à vista
+  function subirAte(cx, R) { var v = cx.querySelector('.bib-volta'); if (!v) return; var y = v.getBoundingClientRect().bottom - R.getBoundingClientRect().top + R.scrollTop; if (R.scrollTop > y) R.scrollTop = y; }
   function chipVoltar(t, fn) { return el('button', { classe: 'bib-volta', type: 'button', onclick: function () { vibrar(); $('principal').scrollTop = 0; fn(); } }, [el('span', { texto: '‹' }), el('b', { texto: t })]); }
 
   // ---- escolher um exercício (para juntar ou trocar)
   function escolherExercicio(op) {
-    var st = { q: '', g: op.grupo || '', mat: !!PLANO.eq, fora: op.fora || {}, n: 40 }, fim = function (c) { fecharPag(); op.cb(c); };
+    var X = op.de ? exInfo(op.de) : null, a = X ? lugaresDe(X)[0] : ['', ''], st = { q: '', g: a[0] || '', p: a[1] || '', mat: !!PLANO.eq, fora: op.fora || {}, n: 40, y: 0 }, fim = function (c) { fecharPag(); op.cb(c); };
     abrirPag(function (o) {
-      o.tit(op.titulo, 'Toca para escolher'); var refaz = function () { var y = o.corpo.scrollTop; limpar(cx); (st.q || st.g ? [st.g ? chipVoltar(st.g, function () { st.g = ''; refaz(); }) : null, interMat(st, refaz)].concat(listaBib(st, { fn: fim }, refaz)) : [interMat(st, refaz)].concat(gruposBib(st, function (g) { st.g = g; refaz(); o.corpo.scrollTop = 0; }))).forEach(function (n) { if (n) cx.appendChild(n); }); o.corpo.scrollTop = y; };
-      var cx = el('div', { classe: 'aba' }); o.corpo.appendChild(el('div', { classe: 'aba bib-cab' }, [caixaProcura(st, refaz)])); o.corpo.appendChild(cx); refaz();
+      o.tit(op.titulo, 'Toca para escolher'); var cx = el('div', { classe: 'aba' }); o.volta = function () { if (!st.g) return false; st.g = ''; st.p = ''; refaz(); o.corpo.scrollTop = st.y; return true; };
+      var refaz = function (topo) {
+        var y = o.corpo.scrollTop; if (topo === true) subirAte(cx, o.corpo); y = o.corpo.scrollTop; limpar(cx);
+        var volta = st.g ? chipVoltar(MUSC_POR[st.g].n, function () { st.g = ''; st.p = ''; refaz(); o.corpo.scrollTop = st.y; }) : null;
+        (st.q ? [volta, interMat(st, refaz)].concat(listaBib(st, { fn: fim }, refaz)) : st.g ? [volta].concat(vistaMusculo(st, { fn: fim }, refaz)) : [interMat(st, refaz)].concat(gruposBib(st, function (g, p) { st.y = o.corpo.scrollTop; st.g = g; st.p = p; refaz(); o.corpo.scrollTop = 0; }))).forEach(function (n) { if (n) cx.appendChild(n); }); o.corpo.scrollTop = y;
+      };
+      o.corpo.appendChild(el('div', { classe: 'aba bib-cab' }, [caixaProcura(st, refaz)])); o.corpo.appendChild(cx); refaz();
     });
   }
 
@@ -4617,7 +4787,7 @@ var INICIAL = null;
     var x = exInfo(cod); if (!x) { toast('Este exercício já não existe.', 'aviso'); return; }
     var v = vista || 'como'; lerMinhas();
     var p = abrirPag(function (o) {
-      o.tit(nomeCod(cod), x.grupo + (x.meu ? ' · criado por ti' : ''));
+      o.tit(nomeCod(cod), (x.kr === 'j' ? x.grupo : parteTxt(x)) + (x.meu ? ' · criado por ti' : ''));
       var src = imagemDe(cod), t = textoEx(cod), l = noPlano(cod), cx = o.corpo;
       if (src) cx.appendChild(el('button', { classe: 'pe-foto', type: 'button', 'aria-label': 'Ver a imagem em grande', onclick: function () { abrirZoom([{ src: src, titulo: nomeCod(cod) }], 0, this); } }, [el('img', { src: src, alt: 'Imagem: ' + x.nome }), el('span', { classe: 'lupa' }, [svg(ICONE_LUPA)])]));
       else cx.appendChild(el('button', { classe: 'pe-foto vazia', type: 'button', onclick: function () { juntarImagem(cod); } }, [icoMat(x), el('b', { texto: 'Ainda sem imagem' }), el('span', { texto: 'Toca para juntar uma do telemóvel' })]));
@@ -4629,7 +4799,7 @@ var INICIAL = null;
       if (v === 'prog') { progressoEx(cx, cod); return; }
       if (!t && !x.meu) { cx.appendChild(el('div', { classe: 'cartao vazio' }, TXT_ERRO ? [document.createTextNode('Não consegui abrir os textos. '), el('button', { classe: 'hj-lig', type: 'button', texto: 'Tentar outra vez', onclick: function () { carregarTextos().then(refazPag, refazPag); refazPag(); } })] : [document.createTextNode(TXT ? 'Sem textos para este exercício.' : 'A abrir…')])); if (!TXT && !TXT_ERRO) carregarTextos().then(refazPag, refazPag); return; }
       t = t || {};
-      cx.appendChild(el('div', { classe: 'cartao gx-campos' }, [PLANO.notas[cod] ? campoTx('📝 A tua nota', PLANO.notas[cod]) : null, campoTx('Preparar', (t.pre || []).concat(t.aju || [])), campoTx('Posição', t.pos), campoTx('Movimento', t.exe, 'passos'), campoTx('Até onde', t.amp), campoTx('Respirar', t.res), campoTx('Deves sentir', t.sen, 'sentir'), campoTx('Erros comuns', t.err, 'evita'), campoTx('Cuidado', [t.cui].concat(t.evi || []), 'evita'), campoTx('Dica', t.dic), campoTx('Variações', t.var), campoTx('Como progredir', t.pro)].filter(Boolean)));
+      var cps = [PLANO.notas[cod] ? campoTx('📝 A tua nota', PLANO.notas[cod]) : null, campoTx('Preparar', (t.pre || []).concat(t.aju || [])), campoTx('Posição', t.pos), campoTx('Movimento', t.exe, 'passos'), campoTx('Até onde', t.amp), campoTx('Respirar', t.res), campoTx('Deves sentir', t.sen, 'sentir'), campoTx('Erros comuns', t.err, 'evita'), campoTx('Cuidado', [t.cui].concat(t.evi || []), 'evita'), campoTx('Dica', t.dic), campoTx('Variações', t.var), campoTx('Como progredir', t.pro)].filter(Boolean); if (cps.length) cx.appendChild(el('div', { classe: 'cartao gx-campos' }, cps));
       if (x.meu) cx.appendChild(el('button', { classe: 'hj-lig', type: 'button', texto: 'Apagar este exercício', onclick: function () { apagarProprio(cod); } }));
       var f = (t.fon || []).filter(function (q) { return q && q[1]; });
       if (t.nta || t.not || t.lim || f.length || t.gui) cx.appendChild(el('div', { classe: 'cartao gx-campos' }, [campoTx('O que se sabe', [t.niv ? PROVA[t.niv] || t.niv : '', t.not, t.lim].filter(Boolean)), t.nta && t.nta.length ? campoTx('Do teu plano antigo', t.nta) : null,
@@ -4658,16 +4828,17 @@ var INICIAL = null;
     })));
   }
 
-  // ---- criar um exercício teu
-  var GRUPO_MUS = { 'Peito': 'PEI-M', 'Costas': 'DOR ROM TRA-M', 'Ombros': 'OMB-L OMB-F', 'Trapézio': 'TRA-S', 'Bíceps': 'BIC-L BIC-C', 'Tríceps': 'TRI-L TRI-A TRI-M', 'Antebraço': 'ANT-F', 'Quadríceps': 'QUA-L QUA-M QUA-R', 'Trás da coxa': 'ISQ-L ISQ-T ISQ-M', 'Glúteos': 'GLU-X', 'Gémeos': 'GEM-M GEM-L', 'Interior da coxa': 'ADU', 'Flexores da anca': 'ILP', 'Canela': 'TIB', 'Abdominais': 'ABD', 'Lombar': 'ERE' };
-  function criarExercicio(nome, cb) {
-    var st = { g: '', eq: 'MAQ', kr: 'i' }, i = el('input', { type: 'text', classe: 'bib-q', maxlength: '60', placeholder: 'Nome do exercício', 'aria-label': 'Nome do exercício' }); i.value = nome || '';
-    var chips = function (l, k) { var c = el('div', { classe: 'chips tm-chips' }, l.map(function (q) { return el('button', { classe: 'chip', type: 'button', 'data-v': q[0], 'aria-pressed': st[k] === q[0] ? 'true' : 'false', texto: q[1], onclick: function () { st[k] = q[0]; vibrar(); Array.prototype.forEach.call(c.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === q[0] ? 'true' : 'false'); }); } }); })); return c; };
-    abrirQuadro('Criar exercício', 'Fica na tua biblioteca', [i, el('div', { classe: 'rot-pequeno', texto: 'Músculo principal' }), chips(Object.keys(GRUPO_MUS).map(function (g) { return [g, g]; }), 'g'), el('div', { classe: 'rot-pequeno', texto: 'Material' }), chips([['MAQ', 'Máquina'], ['POL', 'Polia'], ['HAL', 'Halteres'], ['BAR', 'Barra'], ['COR', 'Corpo'], ['ELA', 'Elástico'], ['KET', 'Kettlebell']], 'eq'),
+  // ---- criar um exercício teu: diz o músculo e a parte, e aparece logo no sítio certo
+  function criarExercicio(nome, cb, onde) {
+    var st = { g: (onde && onde.g !== 'saltos' && onde.g) || '', p: (onde && onde.p) || '', eq: 'MAQ', kr: 'i' }, i = el('input', { type: 'text', classe: 'bib-q', maxlength: '60', placeholder: 'Nome do exercício', 'aria-label': 'Nome do exercício' }); i.value = nome || '';
+    var chips = function (l, k, dep) { var c = el('div', { classe: 'chips tm-chips' }, l.map(function (q) { return el('button', { classe: 'chip', type: 'button', 'data-v': q[0], 'aria-pressed': st[k] === q[0] ? 'true' : 'false', texto: q[1], onclick: function () { st[k] = q[0]; vibrar(); Array.prototype.forEach.call(c.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === q[0] ? 'true' : 'false'); }); if (dep) dep(); } }); })); return c; };
+    var cxP = el('div'), partes = function () { limpar(cxP); var g = MUSC_POR[st.g]; if (!g) return; if (!g.por[st.p]) st.p = ''; cxP.appendChild(el('div', { classe: 'rot-pequeno', texto: 'Que parte' })); cxP.appendChild(chips(g.p.map(function (p) { return [p.id, p.b]; }), 'p')); };
+    var cxM = chips(MUSC.filter(function (g) { return g.p.length; }).map(function (g) { return [g.id, g.n]; }), 'g', function () { st.p = ''; partes(); }); partes();
+    abrirQuadro('Criar exercício', 'Fica na tua biblioteca', [i, el('div', { classe: 'rot-pequeno', texto: 'Músculo principal' }), cxM, cxP, el('div', { classe: 'rot-pequeno', texto: 'Material' }), chips([['MAQ', 'Máquina'], ['POL', 'Polia'], ['HAL', 'Halteres'], ['BAR', 'Barra'], ['COR', 'Corpo'], ['ELA', 'Elástico'], ['KET', 'Kettlebell']], 'eq'),
       el('div', { classe: 'rot-pequeno', texto: 'Tipo' }), chips([['m', 'Grande (vários músculos)'], ['i', 'Pequeno (um músculo)'], ['s', 'Por segundos']], 'kr'),
       el('div', { classe: 'folha-acoes' }, [el('button', { classe: 'bt-secundario', type: 'button', texto: 'Cancelar', onclick: fecharQuadro }), el('button', { classe: 'bt-principal', type: 'button', texto: 'Criar', onclick: function () {
-        var n = i.value.trim(); if (!n || !st.g) { toast(!n ? 'Escreve o nome.' : 'Escolhe o músculo principal.', 'aviso'); return; }
-        var cod = 'P' + Date.now().toString(36).toUpperCase(); PLANO.prop.push({ cod: cod, nome: n, grupo: st.g, mp: GRUPO_MUS[st.g].split(' '), ms: [], eq: st.eq, kr: st.kr, tipo: st.kr === 'm' ? 'c' : 'i' }); guardarPlano(); fecharQuadro(); vibrar(); toast('✔ ' + n + ' criado'); if (cb) cb(cod); else { desenhar(); abrirExercicio(cod); } } })])]);
+        var n = i.value.trim(), g = MUSC_POR[st.g], p = g && g.por[st.p]; if (!n || !p) { toast(!n ? 'Escreve o nome.' : !g ? 'Escolhe o músculo principal.' : 'Escolhe a parte do músculo.', 'aviso'); return; }
+        var cod = 'P' + Date.now().toString(36).toUpperCase(); PLANO.prop.push({ cod: cod, nome: n, grupo: p.g, pt: g.id + '.' + p.id, mp: p.m.split(' '), ms: [], eq: st.eq, kr: st.kr, tipo: st.kr === 'm' ? 'c' : 'i' }); guardarPlano(); fecharQuadro(); vibrar(); toast('✔ ' + n + ' criado'); if (cb) cb(cod); else { desenhar(); abrirExercicio(cod); } } })])]);
   }
   function apagarProprio(cod) {
     var usa = PLANO.pl.some(function (p) { return p.dias.some(function (d) { return d.ex.some(function (e) { return e.e === cod; }); }); });
@@ -5003,7 +5174,7 @@ var INICIAL = null;
   var VOLTA = { dentro: false, ignora: false };
   function porCima() {       // do mais de cima para o mais de baixo: [está aberto?, fecha]
     var tem = function (q) { return !!document.querySelector(q); };
-    return [[!$('tecFolha').hidden && !!TEC.cfg, fecharTeclado], [!!ZOOM, fecharZoom], [tem('.nota-folha'), fecharNota], [tem('.hj-folha'), fecharQuadro], [tem('.dia-folha'), fecharDia], [PAGS.length > 0, function () { fecharPag(); }], [tem('.fim-treino'), fecharFimTreino], [!!MAPA_UI, fecharMapa]].filter(function (q) { return q[0]; });
+    return [[!$('tecFolha').hidden && !!TEC.cfg, fecharTeclado], [!!ZOOM, fecharZoom], [tem('.nota-folha'), fecharNota], [tem('.hj-folha'), fecharQuadro], [tem('.dia-folha'), fecharDia], [PAGS.length > 0, function () { var o = PAGS[PAGS.length - 1]; if (!(o.volta && o.volta())) fecharPag(); }], [tem('.fim-treino'), fecharFimTreino], [!!MAPA_UI, fecharMapa], [ABA === 'exercicios' && !!(BIBS.g || BIBS.dia || BIBS.car), voltarBib]].filter(function (q) { return q[0]; });
   }
   function acertaVoltar() {
     try {
