@@ -35,7 +35,7 @@
   box-shadow: 0 6px 24px rgba(0, 0, 0, .18); font-size: 15px; line-height: 1.3; }
 .versao-nova[hidden] { display: none; }
 .versao-nova span { flex: 1; }
-.versao-nova button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 9px 14px; background: var(--verde); color: #fff; cursor: pointer; }
+.versao-nova button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 9px 14px; background: var(--verde); color: var(--sobre-verde); cursor: pointer; }
 </style>
 <title>Ortus</title>
 <style>
@@ -302,7 +302,7 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
 .sug-leve p { margin: 0 0 10px; font-size: 14px; line-height: 1.4; }
 .sug-leve .bts { display: flex; gap: 8px; flex-wrap: wrap; }
 .sug-leve button { height: 44px; border-radius: 12px; padding: 0 14px; font-weight: 700; font-size: 14px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); }
-.sug-leve button.pri { background: var(--verde); border-color: var(--verde); color: #fff; }
+.sug-leve button.pri { background: var(--verde); border-color: var(--verde); color: var(--sobre-verde); }
 .g-rot { font-size: 12px; color: var(--suave); line-height: 1.15; }
 .g-val { font-size: 13px; text-align: center; white-space: pre-line; line-height: 1.2; overflow-wrap: anywhere; }
 .g-meta { font-weight: 750; }
@@ -592,6 +592,71 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
   100% { transform: translate(-50%, -64px) scale(1); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ponto-voa { display: none; } }
+/* ---------- o treino de hoje à tua medida, avisos e séries por músculo (app-v10) ---------- */
+.hj-folha { max-height: 88vh; overflow-y: auto; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+.hj-tempo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--linha); background: var(--cartao); border-radius: 20px; padding: 14px 16px; min-height: 60px; }
+.hj-tempo .i { font-size: 20px; }
+.hj-tempo .t { flex: 1; min-width: 0; }
+.hj-tempo .t b { display: block; font-size: 16px; }
+.hj-tempo .t span { font-size: 13px; color: var(--suave); }
+.hj-tempo .m { color: var(--verde); font-weight: 750; font-size: 14px; white-space: nowrap; }
+.hj-tempo.on { border-color: #5A4726; background: linear-gradient(145deg, #3A2E19, #221E1A 62%); }
+.hj-ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.hj-op { border: 1px solid var(--linha); background: var(--fundo); border-radius: 16px; padding: 12px 6px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
+.hj-op b { font-size: 20px; font-weight: 800; }
+.hj-op span { font-size: 12px; line-height: 1.25; color: var(--suave); }
+.hj-op[aria-pressed="true"] { border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); background: var(--verde-claro); }
+.hj-op[aria-pressed="true"] b { color: var(--ouro2); }
+.hj-linha { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; }
+.hj-linha .t { min-width: 0; }
+.hj-linha b { display: block; font-size: 15px; }
+.hj-linha span { font-size: 13px; color: var(--suave); line-height: 1.35; display: block; margin-top: 2px; }
+.hj-sw { flex: none; width: 54px; height: 32px; border-radius: 99px; border: 1px solid var(--linha); background: var(--chip); padding: 2px; position: relative; }
+.hj-sw::after { content: ''; position: absolute; inset: -7px 0; }
+.hj-sw i { display: block; width: 26px; height: 26px; border-radius: 50%; background: var(--suave); transition: transform .16s ease; }
+.hj-sw[aria-checked="true"] { background: var(--verde); border-color: var(--verde); }
+.hj-sw[aria-checked="true"] i { transform: translateX(22px); background: var(--sobre-verde); }
+.hj-pl { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--linha); }
+.hj-pl li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linha); font-size: 14px; line-height: 1.35; }
+.hj-pl li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hj-pl .par { color: var(--ouro2); font-size: 12px; font-weight: 750; display: block; }
+.hj-txt { font-size: 13.5px; line-height: 1.45; color: var(--suave); margin: 12px 0 0; }
+.hj-par { border: 1px solid #5A4726; border-radius: 24px; padding: 8px 5px 5px; margin: 0 -6px; background: rgba(214, 168, 76, .07); display: flex; flex-direction: column; gap: 8px; }
+.hj-par-cab { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px; font-size: 13.5px; line-height: 1.4; color: var(--suave); }
+.hj-par-cab > span { flex: 1; min-width: 0; }
+.hj-par-cab b { display: block; color: var(--ouro2); font-size: 15px; }
+.hj-sep { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; font-size: 13.5px; color: var(--suave); margin-bottom: -6px; }
+.hj-resto { text-align: center; font-size: 14px; color: var(--suave); padding: 6px 8px 0; line-height: 1.5; }
+.hj-lig { border: 0; background: none; color: var(--verde); font-weight: 750; font-size: 14px; min-height: 44px; padding: 0 8px; }
+.serie.hj-nao { opacity: .25; pointer-events: none; }
+.g-cab.hj-nao, .g-val.hj-nao { opacity: .3; }
+.hj-aviso { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin-top: 10px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(214, 168, 76, .45); background: rgba(214, 168, 76, .10); font-size: 13.5px; line-height: 1.35; }
+.hj-aviso span { flex: 1; min-width: 0; }
+.hj-aviso b { color: var(--verde); white-space: nowrap; }
+.hj-aquece { margin-top: 10px; font-size: 13.5px; color: var(--suave); line-height: 1.4; }
+.hj-aquece b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.hj-alt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--linha); background: var(--fundo); border-radius: 16px; padding: 12px 14px; min-height: 60px; margin-top: 8px; }
+.hj-alt .t { flex: 1; min-width: 0; }
+.hj-alt .t b { display: block; font-size: 15px; line-height: 1.3; }
+.hj-alt .t span { font-size: 13px; color: var(--suave); }
+.hj-alt .m { color: var(--verde); font-weight: 750; font-size: 14px; }
+.hj-caixa { border: 1px solid var(--linha); border-radius: 16px; padding: 14px; margin-top: 12px; font-size: 14px; line-height: 1.45; }
+.hj-caixa b { display: block; font-size: 15px; margin-bottom: 4px; }
+.hj-hist { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.hj-hist span:nth-child(odd) { color: var(--suave); }
+.hj-vol { cursor: pointer; }
+.hj-vol h4 { margin: 0; font-size: 16px; }
+.hj-bar { display: grid; grid-template-columns: 112px 1fr 30px; align-items: center; gap: 10px; padding: 7px 0; font-size: 13.5px; }
+.hj-bar .p { position: relative; height: 12px; border-radius: 6px; background: var(--linha2); overflow: hidden; }
+.hj-bar .p u { position: absolute; top: 0; bottom: 0; left: 40%; width: 40%; background: rgba(242, 236, 226, .10); }
+.hj-bar .p i { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 4px; background: #A0803E; }
+.hj-bar.ok .p i { background: #DDB262; } .hj-bar.pouco .p i { background: #E39B8C; } .hj-bar.pouco span:first-child { color: #E39B8C; }
+.hj-bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.hj-leg { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--suave); margin: 8px 0 4px; line-height: 1.4; }
+.hj-leg i { width: 22px; height: 12px; border-radius: 4px; background: rgba(242, 236, 226, .16); flex: none; }
+.hj-ontem { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 750; background: rgba(214, 168, 76, .14); color: var(--ouro2); }
+.hj-folha .folha-acoes { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); margin: 14px 0 calc(-18px - env(safe-area-inset-bottom)); padding: 10px 0 calc(18px + env(safe-area-inset-bottom)); background: var(--cartao); }
+.ex-alvo { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -723,6 +788,7 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
       <div class="ini-pontinhos" id="iniPontinhos"></div>
       <div class="ini-mus-tit"><h3 class="ini-h2" id="iniMusTit">Músculos esta semana</h3><div class="ini-sw" id="iniMusSw" role="group" aria-label="Período"><button type="button" data-m="semana">Semana</button><button type="button" data-m="ultimo">Último treino</button></div></div>
       <div class="cartao ini-mus" id="iniMusculos" role="button" tabindex="0" aria-label="Abrir o mapa muscular"></div>
+      <div class="cartao hj-vol" id="iniVolumes" role="button" tabindex="0" aria-label="Ver as séries de todos os músculos" hidden></div>
       <h3 class="ini-h2" id="iniSeqTit">Sequência</h3>
       <div class="cartao ini-cal" id="iniCalendario"></div>
       <p class="ini-nota suave">Um dia ganha fogo (e conta para a sequência) quando cumpres pelo menos 70% das tarefas que marcaste (as N/A não contam). Semana inteira com fogo: acende-se toda.</p>
@@ -761,6 +827,7 @@ body.com-desc .toast { bottom: calc(176px + env(safe-area-inset-bottom)); }
         <div class="linha-info"><span class="suave" id="tRegistos"></span></div>
       </div>
       <div class="t-nota" id="tNota"></div>
+      <div id="tTempo" hidden></div>
       <div class="cartao">
         <button class="t-opcoes-bt" id="tOpcoesBt" aria-expanded="false" aria-controls="tOpcoes">
           <span id="tOpcoesTxt">Mudar treino, sessão ou semana leve</span>
@@ -1039,19 +1106,28 @@ var INICIAL = null;
   // resposta de appEstado (o Marcar e o Treino) ou de appAcao (só o Marcar)
   function receber(resposta) {
     if (resposta && resposta.folha) FOLHA_ID = resposta.folha;
-    if (resposta && resposta.treino) { EST_T = resposta.treino; ERRO_T = ''; }
+    if (resposta && resposta.treino) { EST_T = arrumarTreino(resposta.treino); ERRO_T = ''; }
     else if (resposta && resposta.erroTreino) ERRO_T = resposta.erroTreino;
     if (!resposta || !resposta.ok) throw new Error((resposta && resposta.erro) || 'Resposta vazia');
     if (resposta.estado) EST = resposta.estado;
     ULTIMA = Date.now();
+    setTimeout(aplicarLeve, 0);
     return EST;
+  }
+  // um bloco do "Hoje" sem título é de um exercício que saiu do plano: não aparece nem conta
+  function arrumarTreino(T) {
+    if (!T || !T.exercicios) return T;
+    T.exercicios = T.exercicios.filter(function (e) { return String(e.titulo || '').trim(); });
+    if (T.nota && !T.exercicios.some(function (e) { return /rota[cç][aã]o externa/i.test(e.titulo); })) T.nota = String(T.nota).replace(/Termina com a rota[cç][aã]o externa do ombro\.?/i, '').trim();
+    return T;
   }
   // resposta de appTreino (só o Treino)
   function receberTreino(resposta) {
     if (resposta && resposta.folha) FOLHA_ID = resposta.folha;
     if (!resposta || !resposta.ok || !resposta.treino) throw new Error((resposta && resposta.erro) || 'Resposta vazia');
-    EST_T = resposta.treino; ERRO_T = '';
+    EST_T = arrumarTreino(resposta.treino); ERRO_T = '';
     ULTIMA = Date.now();
+    setTimeout(aplicarLeve, 0);
     return EST_T;
   }
 
@@ -1759,6 +1835,7 @@ var INICIAL = null;
     }).catch(function (e) { RES_FALHOU = Date.now(); RES_ERRO = textoErro(e); }).then(function () {
       A_RES = false;
       if (ABA === 'inicio' && EST) desenharInicio();
+      if (ABA === 'treino' && EST_T) desenharTreino();
       if (ABA === 'exercicios') desenharExercicios();
       if (ABA === 'marcar' && EST) desenharMarcar();
     });
@@ -1906,7 +1983,7 @@ var INICIAL = null;
     // missão de hoje
     var lista = EST.tarefas.filter(function (t) { return t.nivel !== 'X' && !t.bloqueada; });
     var n = lista.length, feitas = lista.filter(function (t) { return marcaDe(t) === '✓'; }).length;
-    var exT = T && T.exercicios ? T.exercicios.length : 0, exF = exT ? T.exercicios.filter(function (e) { return feitoDe(e); }).length : 0;
+    var ch = T && T.exercicios ? contaHoje(T) : { total: 0, feitos: 0 }, exT = ch.total, exF = ch.feitos;
     var comTreino = !!(T && T.treino && exT), alvo = n + (comTreino ? 1 : 0), feito = feitas + (comTreino && exF >= exT ? 1 : 0);
     var prog = alvo ? (feitas + (comTreino ? exF / exT : 0)) / alvo : 0;
     var mis = $('iniMissao'); limpar(mis);
@@ -1941,6 +2018,7 @@ var INICIAL = null;
     // a tua semana (cartões a deslizar)
     desenharCarrossel(C);
     desenharCartaoMusculos();
+    desenharVolumes();
     desenharFalhas();
     // sequência (calendário do mês, com setas para os outros meses)
     desenharCalendario(C);
@@ -1990,7 +2068,6 @@ var INICIAL = null;
 
   // A tarefa que mais falhou nos últimos 30 dias (sem contar hoje), para a revisão de domingo
   var DIAS_LONGO = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
-  var FALHAS_IGNORAR = ['Folga de reserva', 'Protocolo de recaída'];
   function tarefaMaisFalhada() {
     var D = RES && RES.diario; if (!D || !EST || typeof EST.dia !== 'number') return null;
     var hoje = EST.dia, n = D.tarefas.length, c = [], i, extras = {};
@@ -2004,7 +2081,7 @@ var INICIAL = null;
         else if (ch === 'v') c[j].v++;
       }
     });
-    c = c.filter(function (q) { return q.x >= 3 && FALHAS_IGNORAR.indexOf(q.nome) < 0 && !extras[q.nome]; })
+    c = c.filter(function (q) { return q.x >= 3 && !extras[q.nome]; })
       .sort(function (a, b) { return b.x - a.x || (b.x / (b.x + b.v)) - (a.x / (a.x + a.v)); });
     if (!c.length) return null;
     var q = c[0], dm = 0;
@@ -2238,8 +2315,10 @@ var INICIAL = null;
         onclick: function (ev) { tocarTarefa(t.col, v, ev && ev.currentTarget); }
       });
     }));
+    var H = !m && !t.bloqueada && t.nivel !== 'X' && EST.modo === 'Hoje' ? histTarefas() : null;
+    var ontem = H && H.marca(t.nome, H.hoje - 1) === 'x' ? el('div', { classe: 'hj-ontem', texto: 'Ontem falhou: hoje conta' }) : null;
     return el('div', { classe: 'tarefa' + (m === '✓' ? ' feita' : '') + (t.bloqueada ? ' bloq' : '') }, [
-      el('div', { classe: 'tarefa-txt' }, [el('div', { classe: 'tarefa-nome', texto: t.nome }), el('div', { classe: 'tarefa-sub', texto: sub }), tiraTarefa(t)]),
+      el('div', { classe: 'tarefa-txt' }, [el('div', { classe: 'tarefa-nome', texto: t.nome }), el('div', { classe: 'tarefa-sub', texto: sub }), ontem, tiraTarefa(t)]),
       botoes
     ]);
   }
@@ -2411,7 +2490,7 @@ var INICIAL = null;
   function txtSerie(x) { return (x.reps === null ? '?' : fmtV(x.reps)) + ' × ' + (x.kg === null ? '?' : fmtV(x.kg)) + ' kg'; }
   function exPorB(b) {
     if (!EST_T) return null;
-    for (var i = 0; i < EST_T.exercicios.length; i++) if (EST_T.exercicios[i].b === b) return EST_T.exercicios[i];
+    for (var i = 0; i < EST_T.exercicios.length; i++) if (EST_T.exercicios[i].b === b) return exHoje(EST_T.exercicios[i]);
     return null;
   }
   function nomeSemCodigo(ex) { return String(ex.titulo || '').replace(/^.*?\.\s+/, ''); }
@@ -2430,6 +2509,7 @@ var INICIAL = null;
     limpar(av);
     var tem = !!T;
     $('tTopo').hidden = !tem; $('tNota').hidden = !tem; $('tOpcoesBt').parentNode.hidden = !tem;
+    botaoTempo(T);
     if (!tem) {
       limpar(lista);
       av.appendChild(el('div', { classe: 'aviso' }, [el('span', { texto: ERRO_T ? '⚠ ' + ERRO_T : 'Ainda não tenho o treino da folha.' }),
@@ -2437,24 +2517,36 @@ var INICIAL = null;
       return;
     }
     // o cartão de cima: treino, sessão, exercícios feitos, nível
-    $('tRotulo').textContent = A_MUDAR_T ? 'A mudar o treino…' : 'Treino ' + T.treino + ' · sessão ' + T.sessao + (T.leve ? ' · semana leve' : '');
+    $('tRotulo').textContent = A_MUDAR_T ? 'A mudar o treino…' : 'Treino ' + T.treino + ' · sessão ' + T.sessao + (T.leve ? ' · semana leve' : '') + (planoHoje().min ? ' · curto' : '');
     var nv = String(T.nivel || '').match(/N[IÍ]VEL\s*(\d+)[^\d]*?(\d+)\s*XP/i);
     $('tNivel').textContent = nv ? 'Nível ' + nv[1] + ' · ' + nv[2] + ' XP' : String(T.nivel || '');
-    var ct = String(T.contador || '').match(/(\d+)\s*\/\s*(\d+)/);
-    $('tFeitos').textContent = ct ? ct[1] + '/' + ct[2] : '–';
-    $('tBarra').style.width = ct && Number(ct[2]) ? Math.round(100 * Number(ct[1]) / Number(ct[2])) + '%' : '0%';
-    $('tFeitosRot').textContent = ct && ct[1] === ct[2] && Number(ct[2]) > 0 ? 'exercícios feitos 🏆' : 'exercícios feitos';
+    var ct = contaHoje(T);
+    $('tFeitos').textContent = ct.total ? ct.feitos + '/' + ct.total : '–';
+    $('tBarra').style.width = ct.total ? Math.round(100 * ct.feitos / ct.total) + '%' : '0%';
+    $('tFeitosRot').textContent = ct.total && ct.feitos === ct.total ? 'exercícios feitos 🏆' : 'exercícios feitos';
     $('tRegistos').textContent = T.registos || '';
     $('tNota').textContent = T.nota || '';
     $('tNota').hidden = !T.nota;
     avisosTreino(av, T);
-    var sl = cartaoSugLeve(T); if (sl) av.appendChild(sl);
+    var sl = cartaoSugLeve(T) || cartaoLeveFolha(T); if (sl) av.appendChild(sl);
     desenharOpcoesT();
     // os exercícios (como os blocos do "Hoje")
     limpar(lista);
     lista.classList.toggle('a-mudar', A_MUDAR_T);
     if (!T.exercicios.length) lista.appendChild(el('div', { classe: 'cartao' }, [el('div', { classe: 'vazio', texto: 'Não há exercícios no ecrã do Hoje.' })]));
-    T.exercicios.forEach(function (ex) { lista.appendChild(cartaoExercicio(ex)); });
+    var L = blocosHoje(T), sep = planoHoje().sep, C = CURTO[T.treino];
+    L.blocos.forEach(function (B, j) {
+      var a = B.exs[0], c = B.exs[1], cartoes = B.exs.map(function (ex) { return cartaoExercicio(ex, B.n, j === 0); });
+      if (c) {
+        lista.appendChild(el('div', { classe: 'hj-par' }, [el('div', { classe: 'hj-par-cab' }, [el('span', null, [el('b', { texto: '⇄ Alterna o ' + a.codigo + ' com o ' + c.codigo }), document.createTextNode('Uma série de cada, à vez. Guardas e a app passa para o outro.')]),
+          el('button', { classe: 'hj-lig', type: 'button', texto: 'Separar', 'aria-label': 'Separar o ' + a.codigo + ' do ' + c.codigo, onclick: function () { separarPar(a.codigo, true); } })])].concat(cartoes)));
+        return;
+      }
+      var p = sep[a.codigo] && C ? C.pares.filter(function (q) { return q[0] === a.codigo; })[0] : null;
+      if (p) lista.appendChild(el('div', { classe: 'hj-sep' }, [el('span', { texto: p[0] + ' e ' + p[1] + ' separados' }), el('button', { classe: 'hj-lig', type: 'button', texto: 'Voltar a juntar', onclick: function () { separarPar(a.codigo, false); } })]));
+      lista.appendChild(cartoes[0]);
+    });
+    if (L.fora.length) lista.appendChild(el('div', { classe: 'hj-resto' }, [document.createTextNode('Hoje ficam de fora: ' + codigosDe(L.fora) + '. '), el('button', { classe: 'hj-lig', type: 'button', texto: 'Fazer o treino todo', onclick: function () { usarTempo(0, false); } })]));
     verFimTreino(T);
   }
 
@@ -2490,14 +2582,16 @@ var INICIAL = null;
     ['tBtSessao', 'tLeveNao', 'tLeveSim'].forEach(function (id) { $(id).disabled = A_MUDAR_T; });
   }
 
+  function T_LEVE() { return !!(EST_T && EST_T.leve); }
   // "Alvo: 8–10 reps" → 🎯 ALVO 8–10 reps (o número em grande, para se ver bem entre séries)
   function alvoPill(txt) {
     var m = String(txt).replace(/^\s*alvo\s*:?\s*/i, '').match(/^([\d–\-, ]+)\s*(.*)$/);
     if (!m) return el('div', { classe: 'ex-alvo', texto: txt });
     return el('div', { classe: 'ex-alvo', 'aria-label': 'Alvo: ' + m[1].trim() + ' ' + m[2] }, [el('small', { texto: '🎯 Alvo' }), el('b', { texto: m[1].trim() }), el('span', { texto: m[2] })]);
   }
-  function cartaoExercicio(ex) {
-    var feito = feitoDe(ex), bloq = bloqueioT();
+  function cartaoExercicio(ex, nSeries, primeiro) {
+    ex = exHoje(ex);
+    var feito = feitoDe(ex), bloq = bloqueioT(), nao = function (k) { return nSeries && k >= nSeries && !T_LEVE() ? ' hj-nao' : ''; };
     var card = el('div', { classe: 'ex' + (feito ? ' feito' : ''), id: 'ex' + ex.b });
     var passo = passoDe(ex);
     card.appendChild(el('div', { classe: 'ex-cab' }, [
@@ -2509,22 +2603,25 @@ var INICIAL = null;
       el('button', { classe: 'bt-feito' + (OTIM['tf' + ex.b] ? ' espera' : ''), 'aria-pressed': feito ? 'true' : 'false',
         'aria-label': ex.codigo + ': feito', texto: feito ? '✓ Feito' : 'Feito', disabled: bloq, onclick: function () { tocarFeito(ex.b); } })
     ]));
+    var S3 = ex.codigo && !ex.baixado && !temDados(ex) ? paradoDe(ex.codigo) : null;
+    if (S3) card.appendChild(el('button', { classe: 'hj-aviso', type: 'button', onclick: function () { abrirParado(ex.b); } }, [el('span', { texto: '📉 2 treinos seguidos sem subir' }), el('b', { texto: 'O que fazer' })]));
+    var aq = primeiro ? linhaAquece(ex) : null; if (aq) card.appendChild(aq);
     var g = el('div', { classe: 'ex-grelha' });
     g.appendChild(el('span'));
     var pap = papeisSeries(ex);
     ex.series.forEach(function (s, k) {
-      g.appendChild(el('span', { classe: 'g-cab' }, [document.createTextNode(s.cab || (k + 1) + 'ª série'),
+      g.appendChild(el('span', { classe: 'g-cab' + nao(k) }, [document.createTextNode(s.cab || (k + 1) + 'ª série'),
         pap[k] ? el('small', { classe: 'g-papel' + (pap[k] === 'recuo' ? ' recuo' : ''), texto: pap[k] }) : null]));
     });
     // Última vez, Meta de hoje e O que mudar (uma linha sem nada, só "–", não aparece)
     [['Última vez', 'ultima', 'g-ultima'], ['Meta de hoje', 'meta', 'g-meta'], ['O que mudar', 'mudar', 'g-mudar']].forEach(function (r) {
       if (!ex.series.some(function (s) { return s[r[1]] && s[r[1]] !== '–'; })) return;
       g.appendChild(el('span', { classe: 'g-rot', texto: r[0] }));
-      ex.series.forEach(function (s) { g.appendChild(el('span', { classe: 'g-val ' + r[2], texto: s[r[1]] || '' })); });
+      ex.series.forEach(function (s, k) { g.appendChild(el('span', { classe: 'g-val ' + r[2] + nao(k), texto: s[r[1]] || '' })); });
     });
     var u = ex.unidade === 'seg' ? 'seg' : 'reps';
     g.appendChild(el('div', { classe: 'g-rot g-rot2' }, [el('span', { texto: 'kg' }), el('span', { texto: u })]));
-    ex.series.forEach(function (s, k) { g.appendChild(botaoSerie(ex, k, u, bloq)); });
+    ex.series.forEach(function (s, k) { var bs = botaoSerie(ex, k, u, bloq || !!nao(k)); if (nao(k)) bs.classList.add('hj-nao'); g.appendChild(bs); });
     card.appendChild(g);
     var pe = [];
     if (ex.dica) pe.push(el('span', { texto: ex.dica }));
@@ -2541,7 +2638,8 @@ var INICIAL = null;
     }
     if (ex.codigo && !nota) acoes.push(el('button', { classe: 'ex-notabt', type: 'button', 'aria-label': ex.codigo + ': escrever uma nota da máquina', onclick: function () { abrirNota(ex.b); } },
       [document.createTextNode('📝 Nota da máquina')]));
-    if (ex.codigo && EST_T && EST_T.formas) {
+    if (ex.baixado) acoes.push(el('button', { classe: 'ex-como', type: 'button', onclick: function () { delete planoHoje().baixa[ex.codigo]; guardarHoje(); vibrar(); desenhar(); } }, [document.createTextNode('↩ Meta normal')]));
+    else if (ex.codigo && EST_T && EST_T.formas) {
       var fm = formaDe(ex), pir = fm === 'Pirâmide';
       acoes.push(el('button', { classe: 'ex-forma' + (OTIM['tm' + ex.codigo] ? ' espera' : ''), type: 'button', disabled: A_MUDAR_T,
         'aria-label': ex.codigo + ': séries ' + (pir ? 'em pirâmide (máximo, máximo, recuo)' : 'retas (o mesmo peso)') + '. Toca para mudar para ' + (pir ? 'retas' : 'pirâmide'),
@@ -2558,7 +2656,7 @@ var INICIAL = null;
     };
     var cheia = !vazioV(v.kg) || !vazioV(v.reps);
     return el('button', {
-      classe: 'serie' + (cheia ? ' cheia' : '') + (v.mal ? ' mal' : '') + (v.espera ? ' espera' : '') + (DESC && DESC.fim && DESC.prox.b === ex.b && DESC.prox.k === k ? ' proxima' : ''),
+      classe: 'serie' + (cheia ? ' cheia' : '') + (v.mal ? ' mal' : '') + (v.espera ? ' espera' : '') + (DESC && (DESC.fim || DESC.par) && DESC.prox.b === ex.b && DESC.prox.k === k ? ' proxima' : ''),
       'data-serie': ex.b + ':' + k,
       'aria-label': ex.codigo + ', ' + (k + 1) + 'ª série: ' + (vazioV(v.kg) ? 'sem kg' : fmtV(v.kg) + ' kg') + ', ' + (vazioV(v.reps) ? 'sem ' + u : fmtV(v.reps) + ' ' + u),
       disabled: bloq, onclick: function () { abrirSerie(ex.b, k); }
@@ -2615,7 +2713,7 @@ var INICIAL = null;
     var chave = 'app:autoGin:' + EST.dia;
     if (AUTO_GIN[EST.dia]) return;
     try { if (localStorage.getItem(chave)) return; } catch (e) {}
-    var n = EST_T.exercicios.length, feitos = EST_T.exercicios.filter(function (ex) { return feitoDe(ex); }).length;
+    var ch = contaHoje(EST_T), n = ch.total, feitos = ch.feitos;
     if (feitos < Math.ceil((EST_T.leve ? GIN_LIMITE_LEVE : GIN_LIMITE) * n)) return;
     var t = EST.tarefas.filter(function (x) { return /^gin[aá]sio$/i.test(String(x.nome).trim()); })[0];
     if (!t || t.bloqueada || marcaDe(t)) return;
@@ -2809,6 +2907,250 @@ var INICIAL = null;
   }
 
   // ------------------------------------------------------------------
+  //  O TREINO DE HOJE À TUA MEDIDA (app-v10): pouco tempo, dois exercícios à vez e baixar o peso
+  //  Só muda o que a app mostra: a folha recebe as mesmas séries, nas mesmas casas de sempre.
+  //  A escolha fica neste telemóvel e só vale para esta sessão.
+  // ------------------------------------------------------------------
+  // grandes: ficam sozinhos, com o descanso todo · pares: não usam o mesmo músculo · cai: sai primeiro com 45 min e sem pares
+  var CURTO = {
+    A: { grandes: ['A1', 'A2', 'A4'], pares: [['A3', 'A5'], ['A6', 'A7']], cai: 'A6', porque: 'O tríceps continua com o A7 e com os três exercícios de empurrar.' },
+    B: { grandes: ['B1', 'B2', 'B3'], pares: [['B5', 'B7'], ['B6', 'B8']], cai: 'B5', porque: 'As remadas já trabalham a parte de trás do ombro e o braquial.' },
+    C1: { grandes: ['C1-1', 'C1-2', 'C1-4'], pares: [['C1-3', 'C1-6'], ['C1-7', 'C1-10']], cai: 'C1-6', porque: 'O glúteo já trabalha nos três grandes. Os abdominais ficam a par com os gémeos, para não ficarem por fazer.' }
+  };
+  var PAR_TROCA = 30, PAR_VOLTA = 60;    // segundos: ir para o 2.º exercício do par · voltar ao 1.º
+  var OPCIONAIS_T = ['C1-9', 'P4'];      // como na folha: não contam para "tudo feito"
+  var HOJE_T = null;                     // { k: 'A:6', min: 0|45|60, pares, sep: { A3: true }, baixa: { A4: { kg, de, reps } } }
+  function planoHoje() {
+    var k = EST_T ? EST_T.treino + ':' + EST_T.sessao : '';
+    if (!HOJE_T || HOJE_T.k !== k) {
+      HOJE_T = { k: k, min: 0, pares: false, sep: {}, baixa: {} };
+      try {
+        var g = JSON.parse(localStorage.getItem('app:hoje') || 'null');
+        if (g && g.k === k) HOJE_T = { k: k, min: g.min === 45 || g.min === 60 ? g.min : 0, pares: g.pares === true, sep: g.sep || {}, baixa: g.baixa || {} };
+      } catch (e) {}
+    }
+    return HOJE_T;
+  }
+  function guardarHoje() { try { localStorage.setItem('app:hoje', JSON.stringify(HOJE_T)); } catch (e) {} }
+  function temDados(ex) { return ex.series.some(function (s, k) { var v = serieDe(ex, k); return !vazioV(v.kg) || !vazioV(v.reps); }); }
+  function eAlternativa(e) { return / alt$/.test(e.codigo || ''); }      // "C1-12 alt": faz-se este OU o C1-12
+  function codigosDe(l) { return l.filter(function (e) { return !eAlternativa(e); }).map(function (e) { return e.codigo; }).join(', '); }
+  function previstasDe(T, e) { return Math.max(1, Math.min(e.series.length, Number(e.previstas) || e.series.length) - (T.leve ? 1 : 0)); }
+
+  // r = { min, pares, sep } → { blocos: [{ exs: [um ou dois], n: séries }], fora: [ex], curto }
+  function montarBlocos(T, r) {
+    var C = CURTO[T.treino], por = {}, dentro = {}, blocos = [], fora = [], curto = !!(C && r && r.min), sep = (r && r.sep) || {};
+    T.exercicios.forEach(function (e) { por[e.codigo] = e; });
+    var mete = function (cods, n) {
+      var l = cods.map(function (c) { return por[c]; }).filter(function (e) { return e && !dentro[e.codigo]; });
+      if (!l.length) return;
+      l.forEach(function (e) { dentro[e.codigo] = true; });
+      blocos.push({ exs: l, n: n || Math.max.apply(null, l.map(function (e) { return previstasDe(T, e); })) });
+    };
+    if (C && r && (r.min || r.pares)) {
+      var n = curto ? (T.leve || r.min < 60 ? 2 : 3) : 0;
+      C.grandes.forEach(function (c) { mete([c], n); });                                      // primeiro os três grandes
+      C.pares.forEach(function (p) {
+        if (r.pares && !sep[p[0]]) mete(p, n);
+        else p.forEach(function (c) { if (r.pares) mete([c], n); else if (!(r.min < 60 && c === C.cai)) mete([c], 2); });
+      });
+    }
+    T.exercicios.forEach(function (e) {
+      if (dentro[e.codigo]) return;
+      if (!curto || temDados(e)) { dentro[e.codigo] = true; blocos.push({ exs: [e], n: previstasDe(T, e) }); }   // já começaste este: fica
+      else fora.push(e);
+    });
+    return { blocos: blocos, fora: fora, curto: curto };
+  }
+  function blocosHoje(T) { return montarBlocos(T, planoHoje()); }
+  function blocoDe(b) { var r = null; if (EST_T) blocosHoje(EST_T).blocos.forEach(function (B) { B.exs.forEach(function (e, i) { if (e.b === b) r = { B: B, i: i }; }); }); return r; }
+  // exercícios feitos de hoje: sem os opcionais, e dos "um ou o outro" basta um
+  function contaHoje(T) {
+    var L = blocosHoje(T), g = {}, total = 0, feitos = 0;
+    L.blocos.forEach(function (B) { B.exs.forEach(function (e) {
+      if (!L.curto && OPCIONAIS_T.indexOf(e.codigo) >= 0) return;
+      var k = e.codigo.replace(/ alt$/, ''); (g[k] = g[k] || []).push(e);
+    }); });
+    Object.keys(g).forEach(function (k) { total++; if (g[k].some(function (e) { return feitoDe(e); })) feitos++; });
+    return { total: total, feitos: feitos };
+  }
+  // minutos: 40 s por série (o dobro se for um lado de cada vez), o descanso do plano e 1 min 30 para mudar de sítio
+  function minutosDe(blocos, aquece) {
+    var s = aquece * 60, plano = function (cod) {
+      var g = EST_T && EX[EST_T.treino] && EX[EST_T.treino].g, t = '';
+      if (g) g.itens.forEach(function (i) { if (i.codigo === cod && i.campos) i.campos.forEach(function (c) { if (c[0] === 'No plano') t = c[1]; }); });
+      return t;
+    };
+    blocos.forEach(function (B) {
+      if (eAlternativa(B.exs[0])) return;
+      var faz = B.exs.map(function (e) { return 40 * (/por (braço|lado|perna)/.test(plano(e.codigo)) ? 2 : 1); });
+      s += B.n * (B.exs.length > 1 ? faz[0] + PAR_TROCA + faz[1] + PAR_VOLTA : faz[0] + (descansoDe(EST_T.treino, B.exs[0].codigo) || 90)) + 90;
+    });
+    return s / 60;
+  }
+  function deCinco(m) { return Math.round(m / 5) * 5; }
+
+  // ---- quadros que sobem de baixo
+  function fecharQuadro() { document.querySelectorAll('.hj-fundo, .hj-folha').forEach(function (e) { e.remove(); }); }
+  function abrirQuadro(titulo, sub, corpo) {
+    fecharQuadro();
+    document.body.appendChild(el('div', { classe: 'fundo-escuro ver hj-fundo', onclick: fecharQuadro }));
+    document.body.appendChild(el('div', { classe: 'folha ver hj-folha', role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo }, [el('div', { classe: 'pega' }),
+      el('div', { classe: 'folha-cab' }, [el('div', null, [el('h2', { texto: titulo }), sub ? el('div', { classe: 'tec-sub', texto: sub }) : null]),
+        el('button', { classe: 'bt-icone', type: 'button', 'aria-label': 'Fechar', texto: '✕', onclick: fecharQuadro })])].concat(corpo)));
+  }
+  function linhaQuadro(t, s, m, fn) { return el('button', { classe: 'hj-alt', type: 'button', onclick: fn }, [el('span', { classe: 't' }, [el('b', { texto: t }), el('span', { texto: s })]), el('span', { classe: 'm', texto: m })]); }
+
+  // ---- "Quanto tempo tens?"
+  function abrirTempo(r) {
+    var T = EST_T, C = T && CURTO[T.treino]; if (!C || A_MUDAR_T) return;
+    if (!r) {
+      var p = planoHoje(), pref = null;
+      try { pref = JSON.parse(localStorage.getItem('app:tempoPref') || 'null'); } catch (e) {}
+      r = p.min || p.pares ? { min: p.min, pares: p.pares } : { min: pref && (pref.min === 45 || pref.min === 60) ? pref.min : 60, pares: pref ? pref.pares !== false : true };
+    }
+    var conta = function (q) {
+      var L = montarBlocos(T, q), bl = L.blocos.filter(function (B) { return !eAlternativa(B.exs[0]); });
+      return { bl: bl, fora: L.fora, ex: bl.reduce(function (t, B) { return t + B.exs.length; }, 0), s: bl.reduce(function (t, B) { return t + B.n * B.exs.length; }, 0), m: minutosDe(bl, q.min === 45 ? 8 : 10) };
+    };
+    var ops = [45, 60, 0].map(function (m) {
+      var c = conta({ min: m, pares: r.pares });
+      return el('button', { classe: 'hj-op', type: 'button', 'aria-pressed': r.min === m ? 'true' : 'false', onclick: function () { vibrar(); abrirTempo({ min: m, pares: r.pares }); } },
+        [el('b', { texto: (m || deCinco(c.m)) + ' min' }), el('span', { texto: m ? c.ex + ' exercícios' : 'completo' }), el('span', { texto: c.s + ' séries' })]);
+    });
+    var c = conta(r);
+    abrirQuadro('Quanto tempo tens?', 'Treino ' + T.treino + ' · só muda o de hoje', [el('div', { classe: 'hj-ops' }, ops),
+      el('div', { classe: 'hj-linha' }, [el('div', { classe: 't' }, [el('b', { texto: 'Alternar dois exercícios' }), el('span', { texto: 'Descansas de um enquanto fazes o outro. Precisas das duas máquinas livres.' })]),
+        el('button', { classe: 'hj-sw', type: 'button', role: 'switch', 'aria-checked': r.pares ? 'true' : 'false', 'aria-label': 'Alternar dois exercícios', onclick: function () { vibrar(); abrirTempo({ min: r.min, pares: !r.pares }); } }, [el('i')])]),
+      el('ul', { classe: 'hj-pl' }, c.bl.map(function (B) {
+        return el('li', null, [el('span', null, [B.exs.length > 1 ? el('span', { classe: 'par', texto: '⇄ Alternas os dois' }) : null, document.createTextNode(B.exs.map(function (e) { return e.titulo; }).join(' + '))]), el('b', { texto: B.n + (B.n === 1 ? ' série' : ' séries') })]);
+      })),
+      c.fora.length ? el('p', { classe: 'hj-txt', texto: 'Hoje ficam de fora: ' + codigosDe(c.fora) + '. ' + C.porque }) : null,
+      el('div', { classe: 'folha-acoes' }, [el('button', { classe: 'bt-secundario', type: 'button', texto: 'Cancelar', onclick: fecharQuadro }),
+        el('button', { classe: 'bt-principal', type: 'button', texto: 'Usar hoje', onclick: function () { usarTempo(r.min, r.pares); } })])]);
+  }
+  function usarTempo(min, pares) {
+    var p = planoHoje(); p.min = min; p.pares = pares; p.sep = {}; guardarHoje();
+    try { if (min || pares) localStorage.setItem('app:tempoPref', JSON.stringify({ min: min, pares: pares })); } catch (e) {}
+    fecharQuadro(); vibrar(); pararDescanso(true); desenhar(); $('principal').scrollTop = 0;
+  }
+  function botaoTempo(T) {
+    var cx = $('tTempo'); limpar(cx);
+    cx.hidden = !(T && CURTO[T.treino] && T.exercicios.length); if (cx.hidden) return;
+    var p = planoHoje(), L = blocosHoje(T), on = !!(p.min || p.pares), sep = Object.keys(p.sep).length, m = deCinco(minutosDe(L.blocos, p.min === 45 ? 8 : 10));
+    cx.appendChild(el('button', { classe: 'hj-tempo' + (on ? ' on' : ''), type: 'button', disabled: A_MUDAR_T, onclick: function () { abrirTempo(); } }, [el('span', { classe: 'i', texto: '⏱', 'aria-hidden': 'true' }),
+      el('span', { classe: 't' }, [el('b', { texto: p.min ? 'Treino curto' : on ? 'Treino todo, a alternar' : 'Tenho pouco tempo' }),
+        el('span', { texto: p.min ? 'Cerca de ' + (sep ? m : p.min) + ' min' + (L.fora.length ? ', sem ' + codigosDe(L.fora) : '') : on ? 'Cerca de ' + m + ' min' : m + ' min · encurta ou alterna' })]),
+      el('span', { classe: 'm', texto: on ? 'Mudar' : 'Encurtar' })]));
+  }
+  function separarPar(cod, sim) {
+    var p = planoHoje(), d = DESC && DESC.par && !DESC.fim ? DESC : null;
+    if (sim) p.sep[cod] = true; else delete p.sep[cod];
+    guardarHoje(); vibrar();
+    if (d) { pararDescanso(true); iniciarDescanso(exPorB(d.de.b), d.de.k); if (DESC) { DESC.inicio = d.inicio; passoDescanso(); } }   // a meio do par: passa ao descanso normal
+    desenhar();
+  }
+  // num par, depois de guardares uma série, o ecrã vai sozinho para o outro exercício
+  function mostrarEx(b) {
+    requestAnimationFrame(function () {
+      var p = $('principal'), c = $('ex' + b); if (!c || ABA !== 'treino') return;
+      var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      p.scrollTo({ top: p.scrollTop + c.getBoundingClientRect().top - p.getBoundingClientRect().top - 8, behavior: calmo ? 'auto' : 'smooth' });
+    });
+  }
+
+  // ---- exercício parado: nas 2 últimas sessões não subiu e desceu pelo menos uma vez (a mesma conta da sugestão de semana leve)
+  function paradoDe(cod) {
+    if (!RES || !RES.treino || !EST_T || EST_T.leve) return null;
+    var S = RES.treino.sessoes.filter(function (x) { return x.t === EST_T.treino && x.k < EST_T.sessao && !x.leve && forcaEst(x.ex[cod]) !== null; }).sort(function (a, b) { return a.k - b.k; }).slice(-3);
+    if (S.length < 3) return null;
+    var v = S.map(function (x) { return forcaEst(x.ex[cod]); });
+    return v[1] <= v[0] * 1.005 && v[2] <= v[1] * 1.005 && (v[1] < v[0] * 0.995 || v[2] < v[1] * 0.995) ? S : null;
+  }
+  function abrirParado(b) {
+    var ex = exPorB(b), S = ex ? paradoDe(ex.codigo) : null; if (!S) return;
+    var de = maxKg(S[2].ex[ex.codigo]), p = passoDe(ex) || 2.5, kg = Math.round((de - Math.max(p, Math.round(de * 0.1 / p) * p)) * 100) / 100, h = [];
+    S.forEach(function (x) { h.push(el('span', { texto: dataS(x.s) })); h.push(el('span', { texto: x.ex[ex.codigo].filter(function (q) { return q[0]; }).map(function (q) { return fmtV(q[0]) + ' × ' + fmtV(q[1] || 0); }).join(' · ') + ' kg' })); });
+    var m = lerSerieTxt(ex.series[0].meta), ja = m && m.kg !== null && m.kg <= kg, topo = String(ex.alvo || '').match(/(\d+)\s*reps/), reps = topo ? Number(topo[1]) : 10;
+    abrirQuadro(ex.codigo + ': 2 treinos sem subir', nomeSemCodigo(ex), [el('div', { classe: 'hj-hist' }, h),
+      ja ? el('div', { classe: 'hj-caixa' }, [el('b', { texto: 'A meta de hoje já baixa para ' + fmtV(m.kg) + ' kg' }), document.createTextNode('Segue-a e volta a subir a partir daí.')])
+        : kg > 0 ? linhaQuadro('Baixar hoje para ' + fmtV(kg) + ' kg', 'Faz ' + reps + ' reps limpas e volta a subir', 'Usar', function () { planoHoje().baixa[ex.codigo] = { kg: kg, reps: reps }; guardarHoje(); fecharQuadro(); vibrar(); desenhar(); }) : null,
+      linhaQuadro('Continuar igual', 'Se dormiste mal ou descansaste pouco, tenta outra vez', 'Fechar', fecharQuadro)]);
+  }
+  // o exercício com o peso baixado hoje: só muda a meta que a app mostra
+  function exHoje(ex) {
+    var a = ex && ex.codigo && EST_T && !EST_T.leve ? planoHoje().baixa[ex.codigo] : null;
+    if (!a) return ex;
+    var sinal = function (n) { return (n > 0 ? '+' : '−') + fmtV(Math.abs(n)); };
+    return Object.assign({}, ex, { forma: 'Retas', baixado: true, dica: 'Hoje baixaste para ' + fmtV(a.kg) + ' kg. Quando fizeres ' + a.reps + ' em todas, a meta volta a subir.',
+      series: ex.series.map(function (s) {
+        var u = lerSerieTxt(s.ultima), dk = u && u.kg !== null ? a.kg - u.kg : 0, dr = u && u.reps !== null ? a.reps - u.reps : 0;
+        return Object.assign({}, s, { meta: a.reps + ' ×\n' + fmtV(a.kg) + ' kg', mudar: dk ? sinal(dk) + ' kg' : dr ? sinal(dr) + (Math.abs(dr) === 1 ? ' rep' : ' reps') : 'manter' });
+      }) });
+  }
+  // aquecimento do 1.º exercício: cerca de metade e de três quartos da meta, em saltos da máquina
+  function linhaAquece(ex) {
+    var m = lerSerieTxt(ex.series[0].meta), p = passoDe(ex); if (!m || !m.kg || !p || temDados(ex)) return null;
+    var b = Math.min(Math.round(m.kg * 0.75 / p) * p, m.kg - p), a = Math.min(Math.round(m.kg * 0.5 / p) * p, b - p), l = [];
+    if (a >= p) l.push('10\u00a0×\u00a0' + fmtV(a) + '\u00a0kg'); if (b >= p) l.push('5\u00a0×\u00a0' + fmtV(b) + '\u00a0kg');
+    if (!l.length) return null;
+    return el('div', { classe: 'hj-aquece' }, [document.createTextNode('🔥 Aquece primeiro: '), el('b', { texto: l[0] }), l[1] ? document.createTextNode(' e ') : null, l[1] ? el('b', { texto: l[1] }) : null]);
+  }
+  // com menos séries do que as previstas, a folha não marca o Feito sozinha: marca-o a app
+  function feitoCurto(b) {
+    var x = blocoDe(b), ex = exPorB(b); if (!x || !ex || feitoDe(ex) || x.B.n >= previstasDe(EST_T, ex)) return;
+    for (var k = 0; k < x.B.n; k++) { var v = serieDe(ex, k); if (vazioV(v.reps) || vazioV(v.kg)) return; }
+    var T = EST_T;
+    enfileirar(pedidoT('feito', { bloco: b, valor: true }), 'tf' + b, true, function () { if (mesmoEcra(T) && !bloqueioT()) enfileirar(pedidoT('feito', { bloco: b, valor: false }), 'tf' + b, false, null); });
+    verificarGinasio();
+  }
+
+  // ---- a semana leve que a folha liga sozinha (de 4 em 4 semanas): a app pergunta, quem decide és tu.
+  //      A resposta vale 7 dias: nesses dias a folha volta a ligá-la em cada treino novo e a app cumpre o que escolheste.
+  var LEVE_TENTEI = '';
+  function leveEscolha() { try { var g = JSON.parse(localStorage.getItem('app:leveEsc') || 'null'); return g && Date.now() < g.ate ? g.sim === true : null; } catch (e) { return null; } }
+  function guardarLeve(sim) { try { if (sim === null) localStorage.removeItem('app:leveEsc'); else localStorage.setItem('app:leveEsc', JSON.stringify({ sim: sim, ate: Date.now() + 6.5 * 864e5 })); } catch (e) {} }
+  function chaveLeve(T) { return T.treino + ':' + T.sessao + ':' + T.hoje; }
+  function perguntaLeve(T) {
+    if (!T || !T.leve || !T.memoriaOk || !T.deAcordo || T.exercicios.some(temDados)) return false;
+    var e = leveEscolha(); return e === null || (e === false && LEVE_TENTEI === chaveLeve(T));    // ou não consegui desligá-la
+  }
+  function aplicarLeve() {
+    var T = EST_T;
+    if (!T || !T.leve || leveEscolha() !== false || LEVE_TENTEI === chaveLeve(T) || bloqueioT() || A_ENVIAR || FILA.length || SEM_REDE || T.exercicios.some(temDados)) return;
+    LEVE_TENTEI = chaveLeve(T);
+    pedidoCab('leve', 'Não', true);
+    toast('Semana leve desligada, como escolheste.', '');
+  }
+  function cartaoLeveFolha(T) {
+    if (!perguntaLeve(T)) return null;
+    return el('div', { classe: 'sug-leve', role: 'status' }, [el('b', { texto: '😮‍💨 Queres fazer semana leve?' }),
+      el('p', { texto: 'A folha ligou-a sozinha, como faz de 4 em 4 semanas. As metas de baixo já são as leves: menos 1 série e 3 a 4 reps de reserva. A tua resposta vale para esta semana.' }),
+      el('div', { classe: 'bts' }, [el('button', { classe: 'pri', texto: 'Treino normal', disabled: A_MUDAR_T, onclick: function () { leveT(false); } }),
+        el('button', { texto: 'Fazer semana leve', disabled: A_MUDAR_T, onclick: function () { guardarLeve(true); vibrar(); desenhar(); } })])]);
+  }
+
+  // ---- séries por músculo (Início): média por semana dos últimos 14 dias
+  var GRUPOS_VOL = [['Peito', ['peito_sup', 'peito_med', 'peito_inf']], ['Costas, lados', ['dorsal']], ['Costas, meio', ['trap_med']], ['Ombro, frente', ['delt_ant']], ['Ombro, lado', ['delt_lat']], ['Ombro, trás', ['delt_post']],
+    ['Bíceps', ['biceps_longo', 'biceps_curto']], ['Tríceps', ['triceps_lat', 'triceps_longo', 'triceps_medial']], ['Quadríceps', ['vasto_externo', 'vasto_interno', 'recto_femoral']],
+    ['Trás da coxa', ['biceps_femoral', 'semitendinoso', 'semimembranoso']], ['Glúteos', ['gluteo_max']], ['Gémeos', ['gemeo_ext', 'gemeo_int']], ['Abdominais', ['abd1', 'abd2', 'abd3', 'abd4']]];
+  function volumesSemana() {
+    var hoje = EST && EST.dia, S = RES && RES.treino ? RES.treino.sessoes : [], l = S.filter(function (x) { return x.s > hoje - 14 && x.s <= hoje; });
+    if (!l.length || !S.some(function (x) { return x.s <= hoje - 13; })) return null;          // precisa de 2 semanas de treinos
+    var V = mapaVolume(l).v;
+    return GRUPOS_VOL.map(function (g) { return { n: g[0], v: Math.max.apply(null, g[1].map(function (p) { return V[p] || 0; })) / 2 }; }).sort(function (a, b) { return a.v - b.v; });
+  }
+  function barraVol(x) { var i = el('i'); i.style.width = Math.min(100, x.v * 4) + '%'; return el('div', { classe: 'hj-bar' + (x.v < 5 ? ' pouco' : Math.round(x.v) >= 10 ? ' ok' : '') }, [el('span', { texto: x.n }), el('span', { classe: 'p' }, [el('u'), i]), el('b', { texto: String(Math.round(x.v)) })]); }
+  function legendaVol() { return el('div', { classe: 'hj-leg' }, [el('i'), el('span', { texto: 'zona boa: 10 a 20 séries por semana' })]); }
+  function abrirVolumes() { var l = volumesSemana(); if (l) abrirQuadro('Séries por músculo', 'Média por semana, últimos 14 dias', [legendaVol()].concat(l.map(barraVol), [el('p', { classe: 'hj-txt', texto: 'Conta 1 no músculo principal e menos nos que só ajudam, como no boneco.' })])); }
+  function desenharVolumes() {
+    var cx = $('iniVolumes'), l = volumesSemana(); if (!cx) return; limpar(cx); cx.hidden = !l; if (!l) return;
+    cx.appendChild(el('h4', { texto: l[0].v ? l[0].n + ': só ' + Math.round(l[0].v) + ' séries por semana' : l[0].n + ': nada há 2 semanas' })); cx.appendChild(legendaVol());
+    l.slice(0, 3).concat(l.slice(-1)).forEach(function (x) { cx.appendChild(barraVol(x)); });
+    cx.appendChild(el('div', { classe: 'ini-mus-ir', texto: 'Ver todos ›' }));
+  }
+
+  // ------------------------------------------------------------------
   //  SEMANA LEVE: sugere (não decide) quando a força estimada não sobe há 2 sessões
   //  em 3 ou mais exercícios deste treino. Força estimada (Brzycki): kg × 36 / (37 − reps).
   // ------------------------------------------------------------------
@@ -2872,6 +3214,7 @@ var INICIAL = null;
     }).catch(function (e) { E.erro = textoErro(e); }).then(function () {
       E.aCarregar = false;
       if (SUB === t && ABA === 'exercicios') desenharExercicios();
+      if (ABA === 'treino' && EST_T && EST_T.treino === t && E.g) desenharTreino();
     });
   }
   // segundos de descanso de um exercício ("descanso 2 min", "1,5–2 min", "90 s"…): o mínimo
@@ -2893,16 +3236,28 @@ var INICIAL = null;
     return null;
   }
   function mmss(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
-  // o que vem a seguir a esta série: a série seguinte, ou o próximo exercício por fazer
+  // o que vem a seguir a esta série: num par, o outro exercício; senão a série seguinte ou o próximo exercício por fazer
   function seguinteDe(ex, k) {
-    var prev = Math.min(ex.series.length, Number(ex.previstas) || ex.series.length);
-    var s2 = ex.series[k + 1];
-    if (k + 1 < prev && s2 && !/não fazer/i.test(s2.meta || '')) return { ex: ex, k: k + 1 };
-    var lista = EST_T ? EST_T.exercicios : [], i = lista.indexOf(ex);
-    for (var j = i + 1; j < lista.length; j++) {
-      var e2 = lista[j];
-      if (feitoDe(e2)) continue;
-      for (var q = 0; q < e2.series.length; q++) { var v = serieDe(e2, q); if (vazioV(v.kg) && vazioV(v.reps)) return { ex: e2, k: q }; }
+    var L = EST_T ? blocosHoje(EST_T).blocos : [], i = -1, q = 0;
+    L.forEach(function (B, j) { B.exs.forEach(function (e, m) { if (e.b === ex.b) { i = j; q = m; } }); });
+    if (i < 0) return null;
+    var livre = function (B, e, j) { var s = e.series[j], v = s && serieDe(e, j); return !!s && j < B.n && !/não fazer/i.test(s.meta || '') && vazioV(v.kg) && vazioV(v.reps); };
+    var B = L[i], eu = B.exs[q], outro = B.exs[1 - q];
+    if (outro && !feitoDe(outro)) {                            // a primeira casa livre do outro: a meio da volta só mudas de máquina, no fim da volta descansas
+      var cheias = function (e) { var c = 0; for (var j = 0; j < B.n; j++) if (!livre(B, e, j)) c++; return c; };
+      for (var v = 0; v < B.n; v++) if (livre(B, outro, v)) return { ex: exHoje(outro), k: v, par: cheias(outro) < cheias(eu) ? PAR_TROCA : PAR_VOLTA };
+    }
+    if (livre(B, eu, k + 1)) return { ex: ex, k: k + 1 };
+    var visto = {}, ordem = L.slice(i), P = planoHoje(), C = CURTO[EST_T.treino];
+    L.forEach(function (x) { x.exs.forEach(function (e) { if (feitoDe(e) || e.b === ex.b) visto[e.codigo] = true; }); });
+    if (C) C.pares.forEach(function (p) {                      // par separado a meio: acaba primeiro o que ficou começado
+      var o = !P.sep[p[0]] ? '' : p[0] === ex.codigo ? p[1] : p[1] === ex.codigo ? p[0] : '';
+      if (o) ordem = L.filter(function (x) { return x.exs[0].codigo === o && temDados(x.exs[0]); }).concat(ordem);
+    });
+    for (var j = 0; j < ordem.length; j++) for (var m = 0; m < ordem[j].exs.length; m++) {
+      var e = ordem[j].exs[m];
+      if (visto[e.codigo] || (eAlternativa(e) && visto[e.codigo.replace(/ alt$/, '')])) continue;
+      for (var n = 0; n < ordem[j].n; n++) if (livre(ordem[j], e, n)) return { ex: exHoje(e), k: n };
     }
     return null;
   }
@@ -2911,18 +3266,18 @@ var INICIAL = null;
     var tr = EST_T.treino, seg = seguinteDe(ex, k);
     if (!seg) return;                                          // era a última série do treino
     var mesmo = seg.ex === ex, alvo = mesmo ? ex : seg.ex;     // depois da última série: o descanso do exercício seguinte
-    var total = descansoDe(tr, alvo.codigo), provisorio = false;
+    var total = seg.par || descansoDe(tr, alvo.codigo), provisorio = false;
     if (total === null) {
       if (EX.hasOwnProperty(tr) && EX[tr].g) return;           // o guia não tem descanso para este (ex.: aquecimento)
       total = 90; provisorio = true; guiaTexto(tr, true);            // o guia ainda não chegou: 1:30 até chegar
     }
     if (!(total > 0)) return;
     pararDescanso(true);
-    DESC = { total: total, inicio: Date.now(), extra: 0, prox: { b: seg.ex.b, k: seg.k }, fim: false, provisorio: provisorio, tr: tr, codigo: alvo.codigo,
-      rotulo: ex.codigo + ' · ' + nomeSemCodigo(ex), aviso: mesmo ? (seg.k + 1) + 'ª série' : seg.ex.codigo + ' · ' + nomeSemCodigo(seg.ex) };
-    $('descT1').textContent = 'Descanso';
-    $('descT2').textContent = DESC.rotulo;
-    $('descT3').textContent = 'A seguir: ' + DESC.aviso;
+    DESC = { par: seg.par || 0, de: { b: ex.b, k: k }, total: total, inicio: Date.now(), extra: 0, prox: { b: seg.ex.b, k: seg.k }, fim: false, provisorio: provisorio, tr: tr, codigo: alvo.codigo,
+      rotulo: ex.codigo + ' · ' + nomeSemCodigo(ex), aviso: seg.par ? seg.ex.codigo + ', ' + (seg.k + 1) + 'ª série' : mesmo ? (seg.k + 1) + 'ª série' : seg.ex.codigo + ' · ' + nomeSemCodigo(seg.ex) };
+    $('descT1').textContent = seg.par === PAR_TROCA ? 'Vai ao' : seg.par ? 'Volta ao' : 'Descanso';
+    $('descT2').textContent = seg.par ? seg.ex.codigo : DESC.rotulo;
+    $('descT3').textContent = seg.par ? (seg.k + 1) + 'ª série' : 'A seguir: ' + DESC.aviso;
     var c = $('desc'); c.className = 'desc'; c.hidden = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (DESC) c.classList.add('ver'); }); });
     document.body.classList.add('com-desc');
@@ -2940,9 +3295,9 @@ var INICIAL = null;
     if (falta <= 0 && !DESC.fim) {
       DESC.fim = true;
       $('desc').classList.add('fim');
-      $('descT1').textContent = 'Descanso acabou';
+      $('descT1').textContent = DESC.par === PAR_TROCA ? 'Já podes' : 'Descanso acabou';
       $('descT2').textContent = 'Bora! ' + DESC.aviso;
-      $('descT3').textContent = 'Descansaste ' + mmss(total);
+      $('descT3').textContent = DESC.par === PAR_TROCA ? '' : 'Descansaste ' + mmss(total);
       vibrar([300, 150, 300]); tocarSom();
       desenhar();                                              // marca a série seguinte a verde
       DESC.fecha = setTimeout(function () { pararDescanso(); }, 120000);
@@ -2951,7 +3306,7 @@ var INICIAL = null;
   function pararDescanso(semDesenhar) {
     if (!DESC) return;
     clearInterval(DESC.tick); clearTimeout(DESC.fecha);
-    var eraFim = DESC.fim;
+    var eraFim = DESC.fim || DESC.par;
     DESC = null;
     var c = $('desc'); c.classList.remove('ver'); c.classList.remove('fim'); c.hidden = true;
     document.body.classList.remove('com-desc');
@@ -3104,10 +3459,10 @@ var INICIAL = null;
   var FEITO_ANTES = {};
   function verFimTreino(T) {
     if (!T || !T.exercicios.length) return;
-    var k = T.treino + ':' + T.sessao, tudo = T.exercicios.every(function (e) { return feitoDe(e); });
+    var k = T.treino + ':' + T.sessao, ch = contaHoje(T), tudo = ch.total > 0 && ch.feitos === ch.total;
     var antes = FEITO_ANTES[k];
     FEITO_ANTES[k] = tudo;
-    if (tudo && antes === false && ABA === 'treino') setTimeout(function () { mostrarFimTreino(T); }, 350);
+    if (tudo && antes === false && ABA === 'treino') setTimeout(function () { mostrarFimTreino(EST_T && mesmoEcra(T) ? EST_T : T); }, 350);
   }
   function contasSessao(T) {
     var series = 0, vol = 0, porEx = {};
@@ -3128,7 +3483,9 @@ var INICIAL = null;
     fecharFimTreino();
     var A = contasSessao(T), ant = null;
     (RES && RES.treino ? RES.treino.sessoes : []).forEach(function (x) { if (x.t === T.treino && x.k < T.sessao && (!ant || x.k > ant.k)) ant = x; });
-    var volAnt = ant ? volume(ant) : 0, recordes = [], subiu = [];
+    var L = blocosHoje(T), ch = contaHoje(T), igual = ant;
+    if (ant && L.curto) { igual = { ex: {} }; L.blocos.forEach(function (B) { B.exs.forEach(function (e) { if (ant.ex[e.codigo]) igual.ex[e.codigo] = ant.ex[e.codigo].slice(0, B.n); }); }); }   // treino curto: compara as mesmas séries
+    var volAnt = igual ? volume(igual) : 0, recordes = [], subiu = [];
     T.exercicios.forEach(function (ex) {
       var a = A.porEx[ex.codigo]; if (!a || a.mx === null) return;
       var m = RES ? melhorDe(ex.codigo, T.treino, T.sessao) : null;
@@ -3148,8 +3505,8 @@ var INICIAL = null;
       el('h2', { classe: 'fim-h', texto: 'Bom treino, Alexandre' }),
       el('div', { classe: 'fim-g' }, [
         cx('Duração', dur ? hm(dur) : '–', dur ? 'das ' + hora(tp.ini) + ' às ' + hora(tp.fim) : 'regista as séries na app', true),
-        cx('Kg levantados', fmtP(A.vol), dv === null ? (ant ? '' : 'a 1.ª vez deste treino') : (dv >= 0 ? '▲ ' : '▼ ') + Math.abs(dv) + '% vs sessão ' + ant.k, true, dv === null ? 'suave' : dv >= 0 ? 'ok' : 'mal'),
-        cx('Séries', String(A.series), T.exercicios.length + '/' + T.exercicios.length + ' exercícios'),
+        cx('Kg levantados', fmtP(A.vol), dv === null ? (ant ? '' : 'a 1.ª vez deste treino') : (dv >= 0 ? '▲ ' : '▼ ') + Math.abs(dv) + '% ' + (L.curto ? 'nas mesmas séries' : 'vs sessão ' + ant.k), true, dv === null ? 'suave' : dv >= 0 ? 'ok' : 'mal'),
+        cx('Séries', String(A.series), ch.feitos + '/' + ch.total + ' exercícios'),
         cx('Recordes', recordes.length ? '🏅 ' + recordes.length : '0', recordes.length ? recordes.slice(0, 2).join(', ') + (recordes.length > 2 ? '…' : '') : 'para a próxima!')]),
       subiu.length ? el('div', { classe: 'cartao fim-lista' }, [el('div', { classe: 'suave t12', texto: 'O que subiu (vs sessão ' + ant.k + ')' })].concat(subiu.slice(0, 6).map(function (x) {
         return el('div', { classe: 'fim-l' }, [el('span', { texto: x[0] }), el('span', { classe: 'ok b', texto: x[1] })]); }))) :
@@ -3249,22 +3606,26 @@ var INICIAL = null;
       Object.keys(antes).forEach(function (x) { volta[x] = antes[x]; });
       enfileirar(pedidoT('serie', { bloco: b, serie: k, kg: volta.kg, reps: volta.reps }), chave, volta, null);
     });
-    if (nova) iniciarDescanso(ex, k);
+    if (nova) { iniciarDescanso(ex, k); feitoCurto(b); if (DESC && DESC.par) { desenharTreino(); mostrarEx(DESC.prox.b); } }
     marcarTempo(T);
     verRecorde(ex, k, mostrar.kg !== undefined ? mostrar.kg : atual.kg, mostrar.reps !== undefined ? mostrar.reps : atual.reps);
     verRecordeReps(ex, k, mostrar.kg !== undefined ? mostrar.kg : atual.kg, mostrar.reps !== undefined ? mostrar.reps : atual.reps);
   }
 
   // mudar o treino, a sessão, a semana leve, ▶ Começar e 🔄 Verificar: os exercícios esperam pela folha
-  function pedidoCab(tipo, valor) {
+  function pedidoCab(tipo, valor, calado) {
     var extra = { cabeca: true };
     if (valor !== undefined) extra.valor = valor;
     A_MUDAR_T = true;
-    vibrar();
+    if (!calado) vibrar();
     enfileirar(pedidoT(tipo, extra), 'tcab', { tipo: tipo, valor: valor }, null);
   }
   function tocarTreinoT(nome) { if (!EST_T || A_MUDAR_T || nome === EST_T.treino) return; pedidoCab('mudarTreino', nome); }
-  function leveT(sim) { if (!EST_T || A_MUDAR_T || sim === EST_T.leve) return; pedidoCab('leve', sim ? 'Sim' : 'Não'); }
+  function leveT(sim) {
+    if (!EST_T || A_MUDAR_T || sim === EST_T.leve) return;
+    guardarLeve(sim ? true : perguntaLeve(EST_T) ? false : null);
+    pedidoCab('leve', sim ? 'Sim' : 'Não');
+  }
   function comecarT() { if (!EST_T || A_MUDAR_T) return; pedidoCab('comecar'); }
   function verificarT() { if (!EST_T || A_MUDAR_T) return; pedidoCab('verificar'); }
   function abrirSessaoT() {
@@ -3803,6 +4164,8 @@ var INICIAL = null;
   });
   $('btIrMarcar').addEventListener('click', function () { irPara('marcar'); });
   $('btIrTreino').addEventListener('click', function () { irPara('treino'); });
+  $('iniVolumes').addEventListener('click', abrirVolumes);
+  $('iniVolumes').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirVolumes(); } });
   $('iniMusculos').addEventListener('click', function () { abrirMapa(iniMusModo()); });
   $('iniMusculos').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirMapa(iniMusModo()); } });
   Array.prototype.forEach.call($('iniMusSw').children, function (b) {
